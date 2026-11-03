@@ -19,8 +19,8 @@ source="$pkgname-$pkgver.tar.gz::https://github.com/coin-or/Ipopt/archive/refs/t
 builddir="$srcdir/Ipopt-releases-$pkgver"
 
 build() {
-    CFLAGS="$CFLAGS -DSA_RESTART=0 -I/usr/include/mumps -I/usr/include/mumps/libseq -I/usr/include/mumps/PORD" \
-    CXXFLAGS="$CXXFLAGS -DSA_RESTART=0 -I/usr/include/mumps -I/usr/include/mumps/libseq -I/usr/include/mumps/PORD" \
+    CFLAGS="$CFLAGS -DSA_RESTART=0 -I/usr/include/mumps -I/usr/include/mumps/mumps_seq -I/usr/include/mumps/PORD" \
+    CXXFLAGS="$CXXFLAGS -DSA_RESTART=0 -I/usr/include/mumps -I/usr/include/mumps/mumps_seq -I/usr/include/mumps/PORD" \
     ./configure \
         --prefix=/usr \
         --libdir=/usr/lib \
