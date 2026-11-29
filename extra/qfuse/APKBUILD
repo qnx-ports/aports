@@ -1,14 +1,18 @@
 # Maintainer: Gowtham <15722259+gowtham0992@users.noreply.github.com>
 pkgname=qfuse
-pkgver=0.9.0
+pkgver=0.9.1
 pkgrel=0
 _libfuse=3.16.2
 pkgdesc="libfuse3 for QNX: Linux FUSE 3 filesystems as native resource managers"
 url="https://github.com/gowtham0992/qfuse"
-arch="all"
+# build-native.sh supports these two QNX architectures.
+arch="x86_64 aarch64"
 license="MIT AND LGPL-2.1-only"
 makedepends="bash python3 qnx-microkernel-dev qnx-libslog2-dev qnx-fs-core-dev"
 subpackages="$pkgname-dev"
+# The library has no shared object, so abuild cannot infer this one: the
+# headers and libfuse3.a come with the tools and licences they belong to.
+depends_dev="$pkgname=$pkgver-r$pkgrel"
 source="$pkgname-$pkgver.tar.gz::https://github.com/gowtham0992/qfuse/archive/refs/tags/v$pkgver.tar.gz
 	fuse-$_libfuse.tar.gz::https://github.com/libfuse/libfuse/releases/download/fuse-$_libfuse/fuse-$_libfuse.tar.gz
 	"
@@ -50,6 +54,6 @@ package() {
 }
 
 sha512sums="
-33e422eb0f5f1e7a2a786de415d674cb7bb2f949f69edf92bf10d0f4546367b11e7dfcda931e3390a9a897dd37936f38f5a6f359a943952f4c95ca93f6125d49  qfuse-0.9.0.tar.gz
+35ac5a55830ee3314667c297e0c43701483d59ac957df5299cbd65433ac5ab67bcccea8d2e0a5a977914a13af8c702f640b0a11d5cf2c5d2f3c3fd882df4320a  qfuse-0.9.1.tar.gz
 3e8889863cd67dada67271f095f694dc9e5aaf2561fd1e2285aee95b5a54e692bb195ab8fce57fc2bdf08d0ea17b6d56ca4967b4e4371d639d6133907b2370d3  fuse-3.16.2.tar.gz
 "
