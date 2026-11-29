@@ -1,0 +1,20 @@
+--- a/utils/install_helper.sh
++++ b/utils/install_helper.sh
+@@ -12,8 +12,13 @@
+ 
+ mkdir -p "${prefix}/${sbindir}"
+ 
+-ln -svf --relative "${prefix}/${bindir}/sshfs" \
+-   "${prefix}/${sbindir}/mount.sshfs"
++# A relative link without GNU ln's --relative, which BusyBox (and so QNX)
++# lacks. Meson passes both directories relative to the prefix.
++if [ "${sbindir}" = "${bindir}" ]; then
++    target=sshfs
++else
++    target="$(printf '%s\n' "${sbindir}" | sed 's|[^/][^/]*|..|g')/${bindir}/sshfs"
++fi
+ 
+-ln -svf --relative "${prefix}/${bindir}/sshfs" \
+-   "${prefix}/${sbindir}/mount.fuse.sshfs"
++ln -svf "${target}" "${prefix}/${sbindir}/mount.sshfs"
++ln -svf "${target}" "${prefix}/${sbindir}/mount.fuse.sshfs"

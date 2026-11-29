@@ -1,0 +1,42 @@
+# Alpine-Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+# Maintainer: Gowtham <15722259+gowtham0992@users.noreply.github.com>
+pkgname=sshfs
+pkgver=3.7.7
+pkgrel=0
+pkgdesc="FUSE client based on the SSH File Transfer Protocol"
+url="https://github.com/libfuse/sshfs"
+arch="all"
+license="GPL-2.0-or-later"
+# QFuse provides libfuse3 on QNX; the openssh package carries the ssh client.
+depends="openssh"
+makedepends="qfuse-dev glib-dev meson"
+subpackages="$pkgname-doc"
+source="https://github.com/libfuse/sshfs/releases/download/sshfs-$pkgver/sshfs-$pkgver.tar.xz
+	install-helper-portable-ln.patch
+	"
+
+build() {
+	# On QNX the socket functions are in libsocket, not libc.
+	LDFLAGS="$LDFLAGS -lsocket" abuild-meson . output
+	meson compile -C output
+}
+
+check() {
+	# Upstream's unit suite needs no mount (its directory-cache tests); its
+	# wrong_cmd entry only says to use pytest and always fails, by design.
+	# Meson writes the results as JUnit XML.
+	meson test -C output --suite unit --print-errorlogs
+	mkdir -p test-results
+	cp output/meson-logs/testlog.junit.xml test-results/junit-sshfs.xml
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C output
+	install -Dm644 README.md ChangeLog.rst AUTHORS -t "$pkgdir"/usr/share/doc/$pkgname/
+	install -Dm644 COPYING "$pkgdir"/usr/share/licenses/$pkgname/COPYING
+}
+
+sha512sums="
+874bba77e566def8211fb4b743385830daa89b3c0826de9e878aed4c558529a9d0c0fe785dfa803db7bbebf4ebfd4f65253d2ae4e87225c13b343daa787902ea  sshfs-3.7.7.tar.xz
+e820c9f572727ca9f88d8de2b2cf03efa3d593384a3b18fd0fb8d86e296fe02705ebbccb3082de54bc603cc113824e109a34357baf47c7430e8f5225ef377ebe  install-helper-portable-ln.patch
+"
