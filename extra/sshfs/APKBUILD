@@ -5,10 +5,13 @@ pkgver=3.7.7
 pkgrel=0
 pkgdesc="FUSE client based on the SSH File Transfer Protocol"
 url="https://github.com/libfuse/sshfs"
-arch="all"
-license="GPL-2.0-or-later"
-# QFuse provides libfuse3 on QNX; the openssh package carries the ssh client.
-depends="openssh"
+arch="x86_64 aarch64"
+# sshfs links QFuse's libfuse3.a statically: QFuse's code is MIT and the
+# libfuse option parser and logger in it are LGPL-2.1.
+license="GPL-2.0-or-later AND MIT AND LGPL-2.1-only"
+# The openssh package carries the ssh client; qfuse brings qfuse-mount, to
+# start, supervise and stop the mount.
+depends="openssh qfuse"
 makedepends="qfuse-dev glib-dev meson"
 subpackages="$pkgname-doc"
 source="https://github.com/libfuse/sshfs/releases/download/sshfs-$pkgver/sshfs-$pkgver.tar.xz
@@ -26,17 +29,21 @@ check() {
 	# wrong_cmd entry only says to use pytest and always fails, by design.
 	# Meson writes the results as JUnit XML.
 	meson test -C output --suite unit --print-errorlogs
-	mkdir -p test-results
-	cp output/meson-logs/testlog.junit.xml test-results/junit-sshfs.xml
+	mkdir -p "$builddir"/test-results
+	cp output/meson-logs/testlog.junit.xml "$builddir"/test-results/junit-sshfs.xml
 }
 
 package() {
 	DESTDIR="$pkgdir" meson install --no-rebuild -C output
 	install -Dm644 README.md ChangeLog.rst AUTHORS -t "$pkgdir"/usr/share/doc/$pkgname/
 	install -Dm644 COPYING "$pkgdir"/usr/share/licenses/$pkgname/COPYING
+	# The notices of the QFuse library linked into the binary.
+	install -Dm644 /usr/share/licenses/qfuse/QFuse-MIT \
+		/usr/share/licenses/qfuse/libfuse-LGPL2.txt \
+		-t "$pkgdir"/usr/share/licenses/$pkgname/
 }
 
 sha512sums="
 874bba77e566def8211fb4b743385830daa89b3c0826de9e878aed4c558529a9d0c0fe785dfa803db7bbebf4ebfd4f65253d2ae4e87225c13b343daa787902ea  sshfs-3.7.7.tar.xz
-e820c9f572727ca9f88d8de2b2cf03efa3d593384a3b18fd0fb8d86e296fe02705ebbccb3082de54bc603cc113824e109a34357baf47c7430e8f5225ef377ebe  install-helper-portable-ln.patch
+0c4ef1a3d7a0e8aecb1a4c28939b3edf087865159b60c9238c9a22b8d342a4e6aa6cd5ceb6fc927e7d3a7c2a82188c574d92cf52948d4f4202ad349d68245944  install-helper-portable-ln.patch
 "
