@@ -21,13 +21,17 @@ build() {
 check() {
 	python3 -m venv --clear --without-pip --system-site-packages .testenv
 	.testenv/bin/python3 -m installer .dist/*.whl
-	# test_writing_in_recv_events_fails (sync): races with the peer closing; fails intermittently on QNX
-	# test_server_shuts_down_gracefully_during_connection_handling (legacy): fails intermittently
-	# on QNX (server close_code still None at the assertion)
-	.testenv/bin/python3 -m pytest \
-		--deselect tests/sync/test_connection.py::ClientConnectionTests::test_writing_in_recv_events_fails \
-		--deselect tests/sync/test_connection.py::ServerConnectionTests::test_writing_in_recv_events_fails \
-		--deselect tests/legacy/test_client_server.py::ClientServerTests::test_server_shuts_down_gracefully_during_connection_handling
+	local deselect=""
+
+	# Test race, not a QNX bug. The test write-shuts the local socket, then has the
+	# peer send a ping. The shutdown also gives the peer's reader thread EOF, which
+	# closes the connection; on QNX that thread usually runs before the test's ping()
+	# (peer already closed in 135/200 runs, vs 1/200 on Linux), so ping() fails
+	# before the step under test.
+	deselect="$deselect --deselect tests/sync/test_connection.py::ClientConnectionTests::test_writing_in_recv_events_fails"
+	deselect="$deselect --deselect tests/sync/test_connection.py::ServerConnectionTests::test_writing_in_recv_events_fails"
+
+	.testenv/bin/python3 -m pytest $deselect
 }
 
 package() {
