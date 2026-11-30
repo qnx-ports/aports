@@ -1,0 +1,359 @@
+# Maintainer: Arthur Clark <mydevstuff@mail.com>
+# Structure adapted from the Alpine community/libreoffice recipe
+# (Alpine-Maintainer: Timo Teräs <timo.teras@iki.fi>).
+pkgname=libreoffice
+pkgver=25.8.7.3
+pkgrel=0
+pkgdesc="LibreOffice office suite (Writer, Calc, Math, Draw, Impress)"
+url="https://www.libreoffice.org/"
+arch="x86_64"
+license="MPL-2.0"
+# the port relies on exported UNO exception RTTI; do not strip
+options="!check !strip"
+depends="
+	qt6-base
+	boost-filesystem
+	boost-iostreams
+	boost-locale
+	libc++
+	cairo
+	libcrypto3
+	libssl3
+	libexpat
+	fontconfig
+	freetype
+	icu-libs
+	libintl
+	libjpeg-turbo
+	lcms2
+	lcms2-plugins
+	nspr
+	nss
+	libpng
+	libxml2
+	libxslt
+	zlib-ng
+	qnx-io-sock
+	"
+# patch: gbuild passes --fuzz=0, which the base toybox patch rejects
+makedepends="
+	qt6-base-dev
+	boost-dev
+	cairo-dev
+	fontconfig-dev
+	freetype-dev
+	icu-dev
+	libjpeg-turbo-dev
+	lcms2-dev
+	libpng-dev
+	libxml2-dev
+	libxslt-dev
+	nss-dev
+	nspr-dev
+	openssl-dev
+	zlib-ng-dev
+	expat-dev
+	gettext-dev
+	gperf
+	flex
+	bison
+	git
+	perl-archive-zip
+	patch
+	"
+subpackages=""
+
+_addsrcurl="https://dev-www.libreoffice.org/src"
+_archive="https://downloadarchive.documentfoundation.org/libreoffice/old/$pkgver/src"
+_extern="https://dev-www.libreoffice.org/extern"
+
+# grep _TARBALL download.lst
+source="$_archive/libreoffice-$pkgver.tar.xz
+	$_archive/libreoffice-dictionaries-$pkgver.tar.xz
+	$_archive/libreoffice-translations-$pkgver.tar.xz
+	$_addsrcurl/dragonbox-1.1.3.tar.gz
+	$_addsrcurl/dtoa-20180411.tgz
+	$_addsrcurl/frozen-1.2.0.tar.gz
+	$_addsrcurl/libeot-0.01.tar.bz2
+	$_addsrcurl/lxml-4.1.1.tgz
+	$_addsrcurl/pdfium-7012.tar.bz2
+	$_addsrcurl/zxcvbn-c-2.6.tar.gz
+	$_extern/f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140-opens___.ttf
+
+	0001-Add-QNX-8.0-x86-64-platform-support-for-the-sal-buil.patch
+	0002-Fork-the-UNO-C-bridge-for-QNX-8.0-x86-64.patch
+	0003-Enable-double-mmap-W-X-vtable-path-for-QNX.patch
+	0004-Add-QNX-to-the-alloca.h-platform-list.patch
+	0005-Deliver-QNX-libtool-sonames-for-libxml2-and-libxslt.patch
+	0006-Anchor-UNO-exception-RTTI-in-the-uno-launcher-for-QN.patch
+	0007-Anchor-the-full-URE-exception-RTTI-in-the-uno-launch.patch
+	0008-Seed-headless-QNX-distro-config-for-the-office-build.patch
+	0009-Complete-the-headless-QNX-office-profile-system-exte.patch
+	0010-Deliver-QNX-libtool-soname-for-liblangtag.patch
+	0011-Use-system-OpenSSL-on-QNX.patch
+	0012-Drop-mergelibs-on-QNX-merged-lib-pulls-disabled-form.patch
+	0013-Add-QNX-arms-for-sal_osl-statfs-header-and-headless-.patch
+	0014-Add-QNX-arms-for-headless-vcl-build.patch
+	0015-Re-enable-SDBC-core-dbtools-with-DB-backends-off-QNX.patch
+	0016-argon2-build-on-QNX-c99-for-inline-ELF-shared-lib-br.patch
+	0017-Anchor-the-offapi-exception-RTTI-in-the-QNX-test-hos.patch
+	0018-LOK-skip-SEInitializer-on-QNX-Crypto_None-build.patch
+	0019-LOK-keep-the-clipboard-map-immortal-on-QNX-to-surviv.patch
+	0020-QNX-add-a-LibreOfficeKit-render-regression-gate.patch
+	0021-QNX-enable-the-qt6-VCL-plugin-on-the-QNX-Screen-QPA.patch
+	0023-QNX-deliver-liborcus-with-the-2-part-soname-QNX-libt.patch
+	0024-QNX-anchor-the-UNO-exception-RTTI-in-soffice.bin.patch
+	0025-QNX-deliver-redland-raptor-rasqal-with-2-part-soname.patch
+	0026-QNX-fix-RDF-document-repository-weak-ref-lifetime.patch
+	0027-QNX-fix-DOM-node-map-weak-ref-liveness-check.patch
+	0028-QNX-extend-the-LOK-render-gate-to-cover-Calc.patch
+	0029-QNX-fix-config-set-element-insert-SaveAs-General-Err.patch
+	0030-QNX-extend-the-LOK-render-gate-to-cover-Math.patch
+	0031-QNX-enable-Draw-Impress-via-system-NSS.patch
+	0032-QNX-shim-rpc-types.h-for-system-NSS-builds.patch
+	0033-QNX-extend-the-LOK-render-gate-to-cover-Draw-and-Imp.patch
+	0034-sw-avoid-XInterface-RTTI-cross-cast-in-SwXMLTableCon.patch
+	0035-sd-recast-draw-page-via-concrete-interface-for-QNX-U.patch
+	0036-svx-recover-group-draw-page-from-SdrObject-when-weak.patch
+	0037-QNX-skip-orcus-boost-library-autodetection.patch
+
+	linux-musl.patch
+	musl-libintl.patch
+	musl-stacksize.patch
+
+	0038-QNX-configure-qt6-use-POSIX-safe-qmake6-version-regex.patch
+	0039-QNX-anchor-the-formula-cross-cast-RTTI-in-soffice.bin.patch
+	0022-QNX-teach-the-qt-VCL-backend-about-the-QNX-platform.patch
+	0022b-QNX-exclude-QNX-from-qt-VCL-session-inhibitor.patch
+
+	LibreOfficeQNX.conf
+	package-assemble.sh
+	soffice.qnx
+	gnucp
+	"
+
+# help abuild find shared objects in rpath
+ldpath="/usr/lib/libreoffice/program:/usr/lib/libreoffice/ure/lib/"
+
+unpack() {
+	if [ -z "${force:-}" ]; then
+		verify
+		initdcheck
+	fi
+	mkdir -p "$srcdir"
+	msg "Unpacking sources..."
+
+	# only colibre is built; the other themes are 70k files and exhaust
+	# qnx6 inodes
+	local u
+	for u in $source; do
+		local s="$SRCDEST/$(filename_from_uri $u)"
+		case $s in
+		*/libreoffice-*.tar.xz)
+			msg "Unpacking $s..."
+			unxz -c "$s" | tar -C "$srcdir" -x \
+				--exclude='*/icon-themes/breeze*' \
+				--exclude='*/icon-themes/elementary*' \
+				--exclude='*/icon-themes/karasa_jaga*' \
+				--exclude='*/icon-themes/sifr*' \
+				--exclude='*/icon-themes/sukapura*' ;;
+		esac
+	done
+}
+
+prepare() {
+	# git apply: the render-gate patches carry binary diffs
+	git init -q .
+	local p
+	for p in $source; do
+		case $p in
+		*.patch)
+			msg "$p"
+			git apply "$srcdir/$p"
+			;;
+		esac
+	done
+
+	# the committed anchor lists master-only exception types
+	( cd cpputools/source/unoexe && python3 gen-rttianchor.py > rttianchor.cxx )
+
+	install -Dm755 "$srcdir"/gnucp "$builddir"/.qnxtools/gnucp
+}
+
+# C++ UNO bridge; dlopen'd by name
+_bridge="gcc3_uno"
+# URE components (services.rdb); unordf is built with the GUI group
+_ure="binaryurp bootstrap introspection invocadapt invocation io
+	namingservice proxyfac reflection stocservices uuresolver"
+# five apps plus the UNO-loaded libs that are not link deps of them (office.rdb)
+_office="sal vcl sw sc sm sd sofficeapp
+	animcore cached1 configmgr deployment emfio filterconfig fsstorage
+	i18npool log msword package2 passwordcontainer pdffilter scd scfilt scui
+	sdd smd srtrs1 storagefd svgio sw_writerfilter swd swui ucb1 ucpexpand1
+	ucpfile1 ucphier1 ucppkg1 ucptdoc1 unoxml uui vbaswobj xstor"
+# GUI: dialogs, pickers, canvas, charts, forms, linguistic, add-ins, filters.
+# numbertext left out (bundled libnumbertext does not build).
+_gui="cui fps_office sdui textconversiondlgs canvasfactory vclcanvas
+	chart2 frm basctl embobj emboleobj evtatt graphicfilter svgfilter
+	slideshow mtfrenderer spell hyphen lnth guesslang LanguageTool
+	analysis date pricing solver vbaobj xof xsltdlg xsltfilter hwp
+	t602filter unordf"
+# dlopen'd by name at runtime
+_runtime="localedata_en localedata_es localedata_euro localedata_others
+	i18nsearch"
+# flat ODF import
+_flat="xmlfa odfflatxml xmlfd textfd"
+# first-run user profile template
+_presets="Package_extras_autotextuser Package_extras_cfgusr
+	Package_extras_database Package_extras_databasebiblio
+	Package_extras_gallmytheme Package_wizards_basicsrvstandard
+	Package_wizards_basicusr"
+# share/ data the GUI needs; the welcome dialog aborts without an icon theme
+_data="Package_extras_autocorr Package_extras_palettes Package_extras_labels
+	Package_extras_wordbook Package_extras_tplpresnt
+	Package_vcl_theme_definitions Package_tipoftheday_images
+	Package_toolbarmode_images Package_svx_document_themes
+	Package_sfx2_classification Package_cui Package_oox_customshapes
+	Package_oox_generated Package_sc_res_xml Package_filter_xslt
+	Package_filter_docbook Package_filter_xhtml
+	ExternalPackage_liblangtag_data ExternalPackage_libexttextcat_fingerprint
+	Package_wizards_basicshare
+	Package_wizards_basicsrvtools Package_wizards_basicsrvtemplate
+	Package_wizards_basicsrvimport Package_wizards_basicsrvform
+	Package_wizards_basicsrveuro Package_wizards_basicsrvgimmicks
+	Package_wizards_basicsrvdepot Package_wizards_basicsrvaccess2base
+	Package_wizards_basicsrvscriptforge Package_wizards_basicsrvsfdatabases
+	Package_wizards_basicsrvsfdialogs Package_wizards_basicsrvsfdocuments
+	Package_wizards_basicsrvsfunittests Package_wizards_basicsrvsfwidgets
+	Package_wizards_wizardshare
+	Package_wizards_properties Package_scripting_scriptbindinglib
+	ExternalPackage_fonts_liberation ExternalPackage_fonts_liberation_narrow
+	ExternalPackage_fonts_dejavu ExternalPackage_fonts_carlito
+	ExternalPackage_fonts_caladea"
+_uiconfig="cui dbaccess desktop editeng filter formula fps
+	modules/BasicIDE modules/StartModule modules/dbapp modules/dbbrowser
+	modules/dbquery modules/dbrelation modules/dbreport modules/dbtable
+	modules/dbtdata modules/sabpilot modules/sbibliography modules/scalc
+	modules/scanner modules/schart modules/sdraw modules/sglobal
+	modules/simpress modules/smath modules/spropctrlr modules/sweb
+	modules/swform modules/swreport modules/swriter modules/swxform
+	sfx svt svx uui vcl xmlsec"
+
+build() {
+	export CC=clang CXX=clang++
+	export GNUPATCH=/usr/bin/patch
+	export PKG_CONFIG_PATH=/system/lib/pkgconfig:/usr/lib/pkgconfig
+	# abuild's -Os, -fstack-clash-protection and --as-needed are untested here
+	unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
+	local j="-j${JOBS:-4}"
+
+	# the release configure has no --with-distro
+	cp "$srcdir"/LibreOfficeQNX.conf autogen.input
+	cat >> autogen.input <<-EOF
+	--with-gnu-cp=$builddir/.qnxtools/gnucp
+	--with-external-tar=$srcdir
+	EOF
+	./autogen.sh
+
+	# must exist before any parallel Library_ make
+	make Executable_concat-deps
+
+	# Targeted makes, one at a time. A top-level make pulls in
+	# writerperfect/librevenge, which does not build on QNX.
+	local t
+	for t in $_bridge $_ure $_office $_gui $_runtime $_flat; do
+		make $j Library_$t
+	done
+	make $j Library_vclplug_qt6
+	make $j Executable_soffice_bin
+	make $j CustomTarget_postprocess/registry
+	for t in $_presets $_data; do
+		make $j $t
+	done
+	# config_host.mk pins TMPDIR=/tmp, too small here for the icon packer
+	mkdir -p "$srcdir"/tmp
+	make $j TMPDIR="$srcdir"/tmp CustomTarget_postprocess/images
+	make $j TMPDIR="$srcdir"/tmp Package_postprocess_images
+	for t in $_uiconfig; do
+		make $j UIConfig_$t
+	done
+}
+
+package() {
+	# services.rdb and office.rdb from the built .component files
+	bash "$srcdir"/package-assemble.sh "$builddir"
+
+	mkdir -p instdir/share/registry
+	cp workdir/XcdTarget/*.xcd instdir/share/registry/
+
+	# the QNX loader ignores $ORIGIN; the launcher sets LD_LIBRARY_PATH
+	local dest="$pkgdir"/usr/lib/libreoffice
+	mkdir -p "$dest"
+	cp -a instdir/. "$dest"/
+	# package-assemble.sh backs up the registries it replaces
+	rm -f "$dest"/program/services.rdb.bak-* \
+		"$dest"/program/services/office.rdb.bak-*
+	install -Dm755 "$srcdir"/soffice.qnx "$pkgdir"/usr/bin/libreoffice
+	chmod 755 "$pkgdir"/usr/bin/libreoffice
+}
+
+sha512sums="
+c55670d4ce5c8b41c9b2e42301b4a219feba6906749f783a8ac9f82f4e10eb467f548634bf4ee9389c3ebc478d7defbc4a9196c2bc1b735771f48ce51feba017  libreoffice-25.8.7.3.tar.xz
+32cae48e7e58775e235523176530aa6e62c551a94f4d1f6f30dcc20d7d81e6068a322e3bcf78fa1d60bdbba5f0076b35c5f73f9f77154dd782a66b95e956049a  libreoffice-dictionaries-25.8.7.3.tar.xz
+ddb1d6b9efe953c823ce9556c23e3862703819230395f94ece32fdb1a3bb4100db9234f503d32a757543afdd34aa347559409a53823b5af9a156b5505fa2e7fb  libreoffice-translations-25.8.7.3.tar.xz
+41ac356ebced3312c0f9ea0f07ff372337ab78af69071f63f63dc12bd2b0088d5d89aae3792276599dd0393bfdfd2b979946c43d36042e43105080bcdcbe089d  dragonbox-1.1.3.tar.gz
+722aa814c33a34bfffe6c0201b0035cc3b65854a0ba9ae2f51620a89d68019353e2c306651b35bca337186b22b2e9865ef3c5e3df8e9328006f882e4577f8c85  dtoa-20180411.tgz
+644b29f60458fc5193a3fb16a347c190f9694d1bdbc75202aafe8d43eb72ce0433bbeaeb692f8ca485000d68b451ddc0236a1880ebbd64477f73198043d046b3  frozen-1.2.0.tar.gz
+897b3d62fdf327bcc4f3033c7b2013c1e89c7e4d98e321eee6470a9b4cf738021deea4fb3c08a7fa1bc1fb4b733ff49e822161dc68d38aef01f7eb1b2fdebc31  libeot-0.01.tar.bz2
+9542e5206f9b2f9e072c52ef8e6cf44d1aaae8ae3e7ca7e820c1fac12e716503308ccb3cebc52155b4c93799f3ebca247781fc491524d004378bd26f5cddb9d1  lxml-4.1.1.tgz
+816b6f4ac9627258e2b2facc03d528aab27919d0435fd73caedfa74ec772dbe289f82e374269048b156c1af80fc3f4b6d2d1e20f6af2cfbb7538765466930844  pdfium-7012.tar.bz2
+fd9c7dc7d5d584db320d9a2d15035605396afdcba44de6236e481eea91bf21f8d0ef289dff2f34b0050178d8de43e7c6bd6b07087abe883204acf8c269abbaee  zxcvbn-c-2.6.tar.gz
+6a6d131dad5191614950a49323ae6d9385afe331983c1c85fde82ce6ee816051d95dde9ef90658b8f0a8a0a21754e72ff724bf41f6b96c046b7b4c2660f7095b  f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140-opens___.ttf
+4f9a8f063de98aa2d0639beb0a93fb161a5a810795aa00e4c7b8c7465c224e15c2f753661f9799eda8eaa1ae85580d35cc24ac5b53b73e19dbe59c5b4fabf7b8  0001-Add-QNX-8.0-x86-64-platform-support-for-the-sal-buil.patch
+81b8dbc6bc895a33c6048c9a79539e1d8a7aae8f88e9684ea742aec1c5bfa50904415f85b630446863521f7e6b4b3b428e53bd580baf323084ccfc05aa5e2e2e  0002-Fork-the-UNO-C-bridge-for-QNX-8.0-x86-64.patch
+23039adf8263dd24dbbb79c5bf3071b267722f8a04da4daf5ff2b33d75b482ec54199bfe6405e03d18e503314838a8a32f10b58878e17b578e6a1554237bb5ea  0003-Enable-double-mmap-W-X-vtable-path-for-QNX.patch
+239d6da8cd331c4f2d42661247acb2be10f68824b449909895e1817fad9a03b4fe221c639a6616d2dfd0ba2ef0a149b7196c04111dc440af0702bf343e7782ab  0004-Add-QNX-to-the-alloca.h-platform-list.patch
+638d30ebe689fc43988c36ae0825c582db76a6e00ce22266c52d38791f9dffa28ae4fd67d289494f6f8c639f941f99575d644f5bafcdce039eea45fcaf128c9a  0005-Deliver-QNX-libtool-sonames-for-libxml2-and-libxslt.patch
+0f9f466fc6f4f483be4734c6abc1c79b2e8ecf25f5d0c1b8c4491db46dbb5bf9b0a60a069db639e58409ea0ae0db98eb6beb75ab62ac05299736ab0eeff8edc9  0006-Anchor-UNO-exception-RTTI-in-the-uno-launcher-for-QN.patch
+b976d89689545e65a2cec575241c40fb6ae95701ae7429d8524e8a12464cd271c5ca480ae81e06726ec2b680e29417222eead37b1a1b8b0f2f8de94fe36bc324  0007-Anchor-the-full-URE-exception-RTTI-in-the-uno-launch.patch
+b62d69dab01457a592b904394e79b4dd803106d3eaa225c1280134c0dc526f4cc7a24af2f57406037a02cfb2b55d447393b25c35452e48d43d9d57f5599c1c75  0008-Seed-headless-QNX-distro-config-for-the-office-build.patch
+fad95387e1f2bb3aaa1c1750a61718a05a74f6ef71ac161228b106a3098279d4cc52a7a276b915a0c89b623be01680ce629d88494af2aa9fb4b32d53d69a2cd8  0009-Complete-the-headless-QNX-office-profile-system-exte.patch
+53bd3e310414052651d96d4d95049b2ab63b7443d863c7ef788098fc1a12207d63218f2a5d3683291d2fcf42f49f8d67b2819b5deaa54e9492c0c3fd7fe8befa  0010-Deliver-QNX-libtool-soname-for-liblangtag.patch
+075cdd3725e90b125468ae1545a6064f367650f0b55ead7719a851ecb15fd68da004010acfd6194901032b48c171e39280d9e6ae217d97195731ee429048700f  0011-Use-system-OpenSSL-on-QNX.patch
+6f4b3c5de5c93f2c61be574872a46b32647f5036640b2c791856a66fbbb1f445a9571002b46084dedc144dc5ff3e73a859665bdfdcc9882c180db1f7c9503e09  0012-Drop-mergelibs-on-QNX-merged-lib-pulls-disabled-form.patch
+7b3aa7ba2ae395ebe9f9784e58b77f9fff25ecc37443ce08869b1bb38aa6ec0929cee36e8301c8b718be33356696cd99bbef6f6d725c8a4beecb52b9ab0705f8  0013-Add-QNX-arms-for-sal_osl-statfs-header-and-headless-.patch
+8066e46726fcc1458c61b821f38551991abb90549824815f28108e09ed30d3d4832fd6447fc42b4930100389f4f08dd0bee61b64989ba407ddd1dc55d351325f  0014-Add-QNX-arms-for-headless-vcl-build.patch
+e70f7d5250669b58e6177d1b2a8db2e389b69de50d6143244b7eb55fb412fc6900b2b11529d8464bfbabea5b15de69ee52db0e9ccae7bd025e62b9eee5ce7e60  0015-Re-enable-SDBC-core-dbtools-with-DB-backends-off-QNX.patch
+1b71ecc21f9e421b3dff2f1412715bd7915d952970a62d4f994c568c70e519276b057bbf7d0a07b99c30a30caf1d2871e084e749464ae4b1fd17e50a6f56dc4b  0016-argon2-build-on-QNX-c99-for-inline-ELF-shared-lib-br.patch
+189bea77bc75c9f7fa7c16ac75acf26b1f792579e1baa9c8bedafaf3824a6f96b3fb4dcd1a1eb0cf3196190db66ee6493d64e02a6980c6198b6ccd68aada9ede  0017-Anchor-the-offapi-exception-RTTI-in-the-QNX-test-hos.patch
+30810bd602b7f45133de616c7e3628747d140b31d6b3a102548bab3214d913528f23f3fd87f096b4d9d624e568cda00773363e8dd6503b56dc5a11def58e9c88  0018-LOK-skip-SEInitializer-on-QNX-Crypto_None-build.patch
+d986f64dd367b20c035b8413d45ba4a123f9db9611c2a696e674fa4cc9d18fa88427eea735f78eb77f94596be4c942d9caea2662065959be24a62eb2597d21f3  0019-LOK-keep-the-clipboard-map-immortal-on-QNX-to-surviv.patch
+4a0b8d588c5cd301c77b66064a6e488133a85174b6de9aa32257af2f827ecb6a913fb24877f46a1b8121ee409b7ad184603e6b57fb1f8a1c1beaaff085706b16  0020-QNX-add-a-LibreOfficeKit-render-regression-gate.patch
+97c4e9679d0d6dd69f106c8fba0a590f60448c9aaaf9d35f45720aa49851c35a7efd7acc99b2620a2bf1d99906831a9202384a4cca88f6555d3245c8771d55a9  0021-QNX-enable-the-qt6-VCL-plugin-on-the-QNX-Screen-QPA.patch
+04bc26686011a87d6de3c404054903d109f5f7f66853bacb436940aa48e62b23dad2f938e456f13101bb074688309852e3ce69aa4ca968486cf4640c31461774  0023-QNX-deliver-liborcus-with-the-2-part-soname-QNX-libt.patch
+dfb8d88a232df2ec1a076e0b18e104a83a49f6be82c5d2463c60fd5588a9aed3bf8626be8ddf16b5a07de18b0271d47891580e14838373e47126a0be333a070f  0024-QNX-anchor-the-UNO-exception-RTTI-in-soffice.bin.patch
+dc1552cee468a23ddb0a5b3e3d8c13bc5ba8ddbc75a9c0061670e1498d709e7475733410205baec1c830cf750cd0fc5a56fda596afcbf4e30b0fb16dbaf4f9cd  0025-QNX-deliver-redland-raptor-rasqal-with-2-part-soname.patch
+f059aa6a22f8be500a7ffee0c6fb3aa00bb91e5e47f0ca0f27a21890485bcb6ed35a89557076af7a5279724c51f01901cc8492201a1a551bf9e407bd022c16d0  0026-QNX-fix-RDF-document-repository-weak-ref-lifetime.patch
+5769226d7cfad139b7ee2a733679cd49e0565dfe91ca711199b468196d36ff274481272db5aae78ef8101fb162c908d727750eb1670dca9c7f35fc464e0a2ce2  0027-QNX-fix-DOM-node-map-weak-ref-liveness-check.patch
+e8a4c04ea7d43285dcfaeaf73026001b3bc26e55fce6e5797656b653cecb9c9af94247dde7b3e6e57bf3fa513fa0bb91f5f7bad5c9f106a982849fb38fb0be34  0028-QNX-extend-the-LOK-render-gate-to-cover-Calc.patch
+3671ac574d49b62b78f2e17923e666f013ba9422b50a8162897799602cc8519c01f493a0d6b6ab92133f16541ae87924cf01822ea683a2aec4640f9308ee34d8  0029-QNX-fix-config-set-element-insert-SaveAs-General-Err.patch
+ca994b47bc77cad481a904b078aa34fc29699487ed50b67e2a9b49cf403699497f3e1281d16e97001462fe8f666846fe76885e772fd82cb99e047f090b90a6dc  0030-QNX-extend-the-LOK-render-gate-to-cover-Math.patch
+1c9c283825da51ab3bbb60c1d6f916e55946a5e52dbba22bdf0c37dc16184840f7cd3544c3601afc4671afef90ebc1989152a7420f97246771d1a9f2dd2b97bb  0031-QNX-enable-Draw-Impress-via-system-NSS.patch
+9a39030bb4abfda1d9247e857bb802bca03d8d1b4930111a82eb62d90a64a5af486d033d77a2dedb7379d9a7f8e6fe6c68fe911b17dc14aa2fd22dd6e9f88c4b  0032-QNX-shim-rpc-types.h-for-system-NSS-builds.patch
+0e627526fe84910fc3d91c0b0b14e328552184063ff1621e36839ffc57eaef3a572b4ebce5497dca0beaa39f4705296ec1c2d8326f5cc0da12e7ddf6dc881108  0033-QNX-extend-the-LOK-render-gate-to-cover-Draw-and-Imp.patch
+ecafbc9dba9001e4953633940bd5981a560d26da91c2e8527be82c3a0f3ef9aa98342efcf9b8cb81e6c173f1b172644b8df4c377613c41ed4a5404f54d1f7c87  0034-sw-avoid-XInterface-RTTI-cross-cast-in-SwXMLTableCon.patch
+2fe3e1e7219ced8c5a9ca3d2799f48d07bb943c97785bf3def8890edd6fb4c33f4a71dd5229f8cca0f8f96a9be5f3a51535ea25119388442946367dab12d3198  0035-sd-recast-draw-page-via-concrete-interface-for-QNX-U.patch
+ada5ab67f002542a03dbb67480a50f0d6b3861c66493c78468ec0a9ae93941fc103934a8efbbfdfc530ec28fce759291db3ea9d4192567e5df3fd9320b8913bb  0036-svx-recover-group-draw-page-from-SdrObject-when-weak.patch
+d40a311355f9bdf80f24838fcc9e975d1c4e054cf3839fb33a264efd5ede644fc5cfb0a03fd1e1c70f6ff97ddcc2a56c2f144918af79210b7a893ad2740df733  0037-QNX-skip-orcus-boost-library-autodetection.patch
+6789d1b4e5d9743b735c0773e35465398907394f4343f97ab3d0e4000debf3296c4865473c513408b9d335984c08fd422b2d8ae45c1cf774ed5481b975f2c248  linux-musl.patch
+d99d074e89e2713a3b6a56fa60d9d989ca6eefc8884ccbf88cb16c7b09da6dde4ba4ebc6a4d8408b61a08088df7cb1bcda60738f91e5569179fc45d7e9b901a3  musl-libintl.patch
+ef81793640bc647e076687d317cd8554520cf376e6876b98d0ac6432089805092cb75c9fca99a0e03ccaf929e55f991cf26e698599641f20fd1efc81087a6fa4  musl-stacksize.patch
+9d7af27cb5ee51b73774f555635240ae01e107e0fa3a3dcd3e8b13b8d799edb13ffa02b5fd01e0f27b0ab8e545c40f2e2ac6a1ec4fb783679b4d0ff725bc0e19  0038-QNX-configure-qt6-use-POSIX-safe-qmake6-version-regex.patch
+5e3a9446b1362ca9d0923ffe264644a3f99b67522eaa935a942c22fdbb298585ce112776f09728dc6f9dbcb64747c3d86849975856a74a5ca45741771f5a394e  0039-QNX-anchor-the-formula-cross-cast-RTTI-in-soffice.bin.patch
+493e3a83e69e50f60cf1b10c3db0076721e8a1b48fac75305b2e8480c59b59e0fb7619cf4b095f6e8f864edef61788b0ecd501be9b02e4ed8e49fdf32affaae3  0022-QNX-teach-the-qt-VCL-backend-about-the-QNX-platform.patch
+c19391f0400328de300a36399d31f07598f72c61b0cfca8e3275dbe57f3e2f43f50175c67f2b460184ee35ab8e1aef7f840a03c559386aa1e961b9f58dd8b35f  0022b-QNX-exclude-QNX-from-qt-VCL-session-inhibitor.patch
+ba8140b2232fbd235d8367cb8c00d8ca5b8a7e712b65b29d4853c32ea6b3ac3e834869f8e6e6cfca164f38b42d7456dea3fa5c7026ab24fe6d77459952c3cd2c  LibreOfficeQNX.conf
+d2c8f0dec0c0c406758acaa44034301bd49d79653c43cab3e61a20740df14e4387db985b12623df42663e1f1101a105f90c79d96acc6b23517976431574ed595  package-assemble.sh
+a85ed0683e5f49451ae032cb150ddfba1549a661609601c0e48068b576c12b05a43bb6633abc8cb7938a23a1113d88a62afd50b39a42c5592078ad8b683b0231  soffice.qnx
+e07ed60e57e8fd52767ed66c381c822724666dede4a4283a149f90fb7497f4a3b808571e76875dea6adbf682cd87215cf11703362ecd22f17516ec76d9c9bfee  gnucp
+"

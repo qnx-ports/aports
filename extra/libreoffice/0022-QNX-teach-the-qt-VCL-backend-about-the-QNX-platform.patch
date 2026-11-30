@@ -1,0 +1,56 @@
+From ceef1370279d27e83a401f900e8d5c22677d9250 Mon Sep 17 00:00:00 2001
+From: Arthur Clark <mydevstuff@mail.com>
+Date: Fri, 4 Sep 2026 11:38:15 -0400
+Subject: [PATCH 22/33] QNX: teach the qt VCL backend about the QNX Screen platform
+
+On 25.8.7.3, QtFrame::FillSystemEnvData recognizes only wayland/xcb/wasm
+and std::abort()s on any other QGuiApplication::platformName(), so the
+"qnx" QPA plugin (Qt's QNX Screen QPA, libqqnx.so) killed every window.
+
+Add a Qnx member to SystemEnvData::Platform, map platformName() "qnx" to
+it in FillSystemEnvData, and set Qt::WA_NativeWindow for it in
+windowHandle() like the other native-window platforms, so a real window
+handle exists and paints on the QNX Screen server.
+---
+ include/vcl/sysdata.hxx | 2 +-
+ vcl/qt5/QtFrame.cxx     | 4 ++++
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/include/vcl/sysdata.hxx b/include/vcl/sysdata.hxx
+index 2ec5bd65a..5e54cbf08 100644
+--- a/include/vcl/sysdata.hxx
++++ b/include/vcl/sysdata.hxx
+@@ -63,7 +63,7 @@ struct VCL_DLLPUBLIC SystemEnvData
+ #elif defined( IOS )
+     // Nothing
+ #elif defined( UNX )
+-    enum class Platform { Invalid, Wayland, Xcb, WASM };
++    enum class Platform { Invalid, Wayland, Xcb, WASM, Qnx };
+ 
+     void*               pDisplay;       // the relevant display connection
+     SalFrame*           pSalFrame;      // contains a salframe, if object has one
+diff --git a/vcl/qt5/QtFrame.cxx b/vcl/qt5/QtFrame.cxx
+index b5b08ccae..3157fae31 100644
+--- a/vcl/qt5/QtFrame.cxx
++++ b/vcl/qt5/QtFrame.cxx
+@@ -165,6 +165,9 @@ void QtFrame::FillSystemEnvData(SystemEnvData& rData, QWidget* pWidget, QtFrame*
+         rData.platform = SystemEnvData::Platform::Xcb;
+     else if (QGuiApplication::platformName() == "wasm")
+         rData.platform = SystemEnvData::Platform::WASM;
++    else if (QGuiApplication::platformName() == "qnx")
++        // QNX Screen QPA: a native-window platform, handled like xcb below
++        rData.platform = SystemEnvData::Platform::Qnx;
+     else
+     {
+         // maybe add a SystemEnvData::Platform::Unsupported to avoid special cases and not abort?
+@@ -275,6 +278,7 @@ QWindow* QtFrame::windowHandle() const
+ #endif
+         case SystemEnvData::Platform::Wayland:
+         case SystemEnvData::Platform::Xcb:
++        case SystemEnvData::Platform::Qnx:
+             pChild->setAttribute(Qt::WA_NativeWindow);
+             break;
+         case SystemEnvData::Platform::Invalid:
+-- 
+2.43.0
+

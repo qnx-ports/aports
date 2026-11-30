@@ -1,0 +1,35 @@
+From a032a11192e019edadccb5be0568f9f21a6757d7 Mon Sep 17 00:00:00 2001
+From: Arthur Clark <mydevstuff@mail.com>
+Date: Sun, 30 Aug 2026 02:46:50 +0000
+Subject: [PATCH] sw: avoid XInterface RTTI cross-cast in
+ SwXMLTableContext::InsertTableSection
+
+GetCursor() returns an XTextCursor; querying it to XInterface and then dynamic_cast-ing to OTextCursorHelper relies on the XInterface type_info being unified across DSOs. On QNX it is not, so the cast returns null and table import dereferences it. Cast from the XTextCursor directly, matching the other cursor cast sites in sw.
+
+Change-Id: I7ce81d071c7025717cecb13d19f1e16b8a76ff49
+---
+ sw/source/filter/xml/xmltbli.cxx | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/sw/source/filter/xml/xmltbli.cxx b/sw/source/filter/xml/xmltbli.cxx
+index f592ed21c..94aed81c3 100644
+--- a/sw/source/filter/xml/xmltbli.cxx
++++ b/sw/source/filter/xml/xmltbli.cxx
+@@ -2674,10 +2674,10 @@ const SwStartNode *SwXMLTableContext::InsertTableSection(
+ 
+     if( m_bFirstSection )
+     {
+-        Reference<XInterface> xCursorTunnel( GetImport().GetTextImport()->GetCursor(),
+-                                           UNO_QUERY);
+-        OSL_ENSURE( xCursorTunnel.is(), "missing XUnoTunnel for Cursor" );
+-        OTextCursorHelper *pTextCursor = dynamic_cast<OTextCursorHelper*>(xCursorTunnel.get());
++        // QNX: cast from the cursor interface; the XInterface facet's type_info isn't unified cross-DSO
++        auto xCursor = GetImport().GetTextImport()->GetCursor();
++        OSL_ENSURE( xCursor.is(), "missing Cursor" );
++        OTextCursorHelper *pTextCursor = dynamic_cast<OTextCursorHelper*>(xCursor.get());
+         assert(pTextCursor && "SwXTextCursor missing");
+ 
+         // The Cursor already is in the first section
+-- 
+2.51.0
+
