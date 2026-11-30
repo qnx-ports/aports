@@ -1,0 +1,41 @@
+# Alpine-Maintainer: Leonardo Arena <rnalrd@alpinelinux.org>
+# Maintainer: Felix Lionardo <flionardo@qnx.com>
+pkgname=openscenegraph
+pkgver=3.6.5
+pkgrel=0
+pkgdesc="High performance 3D graphics toolkit"
+url="http://www.openscenegraph.org/"
+arch="all"
+license="LGPL-2.1-or-later"  # also Custom and wxWindows-3
+depends="cairo"
+makedepends="
+	cmake
+	cairo-dev
+	ninja
+	gles-headers
+	qnx-io-sock-dev
+	"
+subpackages="$pkgname-dev $pkgname-doc"
+source="https://github.com/qnx-ports/OpenSceneGraph/archive/refs/tags/qnx-OpenSceneGraph-$pkgver-r$pkgrel.tar.gz"
+builddir="$srcdir"/OpenSceneGraph-qnx-OpenSceneGraph-$pkgver-r$pkgrel
+
+build() {
+	cmake3.5 -B build -G Ninja -Wno-dev \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_BUILD_TYPE=None \
+		-DOPENGL_PROFILE="GLES2" \
+		-DOSG_GLES2_AVAILABLE=ON \
+		-DCMAKE_CXX_FLAGS="$CXXFLAGS -Wno-deprecated-copy"
+	cmake3.5 --build build
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake3.5 --install build
+	install -D -m644 LICENSE.txt "$pkgdir/usr/share/doc/$pkgname/LICENSE"
+}
+
+
+sha512sums="
+4af5cc9e2f38fb0236405cf133f7a2b40aeb4258dd6bba1e1344fbe605664b9461b656bec14c3bca564de631f8ba99cfcad766893ad9f9b84334d0eac8223d9b  qnx-OpenSceneGraph-3.6.5-r0.tar.gz
+"
