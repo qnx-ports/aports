@@ -22,6 +22,7 @@ source="https://www.lua.org/ftp/$_pkgname-$pkgver.tar.gz
 	lua-5.4-module_paths.patch
 	lua5.4.pc
 	extern-c-for-cpp.patch
+    fix-errno.patch
 	"
 builddir="$srcdir/$_pkgname-$pkgver"
 
@@ -119,4 +120,5 @@ b112bd3f0d47043568ef52928853ef692554378a5e368d420b589babf606a82ce05fca781f5401c3
 22390e19c0f52876cc21761f63a6557e0a6ac41f25eb05bd274ec018eae36f15df385a1ec62439c34f78c67962e12da3aabe945e4e632cfc28ce21261146731e  lua-5.4-module_paths.patch
 34466bc244737a557ff2c87efbc62ab5c5424523f574d17b2f34aea40f534f2c45cdfa242097aadecd38f00d732b0c8e9daef1cd461728a084c72946edb9a48a  lua5.4.pc
 6754fed447b401509c8f4280f04513f213f5f47b9be93fde40741a10de1f009ee97c183c4c7df3e398852eaa7247938e5a6b57dd9d589987c9ef60f44784c7d6  extern-c-for-cpp.patch
+a9e4a1c82463c9b66e1691235dabf012995724c04447f4bb0e82f05f6a93f92a90f7d8e65c878af4e80f9480bc6ab7b6d731478adfe087f385f92eaffbfb90f3  fix-errno.patch
 "
