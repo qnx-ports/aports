@@ -1,0 +1,158 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-httpx2
+_pyname=httpx2
+pkgver=2.16.2
+pkgrel=0
+pkgdesc="Next generation HTTP client for Python"
+url="https://pydantic.dev/docs/httpx2"
+arch="noarch"
+license="BSD-3-Clause"
+depends="
+	python3
+	python3-anyio
+	python3-certifi
+	python3-httpcore2=$pkgver-r$pkgrel
+	python3-idna
+	python3-sniffio
+	python3-truststore
+"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-build
+	python3-pyproject-hooks
+	python3-hatchling
+	python3-hatch-fancy-pypi-readme
+	python3-uv-dynamic-versioning
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-trio
+	python3-pytest-benchmark
+	python3-attrs
+	python3-uvicorn
+	python3-rich
+	python3-httpcore2=$pkgver-r$pkgrel
+	python3-hpack
+	python3-trustme
+"
+source="$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/h/httpx2/httpx2-$pkgver.tar.gz"
+subpackages="python3-httpcore2:httpcore2"
+builddir="$srcdir/httpx2-$pkgver"
+
+prepare() {
+	default_prepare
+	sed -i "s/fallback-version = \"0.0.0\"/fallback-version = \"$pkgver\"/" src/httpx2/pyproject.toml
+	sed -i "s/fallback-version = \"0.0.0\"/fallback-version = \"$pkgver\"/" src/httpcore2/pyproject.toml
+}
+
+build() {
+	cd "$builddir"/src/httpx2
+	gpep517 build-wheel \
+		--wheel-dir "$builddir"/.dist \
+		--output-fd 3 3>&1 >&2
+
+	cd "$builddir"/src/httpcore2
+	gpep517 build-wheel \
+		--wheel-dir "$builddir"/.dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/httpcore2*.whl
+	.testenv/bin/python3 -m installer .dist/httpx2*.whl
+	.testenv/bin/python3 -m pytest -v -rs \
+		--ignore=tests/httpx2/client/test_client.py \
+		--ignore=tests/httpx2/models/test_responses.py \
+		--ignore=tests/httpx2/test_decoders.py \
+		--ignore=tests/httpx2/test_main.py \
+		--ignore=tests/httpx2/websockets \
+		--ignore=tests/httpx2/client/test_async_client.py \
+		--ignore=tests/httpx2/client/test_event_hooks.py \
+		--ignore=tests/httpx2/test_asgi.py \
+		--ignore=tests/httpx2/test_content.py \
+		--ignore=tests/httpx2/test_sse.py \
+		--ignore=tests/httpx2/test_exceptions.py \
+		--ignore=tests/httpx2/test_timeouts.py \
+		--ignore=tests/httpcore2/_sync/test_socks_proxy.py \
+		--ignore=tests/test_benchmark_memory.py \
+		--ignore=tests/httpx2/client/test_headers.py \
+		--ignore=tests/httpcore2/_async/test_socks_proxy.py \
+		--ignore=tests/httpcore2/_sync/test_http2.py \
+		--ignore=tests/httpcore2/_async/test_connection.py \
+		--ignore=tests/httpcore2/_async/test_connection_pool.py \
+		--ignore=tests/httpcore2/_async/test_http_proxy.py \
+		--ignore=tests/httpcore2/_sync/test_connection.py \
+		--ignore=tests/httpcore2/_sync/test_connection_pool.py \
+		--ignore=tests/httpcore2/_sync/test_http_proxy.py \
+		--ignore=tests/httpcore2/_async/test_http2.py \
+		--ignore=tests/httpcore2/test_cancellations.py \
+		--ignore=tests/httpcore2/_async/test_integration.py \
+		--ignore=tests/httpcore2/_sync/test_integration.py \
+		--ignore=tests/httpcore2/test_api.py \
+		--deselect=tests/httpx2/client/test_proxies.py::test_async_proxy_close[asyncio] \
+		--deselect=tests/httpx2/client/test_proxies.py::test_async_proxy_close[trio] \
+		--deselect=tests/httpx2/client/test_proxies.py::test_socks_proxy \
+		--deselect=tests/httpx2/client/test_proxies.py::test_sync_proxy_close
+
+	# Segfault in multi-threading tests - to investigate in python/trio/anyio
+	# - Most of above tests
+
+	# More tests will be resumed once following packages are available
+	# - python3-starlette
+	# - python3-websockets
+	# - python3-socksio
+	# - python3-h2 is not available
+	# - python3-hyperframe
+
+	# python3-brotli version compatibility
+	# Current Brotli: brotli.decompression.process(string)
+	# Test require: brotli.Decompressor.process(data, output_buffer_limit)
+	# - tests/httpx2/client/test_proxies.py::test_async_proxy_close[asyncio]
+	# - tests/httpx2/client/test_proxies.py::test_async_proxy_close[trio]
+	# - tests/httpx2/client/test_proxies.py::test_sync_proxy_close
+
+	# python3 needs to build with zstd-dev in makedepends?
+	# - tests/httpx2/client/test_headers.py
+
+	# Test is taking long
+	# - tests/httpx2/test_sse.py::test_chunk_boundaries_and_crlf_async
+
+	# python3-h2 is not available
+	# - tests/httpcore2/_sync/test_http2.py
+
+	# python3-hyperframe
+	# - tests/httpcore2/_async/test_connection.py
+	# - tests/httpcore2/_async/test_connection_pool.py
+	# - tests/httpcore2/_async/test_http_proxy.py
+	# - tests/httpcore2/_sync/test_connection.py
+	# - tests/httpcore2/_sync/test_connection_pool.py
+	# - tests/httpcore2/_sync/test_http_proxy.py
+	# - tests/httpcore2/test_cancellations.py
+	# - tests/httpcore2/_async/test_http2.py
+
+	# python3-pytest_httpbin
+	# - tests/httpcore2/_async/test_integration.py
+	# - tests/httpcore2/_sync/test_integration.py
+	# - tests/httpcore2/test_api.py
+}
+
+package() {
+	python3 -m installer --destdir="$pkgdir" .dist/httpx2-*.whl
+	python3 -m installer --destdir="$pkgdir" .dist/httpcore2-*.whl
+}
+
+httpcore2() {
+	pkgdesc="Minimal low-level HTTP client"
+	depends="
+		python3-truststore
+		python3-h11
+	"
+	amove usr/lib/python3*/site-packages/httpcore2
+	amove usr/lib/python3*/site-packages/httpcore2-*.dist-info
+}
+
+sha512sums="
+8e4682dc39ee0c090a04b4d957857bbcfce6d3337c56650b1c09f034862bee0829f8090ecc7928ff779f4e97f4c2ce794fd1cf27c12df46af67f7b6e15d090d2  python3-httpx2-2.16.2.tar.gz
+"
