@@ -1,0 +1,51 @@
+# Alpine-Contributor: Russ Webber <russ@rw.id.au>
+# Alpine-Maintainer: Russ Webber <russ@rw.id.au>
+# Maintainer: jscaffidi <jscaffidi@qnx.com>
+pkgname=rosdep
+pkgver=0.26.0
+pkgrel=0
+pkgdesc="ROS multi-package manager system dependency tool"
+url="http://ros.org/wiki/rosdep"
+arch="noarch"
+license="BSD-3-Clause"
+depends="python3 python3-yaml python3-catkin-pkg python3-rosdistro python3-rospkg"
+makedepends="python3-setuptools python3-gpep517"
+checkdepends="python3-pytest python3-flake8 python3-pip bash ruby-rdoc"
+source="$pkgname-$pkgver.tar.gz::https://github.com/ros-infrastructure/rosdep/archive/$pkgver.tar.gz
+    qnx.py
+    qnx.patch
+"
+options="net"
+
+prepare() {
+    default_prepare
+    cp "$srcdir/qnx.py" "$builddir/src/rosdep2/platforms"
+
+}
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	PATH="$PWD/.testenv/bin:$PATH" .testenv/bin/python3 -m pytest \
+		--deselect test/test_rosdep_main.py::TestRosdepMain::test_check \
+		--deselect test/test_rosdep_main.py::TestRosdepMain::test_install -vv
+}
+
+package() {
+	gpep517 install-wheel --destdir "$pkgdir" \
+		.dist/*.whl
+}
+
+
+
+sha512sums="
+77523e228ee4fdb25dbd4b0c77168c4ed5bbc7c4b4837f936d03029601ad511a9f9cfa7d2b1e30ef3a83c91f154e8e38392af9c5e827f170b5a299d2cf4cd9ed  rosdep-0.26.0.tar.gz
+3a7e4b080d309d77131c87dd72b86a464483a3aab3afe3f82eff1805abeead48cca71b69f0e4656a80533b8bc5b18dd16196318ceec3c1a32964cfeb6e50adc3  qnx.py
+5529b2c1d53fca1d656128bd3570925ebc819d83e66b8ede26f6b3783bb23f4330b9e06c3e119e7fd1360087870e2fe4ff2430cdd7bd164712460e5f01609227  qnx.patch
+"

@@ -1,0 +1,30 @@
+--- a/src/rosdep2/__init__.py	2025-06-26 19:00:50.000000000 +0000
++++ b/src/rosdep2/__init__.py	2026-11-14 03:32:19.000000000 +0000
+@@ -63,6 +63,7 @@
+     from .platforms import opensuse
+     from .platforms import osx
+     from .platforms import pip
++    from .platforms import qnx
+     from .platforms import npm
+     from .platforms import gem
+     from .platforms import redhat
+@@ -70,7 +71,7 @@
+     from .platforms import slackware
+     from .platforms import source
+ 
+-    platform_mods = [alpine, arch, cygwin, debian, gentoo, nix, openembedded, opensuse, osx, redhat, slackware, freebsd]
++    platform_mods = [alpine, arch, cygwin, debian, gentoo, nix, openembedded, opensuse, osx, qnx, redhat, slackware, freebsd]
+     installer_mods = [source, pip, gem, npm] + platform_mods
+ 
+     context = InstallerContext()
+--- a/test/test_rosdep_sources_list.py	2025-06-26 19:00:50.000000000 +0000
++++ b/test/test_rosdep_sources_list.py	2026-11-30 16:28:30.000000000 +0000
+@@ -271,7 +271,7 @@
+     source2 = retval[2]
+ 
+     # this should be the 'default' source
+-    assert 'python' in source1.rosdep_data
++    assert 'python3' in source1.rosdep_data
+     assert not source0.tags
+ 
+     # this should be the 'non-existent' source
