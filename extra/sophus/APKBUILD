@@ -4,16 +4,13 @@ pkgver=1.24.6
 pkgrel=0
 pkgdesc="C++ implementation of Lie groups (SO2, SE2, SO3, SE3, Sim3) using Eigen"
 url="https://github.com/strasdat/Sophus"
-# the library is header-only, but the Python module is compiled; package()
-# turns the base package (headers and CMake config) back into noarch
-arch="all"
+arch="noarch"
 license="MIT"
 # header-only library: the headers ship in the main package, and using them
 # needs the Eigen headers
 depends="eigen-dev"
 makedepends="
 	cmake
-	eigen-dev
 	fmt-dev
 	ninja
 	python3-dev
@@ -28,6 +25,7 @@ subpackages="python3-$pkgname:py3:all"
 source="$pkgname-$pkgver.tar.gz::https://github.com/strasdat/Sophus/archive/refs/tags/$pkgver.tar.gz
 	001-eigen5-version-range.patch
 	002-use-system-pybind11.patch
+	003-no-toplevel-py-typed.patch
 	"
 builddir="$srcdir/Sophus-$pkgver"
 # Limit build and test parallelism to 2 jobs to reduce memory consumption:
@@ -43,13 +41,14 @@ CTEST_PARALLEL_LEVEL=2
 build() {
 	cmake -B build -G Ninja \
 		-DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_INSTALL_PREFIX=/usr \
-		-DBUILD_SOPHUS_TESTS=ON \
-		-DBUILD_PYTHON_BINDINGS=OFF
+		-DCMAKE_INSTALL_PREFIX=/usr
 	cmake --build build
 
-	# setup.py runs its own CMake build of the Python module
-	CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Release" gpep517 build-wheel \
+	# setup.py runs its own CMake build of the Python module.
+	# Disconnecting FetchContent makes it intentionally fail (instead of downloading pybind11),
+	# if the system package is not found.
+	CMAKE_ARGS="-DCMAKE_BUILD_TYPE=Release -DFETCHCONTENT_FULLY_DISCONNECTED=ON" \
+		gpep517 build-wheel \
 		--wheel-dir .dist \
 		--output-fd 3 3>&1 >&2
 }
@@ -69,12 +68,8 @@ check() {
 }
 
 package() {
-	pkgarch="noarch"
 	DESTDIR="$pkgdir" cmake --install build
 	python3 -m installer -d "$pkgdir" .dist/*.whl
-	# setup.py puts a py.typed marker at the top level of site-packages, where it
-	# does not belong to this module and could collide with other packages
-	rm "$pkgdir"/usr/lib/python3*/site-packages/py.typed
 }
 
 py3() {
@@ -86,8 +81,10 @@ py3() {
 	depends="python3-numpy fmt libc++"
 	amove usr/lib/python3*
 }
+
 sha512sums="
 cbc01e92c8361937194bed320ac84a7cfd8b71ecc3a842d3d3c9796ff52a08d13aa0b4f30184c4c7ddc223da0141a80176382c8b25a328e53fa00c4627511ec3  sophus-1.24.6.tar.gz
 b38e39dd6eee38e6fb4a89f1afa23544b0bb9b68ac43d39768e1c86cc766abfd7ace63982324149a15eb99299f458e0b028a0a5f8ba074b6d51ec9da2c33a1af  001-eigen5-version-range.patch
-c6e3329116b281d5051a092003f5febcf538499a4b237ae08a52ce380a538aa0729c317925588c4c0c5229c3cd6d56aef506bb27eb8e13382071f362b4a5e538  002-use-system-pybind11.patch
+d6e3362b57b67a599d527ace9e4bc3620f4491d319817952fb36a04f4314155ddca948ab11fa953215bf58b1f6e5bf6e6560720ee37e936e85c710708d0cabe4  002-use-system-pybind11.patch
+0524b0e493d5c290f639091f6c5aa5f35d7864e914031c16a6be936572333e1468d4fadb642e85325351809fc7aac23660b3fb320538794f7ee534c32cd27e82  003-no-toplevel-py-typed.patch
 "

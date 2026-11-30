@@ -3,21 +3,18 @@ Use the system pybind11 for the Python bindings
 ---
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -113,20 +113,15 @@
- # Build python sophus bindings
- option(BUILD_PYTHON_BINDINGS "Build python sophus bindings." OFF)
- if(BUILD_PYTHON_BINDINGS)
-   if(NOT TARGET fmt::fmt)
+@@ -117,16 +117,17 @@
      find_package(fmt REQUIRED)
    endif()
--  include(FetchContent)
--  FetchContent_Declare(
--    pybind11
--    GIT_REPOSITORY https://github.com/pybind/pybind11.git
+   include(FetchContent)
+   FetchContent_Declare(
+     pybind11
+     GIT_REPOSITORY https://github.com/pybind/pybind11.git
 -    GIT_TAG master)
--  FetchContent_MakeAvailable(pybind11)
-+  # use the system pybind11 instead of downloading its master branch
-+  find_package(pybind11 CONFIG REQUIRED)
++    GIT_TAG master
++    # use the system pybind11 if it is found, download only if it is not
++    FIND_PACKAGE_ARGS CONFIG)
+   FetchContent_MakeAvailable(pybind11)
  
 -  add_subdirectory(${pybind11_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR}/pybind)
    pybind11_add_module(sophus_pybind
