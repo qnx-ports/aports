@@ -9,7 +9,7 @@ pkgdesc="A translator library for raster and vector geospatial data formats"
 url="https://gdal.org/"
 arch="all"
 license="MIT"
-depends="proj"
+depends="proj zstd-libs libpng libjpeg-turbo pcre2 sqlite-libs libiconv libexpat"
 makedepends="
 	tiff-dev 
 	zstd-dev 
