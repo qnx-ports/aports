@@ -1,6 +1,6 @@
 # Maintainer: Gowtham <15722259+gowtham0992@users.noreply.github.com>
 pkgname=qfuse
-pkgver=0.9.1
+pkgver=0.9.2
 pkgrel=0
 _libfuse=3.16.2
 pkgdesc="libfuse3 for QNX: Linux FUSE 3 filesystems as native resource managers"
@@ -54,6 +54,6 @@ package() {
 }
 
 sha512sums="
-35ac5a55830ee3314667c297e0c43701483d59ac957df5299cbd65433ac5ab67bcccea8d2e0a5a977914a13af8c702f640b0a11d5cf2c5d2f3c3fd882df4320a  qfuse-0.9.1.tar.gz
+486974717fa169f2db66be6fe5e724381137583993f3b0af62598c6d4ecb1044523bf823b87061feb7158be3a8fe6996805699783ffa8c33e450dd9dedc4644a  qfuse-0.9.2.tar.gz
 3e8889863cd67dada67271f095f694dc9e5aaf2561fd1e2285aee95b5a54e692bb195ab8fce57fc2bdf08d0ea17b6d56ca4967b4e4371d639d6133907b2370d3  fuse-3.16.2.tar.gz
 "
