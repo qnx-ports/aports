@@ -1,0 +1,10 @@
+--- a/src/lauxlib.c +++ b/src/lauxlib.c
+@@ -286,7 +286,7 @@
+ 
+ 
+ LUALIB_API int luaL_execresult (lua_State *L, int stat) {
+-  if (stat != 0 && errno != 0)  /* error with an 'errno'? */
++  if (stat == -1 && errno != 0)  /* error with an 'errno'? */
+     return luaL_fileresult(L, 0, NULL);
+   else {
+     const char *what = "exit";  /* type of termination */
