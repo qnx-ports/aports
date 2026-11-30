@@ -10,8 +10,9 @@ arch="x86_64 aarch64"
 # libfuse option parser and logger in it are LGPL-2.1.
 license="GPL-2.0-or-later AND MIT AND LGPL-2.1-only"
 # The openssh package carries the ssh client; qfuse brings qfuse-mount, to
-# start, supervise and stop the mount.
-depends="openssh qfuse"
+# start, supervise and stop the mount. abuild cannot tell which package
+# provides libglib-2.0.so on QNX, so glib is named.
+depends="openssh qfuse glib"
 makedepends="qfuse-dev glib-dev meson"
 subpackages="$pkgname-doc"
 source="https://github.com/libfuse/sshfs/releases/download/sshfs-$pkgver/sshfs-$pkgver.tar.xz
