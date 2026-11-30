@@ -22,9 +22,12 @@ check() {
 	python3 -m venv --clear --without-pip --system-site-packages .testenv
 	.testenv/bin/python3 -m installer .dist/*.whl
 	# test_writing_in_recv_events_fails (sync): races with the peer closing; fails intermittently on QNX
+	# test_server_shuts_down_gracefully_during_connection_handling (legacy): fails intermittently
+	# on QNX (server close_code still None at the assertion)
 	.testenv/bin/python3 -m pytest \
 		--deselect tests/sync/test_connection.py::ClientConnectionTests::test_writing_in_recv_events_fails \
-		--deselect tests/sync/test_connection.py::ServerConnectionTests::test_writing_in_recv_events_fails
+		--deselect tests/sync/test_connection.py::ServerConnectionTests::test_writing_in_recv_events_fails \
+		--deselect tests/legacy/test_client_server.py::ClientServerTests::test_server_shuts_down_gracefully_during_connection_handling
 }
 
 package() {
