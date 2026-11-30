@@ -1,0 +1,11 @@
+--- a/src/lauxlib.c	2024-06-13 22:15:09.000000000 +0000
++++ b/src/lauxlib.c	2026-11-30 18:26:20.000000000 +0000
+@@ -286,7 +286,7 @@
+ 
+ 
+ LUALIB_API int luaL_execresult (lua_State *L, int stat) {
+-  if (stat != 0 && errno != 0)  /* error with an 'errno'? */
++  if (stat == -1 && errno != 0)  /* error with an 'errno'? */
+     return luaL_fileresult(L, 0, NULL);
+   else {
+     const char *what = "exit";  /* type of termination */
