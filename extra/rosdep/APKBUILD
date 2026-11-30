@@ -34,7 +34,11 @@ check() {
 	.testenv/bin/python3 -m installer .dist/*.whl
 	PATH="$PWD/.testenv/bin:$PATH" .testenv/bin/python3 -m pytest \
 		--deselect test/test_rosdep_main.py::TestRosdepMain::test_check \
-		--deselect test/test_rosdep_main.py::TestRosdepMain::test_install -vv
+		--deselect test/test_rosdep_main.py::TestRosdepMain::test_install \
+        `# Needs net` \
+        --deselect test/test_rosdep_sources_list.py::test_update_sources_list \
+        `# Needs net` \
+        --deselect test/test_rosdep_sources_list.py::test_load_cached_sources_list
 }
 
 package() {
