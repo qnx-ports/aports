@@ -8,6 +8,7 @@ pkgdesc="PROJ coordinate transformation software library"
 url="https://proj.org/"
 arch="all"
 license="MIT"
+depends="libc++ sqlite-libs libcurl tiff"
 makedepends="
 	cmake
 	curl-dev
