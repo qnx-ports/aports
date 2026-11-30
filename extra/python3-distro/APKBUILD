@@ -1,0 +1,38 @@
+# Alpine-Contributor: Fabian Affolter <fabian@affolter-engineering.ch>
+# Alpine-Contributor: Celeste <cielesti@protonmail.com>
+# Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: jscaffidi <jscaffidi@qnx.com>
+pkgname=python3-distro
+_pkgname=distro
+pkgver=1.9.0
+pkgrel=0
+pkgdesc="A Linux OS platform information API"
+options="!check" # Some tests fail
+url="https://github.com/python-distro/distro"
+arch="noarch"
+license="Apache-2.0"
+makedepends="python3-gpep517 python3-setuptools python3-wheel"
+checkdepends="python3-pytest python3-pytest-cov"
+source="https://files.pythonhosted.org/packages/source/${_pkgname:0:1}/$_pkgname/$_pkgname-$pkgver.tar.gz"
+builddir="$srcdir"/$_pkgname-$pkgver
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m pytest
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/distro-*.whl
+}
+
+sha512sums="
+dc66cb7e968e7a651c7a84681e2a0539d196073f71cf0ae1e49c5a6cd6deec345523259a8810ffdc7b6e9763a536eb388a2886ba2bbd1cb62165b57fbefb82ae  distro-1.9.0.tar.gz
+"
+
+
