@@ -9,11 +9,12 @@ url="https://lunarmodules.github.io/Penlight/"
 arch="noarch"
 license="MIT"
 depends="lua lua-filesystem"
+checkdepends="luajit"
 subpackages="$pkgname-doc"
 source="https://github.com/lunarmodules/Penlight/archive/$pkgver/lua-penlight-$pkgver.tar.gz"
 builddir="$srcdir/Penlight-$pkgver"
 
-_luaversions="5.1 5.2 5.3 5.4 5.5"
+_luaversions="5.1 5.2 5.3 5.4 5.5 jit"
 for _v in $_luaversions; do
 	checkdepends="$checkdepends lua$_v"
 	subpackages="$subpackages lua$_v-penlight:_split"
