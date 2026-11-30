@@ -44,14 +44,7 @@ build() {
 }
 
 check() {
-	_excluded_tests=""
-	case "$CARCH" in
-		# A few tests are known to fail on 32-bit architectures, so we don't run them.
-		# See https://sourceforge.net/p/cppcheck/discussion/development/thread/e46c73e930/?limit=25#5760
-		armhf|armv7|x86)
-			_excluded_tests="^(Test64BitPortability)$"
-			;;
-	esac
+    _excluded_tests="(addon-venv-install)|(addon-cppcheckdata)" # needs net
 	# The tests are pretty brittle when it comes to running them in parallel. Some create temporary files in the
 	# same (base) directory, others access those files and/or fail when they suddenly disappear. As a workaround,
 	# run them sequentially.
