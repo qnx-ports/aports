@@ -1,0 +1,41 @@
+# Maintainer: Felix Lionardo <flionardo@qnx.com>
+pkgname=libgts
+pkgver=0.7.6
+pkgrel=0
+pkgdesc="GNU Triangulated Surface Library"
+url="https://github.com/melowntech/libgts"
+arch="all"
+license="LGPL-2.0-or-later"
+depends="glib"
+makedepends="glib-dev pkgconf autoconf automake libtool"
+subpackages="$pkgname-dev"
+source="$pkgname-$pkgver.tar.gz::https://github.com/melowntech/libgts/archive/refs/tags/$pkgver.tar.gz"
+builddir="$srcdir/libgts-$pkgver"
+options="!check"
+
+prepare() {
+	default_prepare
+	autoreconf -fiv
+}
+
+build() {
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr \
+		--libdir=/usr/lib \
+		--sysconfdir=/etc \
+		--mandir=/usr/share/man \
+		--infodir=/usr/share/info \
+		--disable-static
+	make
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
+
+
+sha512sums="
+16e05a804608805aee31ce31faf454a27c75e60e6916b582832e00ad73a2d709d268afd3cc96fa7be63fdf9d2fa6cdf132afa4bdc920a6ac0f69c915c9e7ce9f  libgts-0.7.6.tar.gz
+"
