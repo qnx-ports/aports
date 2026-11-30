@@ -9,6 +9,7 @@ pkgdesc="A translator library for raster and vector geospatial data formats"
 url="https://gdal.org/"
 arch="all"
 license="MIT"
+depends="proj"
 makedepends="
 	tiff-dev 
 	zstd-dev 
@@ -18,13 +19,16 @@ makedepends="
 	sqlite-dev 
 	libiconv-dev 
 	expat-dev
+	cmake
+	ninja
+	proj-dev
 	"
 checkdepends="
 	python3-pytest
 	"
 subpackages="$pkgname-dev"
-source="https://github.com/qnx-ports/gdal/archive/refs/tags/qnx-v$pkgname-r0.tar.gz"
-builddir="$srcdir/gdal-qnx-v$pkgname-r0"
+source="https://github.com/qnx-ports/gdal/archive/refs/tags/qnx-v$pkgver-r0.tar.gz"
+builddir="$srcdir/gdal-qnx-v$pkgver-r0"
 build() {
 	cmake3.5 -B build -G Ninja \
 		-DCMAKE_BUILD_TYPE=Release \
