@@ -59,7 +59,7 @@ package() {
 
 htmlreport() {
 	pkgdesc="Utility to generate a html report of a XML file produced by cppcheck"
-	depends="$pkgname=$pkgver-r$pkgrel python3 py3-pygments"
+	depends="$pkgname=$pkgver-r$pkgrel python3 python3-pygments"
 
 	amove usr/bin/cppcheck-htmlreport
 }
