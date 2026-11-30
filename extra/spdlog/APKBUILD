@@ -8,8 +8,9 @@ pkgdesc="Fast C++ logging library"
 url="https://github.com/gabime/spdlog"
 arch="all"
 license="MIT"
-depends="fmt"
+depends="fmt libc++"
 makedepends="
+    libc++-dev
 	cmake
 	fmt-dev
 	ninja
