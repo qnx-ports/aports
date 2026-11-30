@@ -16,6 +16,7 @@ makedepends="
 	sqlite
 	sqlite-dev
 	tiff-dev
+	libc++-dev
 	"
 checkdepends="
 	bash
