@@ -1,0 +1,35 @@
+# Maintainer: Felix Lionardo <flionardo@qnx.com>
+pkgname=cli11
+pkgver=2.7.2
+pkgrel=0
+pkgdesc="Command line parser for C++11"
+url="https://github.com/CLIUtils/CLI11"
+arch="all"
+license="BSD-3-Clause"
+makedepends="cmake ninja catch2"
+source="$pkgname-$pkgver.tar.gz::https://github.com/CLIUtils/CLI11/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/CLI11-$pkgver"
+
+build() {
+        cmake3.5 -B build -G Ninja \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_INSTALL_PREFIX=/usr \
+                -DCLI11_BUILD_DOCS=OFF \
+                -DCLI11_BUILD_TESTS="$(want_check && echo ON || echo OFF)" \
+                -DCLI11_BUILD_EXAMPLES=OFF \
+                -DCLI11_PRECOMPILED=OFF
+        cmake3.5 --build build
+}
+
+check() {
+        ctest3.5 --test-dir build --output-on-failure
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake3.5 --install build
+}
+
+sha512sums="
+437cd9d704c1b0de0516bdc8cb115befb2e7170417375a64845a2bc2385fa07948c4af724ec615d27fbc102dbe13a7117f33873d6776fe9b17f293d42fe64dd9  cli11-2.7.2.tar.gz
+"
+
