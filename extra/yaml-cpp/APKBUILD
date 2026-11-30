@@ -9,7 +9,8 @@ url="https://github.com/jbeder/yaml-cpp"
 arch="all"
 license="MIT"
 checkdepends="gtest-dev"
-makedepends="cmake"
+depends="libc++"
+makedepends="cmake libc++-dev"
 subpackages="$pkgname-dev"
 source="https://github.com/jbeder/yaml-cpp/archive/yaml-cpp-$pkgver.tar.gz
 	32-bit-precision.patch
