@@ -107,6 +107,7 @@ dev() {
 libs() {
 	pkgdesc="Lua dynamic library runtime"
 	replaces="lua"
+    depends="$pkgname=$pkgver-r$pkgrel readline"
 
 	mkdir -p "$subpkgdir"/usr
 	mv "$pkgdir"/usr/lib "$subpkgdir"/usr/
