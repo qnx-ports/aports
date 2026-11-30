@@ -1,0 +1,39 @@
+# Alpine-Contributor: Andreas Laghamn <andreas.laghamn@gmail.com>
+# Alpine-Maintainer: Anjandev Momi <anjan@momi.ca>
+# Maintainer: Felix Lionardo <flionardo@qnx.com>
+pkgname=cppzmq
+pkgver=4.11.0
+pkgrel=0
+pkgdesc="High-level C++ binding for ZeroMQ"
+url="https://github.com/zeromq/cppzmq"
+arch="noarch"
+license="MIT"
+makedepends="cmake zeromq-dev catch2 ninja"
+source="$pkgname-$pkgver.tar.gz::https://github.com/zeromq/cppzmq/archive/v$pkgver.tar.gz
+	"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=None \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCPPZMQ_BUILD_TESTS="$(want_check && echo ON || echo OFF)" \
+		.
+	cmake --build build
+}
+
+check() {
+	cd build
+	ctest
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+
+	mkdir -p "$pkgdir"/usr/lib
+	mv "$pkgdir"/usr/share/cmake "$pkgdir"/usr/lib
+}
+
+sha512sums="
+7ef3866fe0a337771be40153dd744306fa951214329670a068a0344e909b1128fabce22676561d68bed270716e6fabda53e8bcc839184565db634b38d11bdbac  cppzmq-4.11.0.tar.gz
+"
+
