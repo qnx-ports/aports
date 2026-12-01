@@ -7,13 +7,15 @@ pkgdesc="High performance 3D graphics toolkit"
 url="http://www.openscenegraph.org/"
 arch="all"
 license="LGPL-2.1-or-later"  # also Custom and wxWindows-3
-depends="cairo"
+depends="cairo libc++ qnx-gles qnx-egl"
 makedepends="
 	cmake
 	cairo-dev
 	ninja
 	gles-headers
+	egl-headers
 	qnx-io-sock-dev
+	libc++-dev
 	"
 subpackages="$pkgname-dev $pkgname-doc"
 source="https://github.com/qnx-ports/OpenSceneGraph/archive/refs/tags/qnx-OpenSceneGraph-$pkgver-r$pkgrel.tar.gz"
