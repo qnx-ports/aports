@@ -36,7 +36,7 @@ checkdepends="
 	python3-hpack
 	python3-trustme
 "
-source="$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/h/httpx2/httpx2-$pkgver.tar.gz"
+source="$pkgname-$pkgver.tar.gz::https://github.com/pydantic/httpx2/archive/refs/tags/v$pkgver.tar.gz"
 subpackages="python3-httpcore2:httpcore2"
 builddir="$srcdir/httpx2-$pkgver"
 
