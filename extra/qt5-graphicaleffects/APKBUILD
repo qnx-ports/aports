@@ -1,20 +1,21 @@
 # Alpine-Maintainer: Bart Ribbers <bribbers@disroot.org>
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
 
-pkgname=qt5-qtgraphicaleffects
+pkgname=qt5-graphicaleffects
+_pkgname=qt5-qtgraphicaleffects
 pkgver=5.15.18_git20230424
 pkgrel=0
-_module="${pkgname#qt5-}"
+_module="${_pkgname#qt5-}"
 _pkgver=500ae59f809877e0ada9a68601564882f2733145
 _fullname=$_module-$_pkgver
 pkgdesc="Qt5 - QtGraphicalEffects component"
 url="https://www.qt.io/developers/"
 license="LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only WITH Qt-GPL-exception-1.0"
 arch="all"
-depends="qt5-qtbase qt5-qtdeclarative"
+depends="qt5-base qt5-declarative"
 makedepends="
-	qt5-qtbase-dev
-	qt5-qtdeclarative-dev
+	qt5-base-dev
+	qt5-declarative-dev
 	"
 subpackages="$pkgname-doc"
 source="https://dev.alpinelinux.org/archive/qt/$_fullname.tar.xz"
@@ -56,7 +57,7 @@ package() {
 		-exec sed -i -e '/^QMAKE_PRL_BUILD_DIR/d' {} \;
 
 	install -d "$pkgdir"/usr/share/licenses
-	ln -s qt5-base "$pkgdir"/usr/share/licenses/$pkgname
+	ln -s qt5-base "$pkgdir"/usr/share/licenses/$_pkgname
 }
 
 
