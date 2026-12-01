@@ -1,10 +1,11 @@
 # Alpine-Contributor: Bart Ribbers <bribbers@disroot.org>
 # Alpine-Maintainer: Bart Ribbers <bribbers@disroot.org>
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
-pkgname=qt5-qtwayland
+pkgname=qt5-wayland
+_pkgname=qt5-qtwayland
 pkgver=5.15.18_git20230714
 pkgrel=0
-_module="${pkgname#qt5-}"
+_module="${_pkgname#qt5-}"
 _pkgver=3a8613b91d2239aebc73b43562f929aa71af0de5
 _fullname=$_module-$_pkgver
 arch="all !armhf" # armhf blocked by qt5-qtdeclarative
@@ -13,13 +14,13 @@ license="LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only WITH Qt-GPL-exception-
 pkgdesc="Provides APIs for Wayland"
 depends_dev="
 	libxkbcommon-dev
-	qt5-qtquickcontrols2-dev
+	qt5-quickcontrols2-dev
 	wayland-dev
 
 	"
 makedepends="$depends_dev
-	qt5-qtbase-dev
-	qt5-qtdeclarative-dev
+	qt5-base-dev
+	qt5-declarative-dev
 	vulkan-headers
 	"
 subpackages="$pkgname-dev"
