@@ -2,20 +2,21 @@
 # Alpine-Maintainer: Bart Ribbers <bribbers@disroot.org>
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
 
-pkgname=qt5-qtquickcontrols2
+pkgname=qt5-quickcontrols2
+_pkgname=qt5-qtquickcontrols2
 pkgver=5.15.18_git20230612
 pkgrel=0
-_module="${pkgname#qt5-}"
+_module="${_pkgname#qt5-}"
 _pkgver=0472a07a8f39587052216d85a7ed235c531eba2c
 _fullname=$_module-$_pkgver
 pkgdesc="Qt5 - module with set of QtQuick controls for embedded"
 url="https://www.qt.io/developers/"
 arch="all"
 license="LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only WITH Qt-GPL-exception-1.0"
-depends="qt5-qtgraphicaleffects"
+depends="qt5-graphicaleffects"
 makedepends="
-	qt5-qtbase-dev
-	qt5-qtdeclarative-dev
+	qt5-base-dev
+	qt5-declarative-dev
 	"
 subpackages="$pkgname-dev"
 options="!check" # No tests
