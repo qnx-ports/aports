@@ -1,0 +1,46 @@
+From eefcc3da8e4af5e76c8ec37f080c3a041be30d49 Mon Sep 17 00:00:00 2001
+From: felixlionardo <flionardo@blackberry.com>
+Date: Wed, 17 Jun 2026 10:43:39 -0400
+Subject: [PATCH] get system ram implementation
+
+---
+ src/as-system-info.c | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/src/as-system-info.c b/src/as-system-info.c
+index 0c7e27cd..5721b95c 100644
+--- a/src/as-system-info.c
++++ b/src/as-system-info.c
+@@ -58,6 +58,8 @@
+ #include <mach/mach_host.h>
+ #elif defined(__sun)
+ #include <unistd.h>
++#elif defined(__QNX__)
++#include <sys/syspage.h>
+ #endif
+ #ifdef HAVE_SYSTEMD
+ #include <systemd/sd-hwdb.h>
+@@ -519,6 +521,20 @@ as_get_physical_memory_total (void)
+ 	if (physpages > 0 && pagesize > 0)
+ 		return (physpages * pagesize) / MB_IN_BYTES;
+ 	return 0;
++#elif defined(__QNX__)
++	struct asinfo_entry *entries = SYSPAGE_ENTRY(asinfo);
++	size_t count = SYSPAGE_ENTRY_SIZE(asinfo) / sizeof(struct asinfo_entry);
++	char *strings = SYSPAGE_ENTRY(strings)->data;
++
++	uint64_t total = 0;
++	size_t i;
++	for (i = 0; i < count; i++) {
++		struct asinfo_entry *entry = &entries[i];
++		if (strcmp(strings + entry->name, "ram") == 0) {
++			total += entry->end - entry->start + 1;
++		}
++	}
++	return total / MB_IN_BYTES;
+ #else
+ #error "Implementation of as_get_physical_memory_total() missing for this OS."
+ #endif
+-- 
+2.54.0
+
