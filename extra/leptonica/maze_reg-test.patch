@@ -1,0 +1,16 @@
+--- a/prog/maze_reg.c	2026-11-25 09:43:20.000000000 +0000
++++ b/prog/maze_reg.c	2026-11-25 09:43:54.000000000 +0000
+@@ -60,8 +61,12 @@
+ 
+     /* ---------------- Shortest path in binary maze ---------------- */
+         /* Generate the maze */
++#ifdef __QNX__
++    srand(28 * 333);
++#endif
++
+     pixa = pixaCreate(0);
+-    pixm = generateBinaryMaze(200, 200, 20, 20, 0.65, 0.25);
++    pixm = generateBinaryMaze(200, 200, 20, 20, 0.50, 0.25);
+     pixd = pixExpandBinaryReplicate(pixm, 3, 3);
+     pixaAddPix(pixa, pixd, L_INSERT);
+ 

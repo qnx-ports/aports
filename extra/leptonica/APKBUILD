@@ -1,0 +1,73 @@
+# Alpine-Contributor: Carlo Landmeter <clandmeter@alpinelinux.org>
+# Maintainer: Narayana Murthy Naidu <nnarayanamurthy@qnx.com>
+pkgname=leptonica
+pkgver=1.87.0
+pkgrel=0
+pkgdesc="Software for image processing and image analysis"
+url="http://www.leptonica.com/"
+arch="all"
+license="BSD-2-Clause"
+makedepends="
+	autoconf
+	automake
+	bash
+	giflib-dev
+	libjpeg-turbo-dev
+	libpng-dev
+	libtool
+	libwebp-dev
+	tiff-dev
+	zlib-dev
+"
+depends="
+	giflib
+	libjpeg-turbo
+	libpng
+	libwebp
+	libwebpmux
+	tiff
+	zlib-ng
+"
+subpackages="$pkgname-dev $pkgname-doc"
+source="https://github.com/DanBloomberg/leptonica/releases/download/$pkgver/leptonica-$pkgver.tar.gz
+	fix-null-selname-in-binmorph3-test.patch
+	maze_reg-test.patch
+"
+
+prepare() {
+	default_prepare
+	autoreconf -fi
+}
+
+build() {
+	./configure \
+		--build="$CBUILD" \
+		--host="$CHOST" \
+		--prefix=/usr \
+		--sysconfdir=/etc \
+		--mandir=/usr/share/man \
+		--infodir=/usr/share/info \
+		--localstatedir=/var
+
+	make -j1
+}
+
+check() {
+	make check
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+
+	rm -f "$pkgdir"/usr/lib/*.a
+	rm -f "$pkgdir"/usr/lib/*.la
+
+	install -Dm644 leptonica-license.txt \
+		"$pkgdir/usr/share/licenses/$pkgname/leptonica-license.txt"
+}
+
+sha512sums="
+b689b1cfe4d5b884e7ede9d949149410117bbfbb85a1790c0516919f27e8746783c8a04cac9300c761d2736184fb4b2337ab6c3a2653fa9f69f82ba19b493a2d  leptonica-1.87.0.tar.gz
+ac52ec71215898a0fe072bf797e0b6cb7c572a47812a984b62fdba48a926d83abb7198bd05e0436d41df37e1d66dd21b55c579a2224b6a8bd7780116e42e14d0  fix-null-selname-in-binmorph3-test.patch
+ef18965a5a789f83313420fe90f335b0d047088183c1271b88c890b05208077ebfc1810a68e96dda0d58fb75b425ee293a5c2d59795fabdb40d8b3f572f0c8ff  maze_reg-test.patch
+"
