@@ -1,13 +1,13 @@
 # Maintainer: Marcin Sochacki <msochacki@qnx.com>
 pkgname=openni2
-pkgver=2.2.0.33
+pkgver=2.2.0.33_p1
 pkgrel=0
-_tag=qnx-2.2.0_p1
+_tag=qnx-$pkgver
 pkgdesc="OpenNI2 framework for depth sensors (PrimeSense/Structure)"
 url="https://github.com/structureio/OpenNI2"
 arch="aarch64 x86_64"
 license="Apache-2.0"
-depends="libc++ libjpeg-turbo libusb"
+depends="libc++ libjpeg-turbo libusb qnx-io-sock"
 depends_dev="libusb-dev libjpeg-turbo-dev qnx-io-sock-dev libc++-dev"
 makedepends="$depends_dev"
 subpackages="$pkgname-dev $pkgname-tools $pkgname-samples"
@@ -71,7 +71,7 @@ package() {
 
 		Name: OpenNI2
 		Description: $pkgdesc
-		Version: $pkgver
+		Version: ${pkgver%_p*}
 		Cflags: -I\${includedir}
 		Libs: -L\${libdir} -lOpenNI2
 	EOF
@@ -105,6 +105,6 @@ samples() {
 	amove usr/lib/OpenNI2/Samples usr/lib/libMWClosestPoint.so
 }
 sha512sums="
-a05ca387c1361530f847819091af7f0f17a016ddbbdc89cd884e493e552bf56ff4903e84897ec0df37b5a7dd5f65088613995b7fd703cec33ebf17acf9705b89  openni2-qnx-2.2.0_p1.tar.gz
+e27bbf1237fea2c0628ce680d0854922d41d35d6ec52a4c4e9a4cc3b7374ed3da01c865a38bbcb8b3618afba0e6461137077ca959820c7ff51c5b9b8106873eb  openni2-qnx-2.2.0.33_p1.tar.gz
 e07ff468bd7fca04397ed6760e9db272ab96119bbefd81fbf2119443b937f811ea651b1100d64d783f1c91b767d3b0832670343d543376e9fb29224d3ec440ec  use-system-libjpeg.patch
 "
