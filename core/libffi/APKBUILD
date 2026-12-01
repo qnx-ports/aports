@@ -1,15 +1,13 @@
 pkgname=libffi
 pkgver=3.4.7
-pkgrel=0
+pkgrel=1
 pkgdesc="A portable foreign-function interface library."
 arch="all"
 license="MIT"
 url="http://sourceware.org/libffi"
 subpackages="${pkgname}-static ${pkgname}-dev ${pkgname}-doc"
-source="https://github.com/libffi/libffi/releases/download/v${pkgver}/${pkgname}-${pkgver}.tar.gz"
-sha512sums="
-d19f59a5b5d61bd7d9e8a7a74b8bf2e697201a19c247c410c789e93ca8678a4eb9f13c9bee19f129be80ade8514f6b1acb38d66f44d86edd32644ed7bbe31dd6  libffi-3.4.7.tar.gz
-"
+source="https://github.com/libffi/libffi/releases/download/v${pkgver}/${pkgname}-${pkgver}.tar.gz
+0001-qnx-fix.patch"
 
 build() {
     CFLAGS="$CFLAGS -O2" \
@@ -23,6 +21,14 @@ build() {
     make
 }
 
+check() {
+	make check
+}
+
 package() {
     make DESTDIR="${pkgdir}" install
 }
+sha512sums="
+d19f59a5b5d61bd7d9e8a7a74b8bf2e697201a19c247c410c789e93ca8678a4eb9f13c9bee19f129be80ade8514f6b1acb38d66f44d86edd32644ed7bbe31dd6  libffi-3.4.7.tar.gz
+09617d386ee66c2df4d92c368d15f2047061ee362acff79e0cff0763ebfa26ee8d1dc466aedb87ed74f44cd0cc2f6dc8aa586bf4c3225b3ee89ae5794a699a38  0001-qnx-fix.patch
+"
