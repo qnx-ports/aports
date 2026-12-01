@@ -1,9 +1,10 @@
 # Alpine-Maintainer: Bart Ribbers <bribbers@disroot.org>
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
-pkgname=qt5-qtbase
+pkgname=qt5-base
+_pkgname=qt5-qtbase
 pkgver=5.15.18_git20251101
 pkgrel=0
-_module="${pkgname#qt5-}"
+_module="${_pkgname#qt5-}"
 _pkgver=bebdfd54917e25d1c100e6bd9f5dd53c2e645fd8
 _fullname=$_module-$_pkgver
 pkgdesc="Qt5 - QtBase components"
