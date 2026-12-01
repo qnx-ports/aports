@@ -1,0 +1,86 @@
+# Contributor: Rasmus Thomsen <oss@cogitri.dev>
+# Contributor: Patrycja Rosa <alpine@ptrcnull.me>
+maintainer="Achill Gilgenast <achill@achill.org>"
+pkgname=librsvg
+pkgver=2.40.21
+pkgrel=0
+pkgdesc="Library to render SVG images to Cairo surfaces"
+url="https://gitlab.gnome.org/GNOME/librsvg"
+arch="all"
+license="LGPL-2.1-or-later"
+depends_dev="rsvg-convert=$pkgver-r$pkgrel"
+makedepends="
+	autoconf
+	automake
+	cairo-dev
+	fontconfig-dev
+	gdk-pixbuf-dev
+	gettext-dev
+	glib-dev
+	gobject-introspection-dev
+	libcroco-dev
+	libtool
+	libxml2-dev
+	pango-dev
+	"
+subpackages="
+	$pkgname-dbg
+	$pkgname-dev
+	$pkgname-doc
+	rsvg-convert:_convert
+	rsvg-convert-doc:_convert_doc:noarch
+	"
+source="https://download.gnome.org/sources/librsvg/${pkgver%.*}/librsvg-$pkgver.tar.xz
+0001-incompatible-pointer-type-fix.patch
+"
+options="!check"
+builddir="$srcdir/librsvg-$pkgver"
+# tests are very dependent on versions of pango/cairo/freetype
+
+# secfixes:
+#   2.40.21-r0:
+#     - CVE-2019-20446
+
+build() {
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr \
+		--sysconfdir=/etc \
+		--mandir=/usr/share/man \
+		--infodir=/usr/share/info \
+		--localstatedir=/var \
+		--enable-introspection \
+		--enable-pixbuf-loader \
+		--disable-gtk-doc \
+		--disable-vala
+	make
+}
+
+check() {
+	make check
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
+
+_convert() {
+	pkgdesc="CLI utility to convert SVG files to PNG format"
+
+	amove usr/bin/rsvg-convert
+}
+
+_convert_doc() {
+	pkgdesc="CLI utility to convert SVG files to PNG format (documentation)"
+	depends=""
+	install_if="docs ${subpkgname%-doc}=$pkgver-r$pkgrel"
+
+	pkgdir="$pkgdir-doc" amove usr/share/man/man1/rsvg-convert.*
+}
+
+
+sha512sums="
+db0563d8e0edaae642a6b2bcd239cf54191495058ac8c7ff614ebaf88c0e30bd58dbcd41f58d82a9d5ed200ced45fc5bae22f2ed3cf3826e9348a497009e1280  librsvg-2.40.21.tar.xz
+c05496b187d8cbb0717ce27e3c0fd2533d95957f45113776b83500c9463062f90bf94f9d68d10698fefa1540ec61dfc51ac725c61cd6094291ef8e8df460e6d1  0001-incompatible-pointer-type-fix.patch
+"

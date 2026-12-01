@@ -1,0 +1,25 @@
+From 17290250678f1789fd3b9924520fc4b602364c06 Mon Sep 17 00:00:00 2001
+From: felixlionardo <flionardo@blackberry.com>
+Date: Wed, 17 Jun 2026 10:12:56 -0400
+Subject: [PATCH] incompatible pointer type fix
+
+---
+ rsvg-css.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/rsvg-css.c b/rsvg-css.c
+index 5b359a206..d44966ba5 100644
+--- a/rsvg-css.c
++++ b/rsvg-css.c
+@@ -863,7 +863,7 @@ rsvg_css_parse_xml_attribute_string (const char *attribute_string)
+ 
+     memset (&handler, 0, sizeof (handler));
+     xmlSAX2InitDefaultSAXHandler (&handler, 0);
+-    handler.serror = rsvg_xml_noerror;
++    handler.serror = (xmlStructuredErrorFunc)rsvg_xml_noerror;
+     parser = xmlCreatePushParserCtxt (&handler, NULL, tag, strlen (tag) + 1, NULL);
+     parser->options |= XML_PARSE_NONET;
+ 
+-- 
+2.54.0
+
