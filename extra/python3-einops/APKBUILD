@@ -1,0 +1,42 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-einops
+pkgver=0.8.2
+pkgrel=0
+pkgdesc="Flexible and powerful tensor operations for readable and reliable code"
+url="https://einops.rocks"
+arch="noarch"
+license="MIT"
+depends="python3"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+"
+checkdepends="
+	python3-pytest
+	python3-hatchling
+	python3-numpy
+"
+source="https://files.pythonhosted.org/packages/source/e/einops/einops-$pkgver.tar.gz"
+builddir="$srcdir/einops-$pkgver"
+
+build() {
+	 gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	export EINOPS_TEST_BACKENDS=numpy
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+
+	.testenv/bin/python -m pytest -v
+}
+
+package() {
+	 python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+8d4f3ee84c60094d76e464c29c0606bf6950e0630273b05f8319d380bbe120b51bc315118451992d5829b0886b77854a80d613d74c38d413cc31fe6146c4713b  einops-0.8.2.tar.gz
+"
