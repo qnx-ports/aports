@@ -2,7 +2,7 @@
 # Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
 # Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
 pkgname=python3-pytest
-pkgver=8.4.2
+pkgver=9.0.3
 pkgrel=0
 pkgdesc="Python3 testing library"
 url="https://docs.pytest.org/en/latest/"
@@ -20,7 +20,6 @@ checkdepends="bash python3-hypothesis python3-virtualenv python3-xmlschema"
 source="https://files.pythonhosted.org/packages/source/p/pytest/pytest-$pkgver.tar.gz
     "
 builddir="$srcdir/pytest-$pkgver"
-options="!check" # causes bootstrapping issues because of checkdepends
 
 build() {
     SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver" \
@@ -33,7 +32,11 @@ check() {
     python3 -m venv --clear --without-pip --system-site-packages test-env
     test-env/bin/python3 -m installer .dist/pytest*.whl
 
-    test-env/bin/python3 -m pytest
+    python3 - <<-'EOF'
+        import os, pty, sys
+        status = pty.spawn(["test-env/bin/python3", "-m", "pytest"])
+        sys.exit(os.waitstatus_to_exitcode(status))
+    EOF
 }
 
 package() {
@@ -51,5 +54,5 @@ package() {
 }
 
 sha512sums="
-a6732666e7b59b2c28b47b1020a8381d31073cf9113086c562295429fddfa6b4ef2afda3cdcce0ec60bf60d038ad2bf8e921a2a409f3d56e31d94ca39e5ea81b  pytest-8.4.2.tar.gz
+228908e1f9718c418b5e118e7c49cb4b998b907982e277f29cdd13199383425cce9c7cee3275440bb1d0b0ae68b4a88443ef3400f506e9b787fc4d816bc47003  pytest-9.0.3.tar.gz
 "
