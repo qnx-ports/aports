@@ -1,0 +1,41 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-termcolor
+_pyname=termcolor
+pkgver=3.3.0
+pkgrel=0
+pkgdesc="ANSI color formatting for output in terminal"
+url="https://pypi.org/project/termcolor"
+arch="noarch"
+license="MIT"
+depends="python3"
+makedepends="
+	python3-hatchling
+	python3-gpep517
+"
+checkdepends="python3-pytest"
+source="
+	https://files.pythonhosted.org/packages/source/t/termcolor/termcolor-$pkgver.tar.gz
+	001-test_termcolor_py.patch
+"
+builddir="$srcdir/$_pyname-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -v -s
+}
+
+package() {
+	python3 -m installer --destdir="$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+ed79f9b4ea8db96a2be5afbc867210979a41beb0415435ca50835d815a812dee07d862ccd73e1b77faf10af315b9648148dd6e80e38b8b0c454650e9e456e79c  termcolor-3.3.0.tar.gz
+39904ae067520bdc56b521b27d732f00760008e5ed7717e13e2e7f58729204e218ca32d859d8e1a780381a31112899657c0d2f29edc0cab64bfebbbc25971704  001-test_termcolor_py.patch
+"
