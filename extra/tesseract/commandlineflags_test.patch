@@ -1,0 +1,13 @@
+--- a/unittest/commandlineflags_test.cc	2026-12-01 06:47:30.000000000 +0000
++++ b/unittest/commandlineflags_test.cc	2026-12-01 06:49:39.000000000 +0000
+@@ -92,8 +92,8 @@
+   const char *argv[] = {"", "--foo_double=3.14", "--bar_double", "1.2"};
+   TestParser(countof(argv), argv);
+ 
+-  EXPECT_EQ(3.14, FLAGS_foo_double);
+-  EXPECT_EQ(1.2, FLAGS_bar_double);
++  EXPECT_DOUBLE_EQ(3.14, FLAGS_foo_double);
++  EXPECT_DOUBLE_EQ(1.2, FLAGS_bar_double);
+ 
+   const char *arg_no_value[] = {"", "--bar_double"};
+   EXPECT_EXIT(TestParser(2, arg_no_value), ::testing::ExitedWithCode(1), "ERROR");
