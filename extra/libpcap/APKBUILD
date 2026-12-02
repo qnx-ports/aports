@@ -1,0 +1,35 @@
+# Alpine-Maintainer: omni <omni+alpine@hack.org>
+# Maintainer: Larry Milne <lmilne@qnx.com>
+maintainer="Larry Milne <lmilne@qnx.com>"
+pkgname=libpcap
+pkgver=1.11.1
+pkgrel=0
+pkgdesc="Portable library for network traffic capture"
+url="https://www.tcpdump.org/"
+arch="all"
+license="BSD-3-Clause"
+makedepends="bison flex cmake ninja qnx-io-sock-dev perl"
+depends="qnx-io-sock"
+subpackages="$pkgname-static $pkgname-doc $pkgname-dev"
+source="https://www.tcpdump.org/release/libpcap-$pkgver.tar.gz"
+
+build() {
+    cmake -B build -DPCAP_TYPE=null -G Ninja \
+        -DCMAKE_INSTALL_PREFIX=/usr          \
+		-DCMAKE_INSTALL_LIBDIR=lib           \
+		-DCMAKE_BUILD_TYPE=MinSizeRel
+
+    cmake --build build
+}
+
+check() {
+    ninja -C build check
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --build build --target install 
+}
+
+sha512sums="
+f12706aba6eb3262bdb1d53e94230a58e1ffaf7af6313e7210ea8732ae9fea49f601dbc7aed370e573c5bd1ccf7a6a7db1df3dba58b5c8566125b195720c872a  libpcap-1.11.1.tar.gz
+"
