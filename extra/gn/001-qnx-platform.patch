@@ -44,7 +44,7 @@ index 57f148e5..c352b03b 100755
  
    with open(template_filename) as f:
 diff --git a/src/gn/args.cc b/src/gn/args.cc
-index d78d8624..dd147a60 100644
+index d78d8624..9ba927ad 100644
 --- a/src/gn/args.cc
 +++ b/src/gn/args.cc
 @@ -360,6 +360,8 @@ const char* Args::GetHostOs() {
@@ -61,7 +61,7 @@ index d78d8624..dd147a60 100644
    if (os_arch == "x86_64")
      return kX64;
 -  if (os_arch == "aarch64" || os_arch == "arm64")
-+  if (os_arch == "aarch64" || os_arch == "arm64" || os_arch == "RaspberryPi5")
++  if (os_arch == "aarch64" || os_arch == "arm64" || os_arch == "aarch64le")
      return kArm64;
    if (os_arch.substr(0, 3) == "arm")
      return kArm;
@@ -130,3 +130,24 @@ index 55ad27ea..9898ea33 100644
  #else
  
  base::FilePath GetExePath() {
+diff --git a/src/util/sys_info.cc b/src/util/sys_info.cc
+index e6c5e861..5bb89bfa 100644
+--- a/src/util/sys_info.cc
++++ b/src/util/sys_info.cc
+@@ -69,7 +69,16 @@ std::string OperatingSystemArchitecture() {
+     NOTREACHED();
+     return std::string();
+   }
++#if defined(OS_QNX)
++  char qnx_arch[64];
++  if (confstr(_CS_ARCHITECTURE, qnx_arch, sizeof(qnx_arch)) == 0) {
++    NOTREACHED();
++    return std::string();
++  }
++  std::string arch(qnx_arch);
++#else
+   std::string arch(info.machine);
++#endif
+   std::string os(info.sysname);
+   if (arch == "i386" || arch == "i486" || arch == "i586" || arch == "i686") {
+     arch = "x86";

@@ -9,8 +9,8 @@ pkgdesc="Meta-build system that generates build files for Ninja"
 arch="all"
 url="https://gn.googlesource.com/gn"
 license="BSD-3-Clause"
-depends="ninja"
-makedepends="python3 zstd"
+depends="ninja libc++"
+makedepends="python3 zstd libc++-dev"
 # gitiles has no clones
 source="https://ab-sn.lnl.gay/gn-$_commit.tar.zst
     001-qnx-platform.patch"
@@ -57,5 +57,5 @@ package() {
 
 sha512sums="
 034a5233476f62bc29ed3019204549fea49be560235736275f9d45d12531ce33e4685f0e4ed96fe9205913bc72823434e79d7a81cb02e688c2a6b87c96d1f9f9  gn-938087829fcbcc8fd87835ee301dd522c7637685.tar.zst
-57e9f41f48687a5ee21b9bee62ad631e71bce97cbd76b468f1d30f14f26d9e163adf1cc5e8b5c9429af049ad94402fb6d998e3c33ab745a588e52b53de02c334  001-qnx-platform.patch
+9de0f27be4fb9230699e14e0b41018f01827a3db96ca792128e09739af4514d3f1f2c603f9ca26960c2498a5326d89387e5a6318f23695653d6aa223a1906241  001-qnx-platform.patch
 "
