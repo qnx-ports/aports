@@ -177,6 +177,7 @@ build() {
     export CMAKE_LINK_LIBRARY_USING_WHOLE_ARCHIVE_SUPPORTED=TRUE
 
     export USE_GLOO=ON
+    export USE_GLOO_WITH_OPENSSL=ON
     export USE_C10D_GLOO=ON
     export USE_TENSORPIPE=OFF
     export USE_MPI=OFF
