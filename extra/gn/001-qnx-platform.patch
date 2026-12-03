@@ -57,7 +57,7 @@ index d78d8624..0d00dc95 100644
  #error Unknown OS type.
  #endif
 diff --git a/src/gn/function_write_file_unittest.cc b/src/gn/function_write_file_unittest.cc
-index 5d336294..28759f13 100644
+index 5d336294..2078e8cc 100644
 --- a/src/gn/function_write_file_unittest.cc
 +++ b/src/gn/function_write_file_unittest.cc
 @@ -14,7 +14,7 @@
@@ -69,6 +69,15 @@ index 5d336294..28759f13 100644
  #include <sys/time.h>
  #elif defined(OS_ZOS)
  #include <utime.h>
+@@ -92,7 +92,7 @@ TEST_F(WriteFileTest, WithData) {
+   FILETIME last_modified_filetime = {};
+   ASSERT_TRUE(::SetFileTime(foo_file.GetPlatformFile(), nullptr,
+                             &last_access_filetime, &last_modified_filetime));
+-#elif defined(OS_AIX) || defined(OS_HAIKU) || defined(OS_SOLARIS)
++#elif defined(OS_AIX) || defined(OS_HAIKU) || defined(OS_SOLARIS) || defined(OS_QNX)
+   struct timeval times[2] = {};
+   ASSERT_EQ(utimes(foo_name.value().c_str(), times), 0);
+ #elif defined(OS_ZOS)
 diff --git a/src/util/build_config.h b/src/util/build_config.h
 index b4767f50..c17a6200 100644
 --- a/src/util/build_config.h

@@ -38,7 +38,7 @@ build() {
     unset CFLAGS # all sources C++ but passes both
     # Breaks build since upstream passes -Wno-format,
     # annotated: "Use of %llx, which is supported by _UCRT, false positive"
-    CXXFLAGS="${CXXFLAGS/-Werror=format-security} -flto=auto" \
+    CXXFLAGS="${CXXFLAGS/-Werror=format-security}" \
     python3 ./build/gen.py \
         --no-last-commit-position \
         --no-static-libstdc++ \
@@ -57,5 +57,5 @@ package() {
 
 sha512sums="
 034a5233476f62bc29ed3019204549fea49be560235736275f9d45d12531ce33e4685f0e4ed96fe9205913bc72823434e79d7a81cb02e688c2a6b87c96d1f9f9  gn-938087829fcbcc8fd87835ee301dd522c7637685.tar.zst
-1924c154690b53bd6ea744d9bcc823c823ccbfda306b66186fc224893d2f6a560e684a7ae000d1a5e7119ecfcab151b65a9f58fad0d2ecded68086b3de498832  001-qnx-platform.patch
+2eb9361360b2c1c440f835cb2d2eeff338fbcd5b53c38f203149fee1993826da987a147953e642692cdc361d01d8565538895945f98aec541de8dd075bad804a  001-qnx-platform.patch
 "
