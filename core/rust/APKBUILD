@@ -1,0 +1,115 @@
+# Maintainer: Leo Shen <yishen@qnx.com>
+pkgname=rust
+_base_ver=1.99.1
+_patch_ver=0
+pkgver=${_base_ver}_p${_patch_ver}
+pkgrel=0
+pkgdesc="Systems programming language focused on safety, speed and concurrency"
+arch="all"
+license="Apache-2.0 OR MIT"
+url="https://www.rust-lang.org/"
+depends="llvm22 llvm22-libs libc++ libunwind sqlite-libs libcrypto3 libcurl libssl3 zlib-ng qnx-fs-notify"
+# if bootstrapping, remove rust-bootstrap from makedepends
+makedepends="rust-bootstrap llvm22-dev libc++-dev libunwind-dev sqlite-dev qnx-fs-notify-dev"
+subpackages="$pkgname-src $pkgname-dbg $pkgname-doc $pkgname-clippy rustfmt rustfmt-doc:_rustfmt_doc"
+provides="$pkgname-bootstrap=$pkgver-r$pkgrel"
+source="https://github.com/qnx-ports/rust/releases/download/qnx-$pkgver/rustc-$_base_ver-src.tar.xz
+    bootstrap.x86_64.toml
+    bootstrap.aarch64.toml
+    0001-bootstrap-Change-libexec-dir.patch
+    0002-bootstrap-Change-bash-completion-dir.patch
+    0003-bootstrap-Workaround-for-system-stage0.patch
+"
+builddir="$srcdir/rustc-$_base_ver-src"
+
+build() {
+    cp ../"bootstrap.$CARCH.toml" bootstrap.toml
+    # absolutely do not set these here, rust "knows" what it's doing
+    unset CARGO_PROFILE_RELEASE_LTO
+    unset CARGO_PROFILE_RELEASE_OPT_LEVEL
+    unset CARGO_PROFILE_RELEASE_PANIC
+    unset CARGO_PROFILE_RELEASE_CODEGEN_UNITS
+
+    export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
+    export LIBSSH2_SYS_USE_PKG_CONFIG=1
+    export OPENSSL_NO_VENDOR=1
+    export RUSTFLAGS_BOOTSTRAP="-C link-args=-Wl,-z,stack-size=1048576"
+    DESTDIR="$srcdir/rust-dist" ./x install compiler/rustc library/std src cargo rustfmt clippy
+}
+
+package() {
+    mkdir -p "$pkgdir"
+    mv "$srcdir"/rust-dist/* "$pkgdir"
+    # delete unnecessary files
+    rm -v "$pkgdir"/etc/target-spec-json-schema.json
+    rm -v "$pkgdir"/usr/lib/rustlib/{components,install.log,rust-installer-version,uninstall.sh}
+    rm -v "$pkgdir"/usr/lib/rustlib/manifest-*
+}
+
+src() {
+    pkgdesc="$pkgdesc (source code)"
+    license="($license) AND OFL-1.1 AND GPL-3.0-or-later AND GPL-3.0-with-GCC-exception AND CC-BY-SA-3.0 AND LGPL-3.0"
+    url="https://github.com/rust-lang/rust/tree/$pkgver"
+    depends="$pkgname=$pkgver-r$pkgrel"
+
+    amove usr/lib/rustlib/src
+}
+
+rustfmt() {
+    pkgdesc="Rust Code Formatter"
+    license="Apache-2.0 OR MIT"
+    url="https://rust-lang.github.io/rustfmt/"
+    depends="rust=$pkgver-r$pkgrel libunwind"
+
+    amove usr/bin/rustfmt
+    amove usr/bin/cargo-fmt
+}
+
+_rustfmt_doc() {
+    pkgdesc="Rust Code Formatter (documentation)"
+    url="https://rust-lang.github.io/rustfmt/"
+    install_if="docs rustfmt=$pkgver-r$pkgrel"
+
+    cd "$pkgdir"/../$pkgname-doc
+    _mv usr/share/doc/rustfmt "$subpkgdir"/usr/share/doc/
+    install -Dm0644 -t "$subpkgdir"/usr/share/doc/rustfmt/ \
+        "$builddir"/src/tools/rustfmt/README.md \
+        "$builddir"/src/tools/rustfmt/Configurations.md \
+        "$builddir"/src/tools/rustfmt/Design.md
+}
+
+clippy() {
+    pkgdesc="Lints to catch common mistakes and improve your Rust code"
+    license="MIT or Apache-2.0"
+    url="https://doc.rust-lang.org/clippy/"
+    depends="rust=$pkgver-r$pkgrel libunwind"
+
+    amove usr/bin/cargo-clippy
+    amove usr/bin/clippy-driver
+}
+
+_clippy_doc() {
+    pkgdesc="Rust Code Linter (documentation)"
+    install_if="docs rust-clippy=$pkgver-r$pkgrel"
+
+    # XXX: This is hackish!
+    cd "$pkgdir"/../$pkgname-doc
+    _mv "$builddir"/src/tools/clippy/book/src/* usr/share/doc/clippy/* \
+        "$subpkgdir"/usr/share/doc/rust-clippy/
+    rmdir -p usr/share/doc/clippy 2>/dev/null || true
+}
+
+_mv() {
+    local dest; for dest; do true; done  # get last argument
+    mkdir -p "$dest"
+    mv "$@"
+}
+
+sha512sums="
+12d76aac6d311ae1738702afefd8f2c5e3b80cdda0d6b78645d034a914b71d8b501fb49d4921856a6a5381fd4d0b9ca6eccf2df1e31cea3b62f70489c87283eb  rustc-1.99.1-src.tar.xz
+62cfc20b5f4dc8e80b356ce7920683e7a8484ea36efea40174d09da066ba7081c9266b1485aa65418f98dc9a62ad89188f6704a876eee6001de4b16467c84a79  bootstrap.x86_64.toml
+4124ccc51024bf12ff183712270978ad2d66de00e4220e8c4cd88b9a6f8f3e27f1f70b899dc1531ae71ad82ffb1adb967fe292cebb23d4cf8d2b0d92d8435be8  bootstrap.aarch64.toml
+300f15a7412e937c8134946f73ddb070cc9c62e1f79159f33be4f843872f02415c5723b1419791e6ded12c208afc3e31e63fbc45a60715f77b4d27f94c6617be  0001-bootstrap-Change-libexec-dir.patch
+1fd5cf34ddc4c3360c1acce891be16861e18f8a080a40e2c4aa867516cfa7c7b766d0fb407ac6a279606c92390456b50be8cccef08852e6592fc01a2d403b93b  0002-bootstrap-Change-bash-completion-dir.patch
+d0b66ef51698d5316cd45d7eed37162424bd02163c25eecbd4e7a7299b4fab6a458c5421a67f9258aeab6739309009895c70a0eb699823de7029096e76c776e1  0003-bootstrap-Workaround-for-system-stage0.patch
+"

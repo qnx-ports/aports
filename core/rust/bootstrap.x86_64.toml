@@ -1,0 +1,32 @@
+profile = "dist"  # Includes one of the default files in src/bootstrap/defaults
+change-id = 160100
+
+[llvm]
+download-ci-llvm = false
+link-shared = true
+
+[build]
+build = "x86_64-pc-qnx"
+host = ["x86_64-pc-qnx"]
+target = ["x86_64-pc-qnx"]
+tools = ["cargo", "clippy", "rustfmt", "rustdoc", "src", "rust-analyzer-proc-macro-srv", "rust-demangler", "rust-src", "rustc-dev"]
+docs = false
+compiler-docs = false
+extended = false
+rustc="/usr/bin/rustc"
+cargo="/usr/bin/cargo"
+
+[install]
+prefix = "/usr"
+
+[rust]
+deny-warnings = false
+channel = "stable"
+rpath = false
+
+[dist]
+compression-formats = ["gz"]
+compression-profile = "fast"
+
+[target.x86_64-pc-qnx]
+llvm-config = "/usr/bin/llvm-config-22"
