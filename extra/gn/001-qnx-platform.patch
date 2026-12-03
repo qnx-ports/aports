@@ -1,0 +1,71 @@
+diff --git a/build/gen.py b/build/gen.py
+index 57f148e5..c352b03b 100755
+--- a/build/gen.py
++++ b/build/gen.py
+@@ -56,10 +56,12 @@ class Platform(object):
+       self._platform = 'zos'
+     elif self._platform.startswith('serenity'):
+       self._platform = 'serenity'
++    elif self._platform.startswith('qnx'):
++      self._platform = 'qnx'
+ 
+   @staticmethod
+   def known_platforms():
+-    return ['linux', 'darwin', 'mingw', 'msys', 'msvc', 'aix', 'fuchsia', 'freebsd', 'netbsd', 'openbsd', 'haiku', 'solaris', 'zos', 'serenity']
++    return ['linux', 'darwin', 'mingw', 'msys', 'msvc', 'aix', 'fuchsia', 'freebsd', 'netbsd', 'openbsd', 'haiku', 'solaris', 'zos', 'serenity', 'qnx']
+ 
+   def platform(self):
+     return self._platform
+@@ -92,7 +94,7 @@ class Platform(object):
+     return self._platform == 'solaris'
+ 
+   def is_posix(self):
+-    return self._platform in ['linux', 'freebsd', 'darwin', 'aix', 'openbsd', 'haiku', 'solaris', 'msys', 'netbsd', 'serenity']
++    return self._platform in ['linux', 'freebsd', 'darwin', 'aix', 'openbsd', 'haiku', 'solaris', 'msys', 'netbsd', 'serenity', 'qnx']
+ 
+   def is_zos(self):
+     return self._platform == 'zos'
+@@ -100,6 +102,9 @@ class Platform(object):
+   def is_serenity(self):
+     return self._platform == 'serenity'
+ 
++  def is_qnx(self):
++    return self._platform == 'qnx'
++
+   @property
+   def exe_suffix(self):
+     return '.exe' if self.is_windows() else ''
+@@ -366,6 +371,7 @@ def WriteGenericNinja(path, static_libraries, executables,
+       'netbsd': 'build_linux.ninja.template',
+       'zos': 'build_zos.ninja.template',
+       'serenity': 'build_linux.ninja.template',
++      'qnx': 'build_linux.ninja.template',
+   }[platform.platform()])
+ 
+   with open(template_filename) as f:
+diff --git a/src/gn/args.cc b/src/gn/args.cc
+index d78d8624..0d00dc95 100644
+--- a/src/gn/args.cc
++++ b/src/gn/args.cc
+@@ -360,6 +360,8 @@ const char* Args::GetHostOs() {
+   return "zos";
+ #elif defined(OS_SERENITY)
+   return "serenity";
++#elif defined(OS_QNX)
++  return "qnx";
+ #else
+ #error Unknown OS type.
+ #endif
+diff --git a/src/util/build_config.h b/src/util/build_config.h
+index b4767f50..c17a6200 100644
+--- a/src/util/build_config.h
++++ b/src/util/build_config.h
+@@ -61,6 +61,8 @@
+ #define OS_ZOS 1
+ #elif defined(__serenity__)
+ #define OS_SERENITY 1
++#elif defined(__QNX__)
++#define OS_QNX 1
+ #else
+ #error Please add support for your platform in build_config.h
+ #endif

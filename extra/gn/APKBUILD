@@ -1,0 +1,61 @@
+# Alpine-Contributor: TBK <alpine@jjtc.eu>
+# Alpine-Maintainer: lauren n. liberda <lauren@selfisekai.rocks>
+# Maintainer: Ethan Leir <eleir@qnx.com>
+pkgname=gn
+pkgver=0_git20261023
+pkgrel=0
+_commit=938087829fcbcc8fd87835ee301dd522c7637685
+pkgdesc="Meta-build system that generates build files for Ninja"
+arch="all"
+url="https://gn.googlesource.com/gn"
+license="BSD-3-Clause"
+depends="ninja"
+makedepends="python3 zstd"
+# gitiles has no clones
+source="https://ab-sn.lnl.gay/gn-$_commit.tar.zst
+    001-qnx-platform.patch"
+builddir="$srcdir/gn"
+
+_distbucket="sakamoto/lnl-aports-snapshots/"
+snapshot() {
+    clean
+    deps
+    mkdir -p "$srcdir" && cd "$srcdir"
+    git clone https://gn.googlesource.com/gn
+    (
+        cd gn
+        git checkout -q $_commit
+        python3 ./build/gen.py
+    )
+    rm -rf gn/.git
+    tar cf gn-$_commit.tar gn
+    zstd --auto-threads=logical --ultra --long -22 -T"${ZSTD_LIMIT:-0}" -vv gn-$_commit.tar \
+        -o "$SRCDEST"/gn-$_commit.tar.zst
+    mcli cp "$SRCDEST"/gn-$_commit.tar.zst "$_distbucket"
+}
+
+build() {
+    unset CFLAGS # all sources C++ but passes both
+    # Breaks build since upstream passes -Wno-format,
+    # annotated: "Use of %llx, which is supported by _UCRT, false positive"
+    CXXFLAGS="${CXXFLAGS/-Werror=format-security} -flto=auto" \
+    python3 ./build/gen.py \
+        --no-last-commit-position \
+        --no-static-libstdc++ \
+        --no-strip \
+        --allow-warnings
+    ninja -C out gn gn_unittests
+}
+
+check() {
+    ./out/gn_unittests
+}
+
+package() {
+    install -Dm755 out/gn "$pkgdir"/usr/bin/gn
+}
+
+sha512sums="
+034a5233476f62bc29ed3019204549fea49be560235736275f9d45d12531ce33e4685f0e4ed96fe9205913bc72823434e79d7a81cb02e688c2a6b87c96d1f9f9  gn-938087829fcbcc8fd87835ee301dd522c7637685.tar.zst
+545ffa5801315227216937bd9d21dbaa03dbea7949f729184dc435bf9a2efeb74036661a1c71f4538f9c3def32fd47f67276e56d202438debd239c106c33e15f  001-qnx-platform.patch
+"
