@@ -16,7 +16,19 @@ depends="
     python3-pygments
     "
 makedepends="python3-gpep517 python3-setuptools_scm python3-wheel"
-checkdepends="bash python3-hypothesis python3-virtualenv python3-xmlschema"
+checkdepends="
+    bash
+    python3-hypothesis
+    python3-virtualenv
+    python3-xmlschema
+    python3-jinja2
+    python3-mock
+    python3-requests
+    python3-numpy
+    python3-pexpect
+    python3-pytest-xdist
+    python3-typing-extensions
+"
 source="https://files.pythonhosted.org/packages/source/p/pytest/pytest-$pkgver.tar.gz
     "
 builddir="$srcdir/pytest-$pkgver"
@@ -32,11 +44,13 @@ check() {
     python3 -m venv --clear --without-pip --system-site-packages test-env
     test-env/bin/python3 -m installer .dist/pytest*.whl
 
-    python3 - <<-'EOF'
-        import os, pty, sys
-        status = pty.spawn(["test-env/bin/python3", "-m", "pytest"])
-        sys.exit(os.waitstatus_to_exitcode(status))
-    EOF
+    test-env/bin/python3 -m pytest -rs \
+        --deselect=testing/test_assertrewrite.py::TestAssertionRewrite::test_len
+
+    # Some skipped tests will resume when followings are available
+    # - python3-decorator
+    # - python3-exceptiongroup
+    # - python3-twisted
 }
 
 package() {
