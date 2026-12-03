@@ -29,6 +29,7 @@ _mimalloc_commit="048d969a1c5ee2fb89c226298f41ea38445546ef"
 _kleidiai_commit="d7770c89632329a9914ef1a90289917597639cbe"
 _flatbuffers_version="24.12.23"
 _gloo_commit="3135b0b41b67dde590eef0938a0bf3d6238df5f7"
+_cpp_httplib_commit="4d7c9a788de136071ccf0dd4e96239151e2adadb"
 _python3_depends="
     python3
     python3-numpy
@@ -69,7 +70,6 @@ makedepends="
     python3-gpep517
     python3-setuptools
     benchmark-dev
-    cpp-httplib
     qnx-fd-notify-dev
     "
 subpackages="
@@ -100,6 +100,7 @@ source="
     kleidiai-$_kleidiai_commit.tar.gz::https://github.com/ARM-software/kleidiai/archive/$_kleidiai_commit.tar.gz
     flatbuffers-$_flatbuffers_version.tar.gz::https://github.com/google/flatbuffers/archive/v$_flatbuffers_version.tar.gz
     gloo-$_gloo_commit.tar.gz::https://github.com/pytorch/gloo/archive/$_gloo_commit.tar.gz
+    cpp-httplib-$_cpp_httplib_commit.tar.gz::https://github.com/yhirose/cpp-httplib/archive/$_cpp_httplib_commit.tar.gz
     001-gloo.patch
 "
 builddir="$srcdir/$_pkgname-qnx-v$pkgver-r$pkgrel"
@@ -122,6 +123,7 @@ prepare() {
     rm -rf third_party/kleidiai && mv "$srcdir"/kleidiai-$_kleidiai_commit third_party/kleidiai
     rm -rf third_party/flatbuffers && mv "$srcdir"/flatbuffers-$_flatbuffers_version third_party/flatbuffers
     rm -rf third_party/gloo && mv "$srcdir"/gloo-$_gloo_commit third_party/gloo
+    rm -rf third_party/cpp-httplib && mv "$srcdir"/cpp-httplib-$_cpp_httplib_commit third_party/cpp-httplib
 
     rm -rf third_party/fbgemm/external/asmjit && mv "$srcdir"/asmjit-$_asmjit_commit third_party/fbgemm/external/asmjit
     rm -rf third_party/fbgemm/external/cutlass && mv "$srcdir"/cutlass-$_cutlass_jwfromm_commit third_party/fbgemm/external/cutlass
@@ -230,5 +232,6 @@ e5c9525f40dea4cfc01e2904ee3dc26be891c47b62f99545d76f3dd779054c72e8a1fc8a8e57b19b
 4fa747c413724522d13c208710f75853e095b7e1c3fb9727f4c00dc9385a2b791a078c6434dd8c37c81beeed394f30765a936222f30a8b64131d0f9c13d47e9f  kleidiai-d7770c89632329a9914ef1a90289917597639cbe.tar.gz
 f97762ba41b9cfef648e93932fd789324c6bb6ebc5b7aeca8185c9ef602294b67d73aea7ae371035579a1419cbfbeba7c3e88b31b5a5848db98f5e8a03b982b1  flatbuffers-24.12.23.tar.gz
 32a45ed9fe1f28cce3ca95640bd87b638c122c1a33cbb29f6761feb6ae0bd10db53de6f4abe79991e08797551b783b7244446f11a094c1707cc54ce4ecb29ad6  gloo-3135b0b41b67dde590eef0938a0bf3d6238df5f7.tar.gz
+5c60ff2620ac8bddc30259af65b599d711ccd5f9d17907320242f28bfa1eff6ec33e2169928c590f74073f26c8ce2d072536fb181aa7ea46a522a8933e02309d  cpp-httplib-4d7c9a788de136071ccf0dd4e96239151e2adadb.tar.gz
 8afa4115b61f8d8955add68284c9fcfcd394e3e1dbe363ce3553d0269daba4fdc94bc6ca406615bd775d3055395a8b738c3a16366c60a3109892cf5d1f4826cc  001-gloo.patch
 "
