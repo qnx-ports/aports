@@ -44,7 +44,7 @@ index 57f148e5..c352b03b 100755
  
    with open(template_filename) as f:
 diff --git a/src/gn/args.cc b/src/gn/args.cc
-index d78d8624..0d00dc95 100644
+index d78d8624..dd147a60 100644
 --- a/src/gn/args.cc
 +++ b/src/gn/args.cc
 @@ -360,6 +360,8 @@ const char* Args::GetHostOs() {
@@ -56,6 +56,15 @@ index d78d8624..0d00dc95 100644
  #else
  #error Unknown OS type.
  #endif
+@@ -389,7 +391,7 @@ const char* Args::GetHostCpu() {
+     return kX86;
+   if (os_arch == "x86_64")
+     return kX64;
+-  if (os_arch == "aarch64" || os_arch == "arm64")
++  if (os_arch == "aarch64" || os_arch == "arm64" || os_arch == "RaspberryPi5")
+     return kArm64;
+   if (os_arch.substr(0, 3) == "arm")
+     return kArm;
 diff --git a/src/gn/function_write_file_unittest.cc b/src/gn/function_write_file_unittest.cc
 index 5d336294..2078e8cc 100644
 --- a/src/gn/function_write_file_unittest.cc
@@ -91,3 +100,33 @@ index b4767f50..c17a6200 100644
  #else
  #error Please add support for your platform in build_config.h
  #endif
+diff --git a/src/util/exe_path.cc b/src/util/exe_path.cc
+index 55ad27ea..9898ea33 100644
+--- a/src/util/exe_path.cc
++++ b/src/util/exe_path.cc
+@@ -24,6 +24,8 @@
+ #include <image.h>
+ #elif defined(OS_SOLARIS)
+ #include <stdlib.h>
++#elif defined(OS_QNX)
++#include <process.h>
+ #endif
+ 
+ #if defined(OS_MACOSX)
+@@ -114,6 +116,16 @@ base::FilePath GetExePath() {
+   return base::FilePath(path);
+ }
+ 
++#elif defined(OS_QNX)
++
++base::FilePath GetExePath() {
++  char path[PATH_MAX];
++  if (_cmdname(path) == NULL) {
++    return base::FilePath();
++  }
++  return base::FilePath(path);
++}
++
+ #else
+ 
+ base::FilePath GetExePath() {
