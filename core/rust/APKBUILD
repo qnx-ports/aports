@@ -39,13 +39,17 @@ build() {
 }
 
 package() {
-    mkdir -p $pkgdir
-    mv $srcdir/rust-dist/* $pkgdir
+    mkdir -p "$pkgdir"
+    mv "$srcdir"/rust-dist/* "$pkgdir"
+    # delete unnecessary files
+    rm -v "$pkgdir"/etc/target-spec-json-schema.json
+    rm -v "$pkgdir"/usr/lib/rustlib/{components,install.log,rust-installer-version,uninstall.sh}
+    rm -v "$pkgdir"/usr/lib/rustlib/manifest-*
 }
 
 src() {
     pkgdesc="$pkgdesc (source code)"
-    license="($license) AND OFL-1.1 AND GPL-3.0-or-later AND GPL-3.0-with-GCC-exception AND CC-BY-SA-3.0 LGPL-3.0"
+    license="($license) AND OFL-1.1 AND GPL-3.0-or-later AND GPL-3.0-with-GCC-exception AND CC-BY-SA-3.0 AND LGPL-3.0"
     url="https://github.com/rust-lang/rust/tree/$pkgver"
     depends="$pkgname=$pkgver-r$pkgrel"
 
