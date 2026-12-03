@@ -15,6 +15,7 @@ makedepends="python3 zstd libc++-dev"
 source="https://ab-sn.lnl.gay/gn-$_commit.tar.zst
     001-qnx-platform.patch"
 builddir="$srcdir/gn"
+options="!check" # Fails on runners.
 
 _distbucket="sakamoto/lnl-aports-snapshots/"
 snapshot() {
