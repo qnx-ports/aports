@@ -10,6 +10,7 @@ makedepends="
 	cmake
 	eigen-dev
 	onetbb-dev
+	libc++-dev
 "
 source="$pkgname-$pkgver.tar.gz::https://github.com/PRBonn/$pkgname/archive/refs/tags/v$pkgver.tar.gz"
 builddir="$srcdir/$pkgname-$pkgver/cpp/kiss_icp"
