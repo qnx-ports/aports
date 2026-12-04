@@ -1,0 +1,22 @@
+--- a/hf_xet/Cargo.lock
++++ b/hf_xet/Cargo.lock
+@@ -2424,9 +2424,7 @@
+ 
+ [[package]]
+ name = "rustix"
+-version = "0.38.44"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "fdb5bc1ae2baa591800df16c9ca78619bf65c0488b41b96ccec5d11220d8c154"
++version = "1.1.5"
+ dependencies = [
+  "bitflags 2.11.0",
+  "errno",
+@@ -3570,7 +3568,7 @@
+  "either",
+  "home",
+  "once_cell",
+- "rustix 0.38.44",
++ "rustix 1.1.5",
+ ]
+ 
+ [[package]]
