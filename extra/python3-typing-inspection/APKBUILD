@@ -1,0 +1,33 @@
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=python3-typing-inspection
+pkgver=0.4.5
+pkgrel=0
+pkgdesc="Provides tools to inspect type annotations at runtime"
+url="https://github.com/pydantic/typing-inspection"
+arch="noarch"
+license="MIT"
+depends="python3 python3-typing-extensions"
+makedepends="python3-gpep517 python3-hatchling python3-installer"
+checkdepends="python3-pytest"
+source="https://files.pythonhosted.org/packages/source/t/typing_inspection/typing_inspection-$pkgver.tar.gz"
+builddir="$srcdir/typing_inspection-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest --junitxml="$builddir"/test-results.xml
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+sha512sums="
+39e912ecfa60e01ebf76d02057813699b9bcd30b923cca03f56cb89b173fd2ac7bda5a69eb1744b01a67bdb596b72eb7c298ab88379ec63cbb26a7dce743f996  typing_inspection-0.4.5.tar.gz
+"
