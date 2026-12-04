@@ -34,11 +34,13 @@ for path in (usr / 'lib/cmake').glob('*[Pp][Cc][Rr][Ee]2*'):
 
 # Upstream also installs duplicate headers in lib. Keep their canonical include
 # copies and point the legacy include-directory variable at the portable headers.
+# Two operator libraries install Functions.h and NativeFunctions.h into lib, and
+# CMake keeps whichever copy has the newer timestamp, so those are not compared.
+assert (usr / 'lib/cpuinfo.h').read_bytes() == (usr / 'include/cpuinfo.h').read_bytes(), 'Unexpected header difference: cpuinfo.h'
+for name in ('Functions.h', 'NativeFunctions.h'):
+    assert (usr / 'include/executorch/kernels/portable' / name).is_file(), f'Missing portable {name}'
 for name in ('Functions.h', 'NativeFunctions.h', 'cpuinfo.h'):
-    duplicate = usr / 'lib' / name
-    canonical = usr / 'include' / ('cpuinfo.h' if name == 'cpuinfo.h' else 'executorch/kernels/portable/' + name)
-    assert duplicate.read_bytes() == canonical.read_bytes(), f'Unexpected header difference: {name}'
-    duplicate.unlink()
+    (usr / 'lib' / name).unlink()
 config = usr / 'lib/cmake/ExecuTorch/executorch-config.cmake'
 text = config.read_text()
 marker = '    ${_root}/lib\n)'
