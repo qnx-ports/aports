@@ -6,8 +6,8 @@ pkgdesc="A search tool that combines the usability of ag with the raw speed of g
 arch="all"
 license="MIT OR Unlicense"
 url="https://github.com/BurntSushi/ripgrep"
-depends="pcre2"
-makedepends="rust pcre2-dev"
+depends="pcre2 qnx-io-sock qnx-fs-notify"
+makedepends="rust pcre2-dev qnx-io-sock-dev qnx-fs-notify-dev"
 subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-zsh-completion"
 source="$pkgname-$pkgver.tar.gz::https://github.com/BurntSushi/ripgrep/archive/refs/tags/$pkgver.tar.gz
     0001-qnx-deps.patch
