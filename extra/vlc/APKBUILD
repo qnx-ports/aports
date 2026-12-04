@@ -44,6 +44,9 @@ depends_libs="
 	wayland
 	zlib-ng
 	"
+# libarchive-dev does not pull in the runtime package, so without it the
+# build chroot has no libarchive.so and the archive plugin links against the
+# static libarchive.a, failing on its unresolved compression libraries.
 makedepends="
 	autoconf
 	automake
@@ -55,6 +58,7 @@ makedepends="
 	gles-headers
 	gst-plugins-base-dev
 	gstreamer-dev
+	libarchive
 	libarchive-dev
 	liblocale-shim
 	liblocale-shim-dev
