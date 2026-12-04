@@ -2,13 +2,13 @@
 pkgname=apk-tools
 pkgver=3.0.6
 _luaver=5.4
-pkgrel=0
+pkgrel=1
 pkgdesc="Alpine Package Keeper - package manager for alpine"
 arch="all"
 url="https://gitlab.alpinelinux.org/alpine/apk-tools"
 license="GPL-2.0-only"
 subpackages="$pkgname-dev $pkgname-doc python3-apk:pyapk lua$_luaver-apk:luaapk"
-depends="zstd-libs zlib-ng libssl3 qnx-io-sock"
+depends="zstd-libs zlib-ng libssl3 qnx-io-sock ca-certificates"
 makedepends="meson ninja zstd-dev zlib-ng-dev openssl-dev lua$_luaver lua$_luaver-dev lua$_luaver-libs pkgconf-dev python3-dev scdoc qnx-io-sock-dev"
 source="https://gitlab.alpinelinux.org/alpine/apk-tools/-/archive/v$pkgver/apk-tools-v$pkgver.tar.gz
     0001-qnx-compat.patch
