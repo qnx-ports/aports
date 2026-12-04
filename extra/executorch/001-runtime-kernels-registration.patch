@@ -1,0 +1,29 @@
+Use runtime LLM operators and preserve static registration.
+
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1175,7 +1175,9 @@
+ if(EXECUTORCH_BUILD_KERNELS_LLM)
+   # TODO: move all custom kernels to ${CMAKE_CURRENT_SOURCE_DIR}/kernels/custom
+   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/extension/llm/custom_ops)
+-  list(APPEND _executorch_kernels custom_ops_aot_lib)
++  # Runtime consumers need the ExecuTorch operators even when PyTorch AOT
++  # support is enabled; the AOT shared library is a separate host interface.
++  list(APPEND _executorch_kernels custom_ops)
+ endif()
+ 
+ # Consolidated shared library: bundles executorch_core plus commonly used
+--- a/extension/llm/custom_ops/CMakeLists.txt
++++ b/extension/llm/custom_ops/CMakeLists.txt
+@@ -82,6 +82,11 @@
+           ${TORCH_INCLUDE_DIRS}
+ )
+ target_link_libraries(custom_ops PUBLIC ${custom_ops_libs} executorch_core)
++# Static initializers register LLM operators without direct symbol references.
++# Keep their objects when a consumer links the runtime library.
++if(NOT BUILD_SHARED_LIBS)
++  executorch_target_link_options_shared_lib(custom_ops)
++endif()
+ 
+ target_compile_options(custom_ops PUBLIC ${_common_compile_options})
+ 

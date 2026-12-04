@@ -1,0 +1,64 @@
+Allow skipping tests that need build-time exported models.
+
+--- a/extension/flat_tensor/CMakeLists.txt
++++ b/extension/flat_tensor/CMakeLists.txt
+@@ -39,6 +39,8 @@
+ add_subdirectory(serialize)
+ add_dependencies(extension_flat_tensor flat_tensor_schema)
+ 
+-if(BUILD_TESTING)
++# These tests need .pte/.ptd models exported at build time by ExecuTorch's
++# Python tooling (python -m test.models.export_program).
++if(BUILD_TESTING AND NOT EXECUTORCH_SKIP_EXPORTED_MODEL_TESTS)
+   add_subdirectory(test)
+ endif()
+--- a/extension/module/CMakeLists.txt
++++ b/extension/module/CMakeLists.txt
+@@ -66,6 +66,8 @@
+   DESTINATION ${_common_include_directories}
+ )
+ 
+-if(BUILD_TESTING)
++# These tests need .pte/.ptd models exported at build time by ExecuTorch's
++# Python tooling (python -m test.models.export_program).
++if(BUILD_TESTING AND NOT EXECUTORCH_SKIP_EXPORTED_MODEL_TESTS)
+   add_subdirectory(test)
+ endif()
+--- a/extension/named_data_map/CMakeLists.txt
++++ b/extension/named_data_map/CMakeLists.txt
+@@ -41,6 +41,8 @@
+ )
+ 
+ # Add tests if testing is enabled
+-if(BUILD_TESTING)
++# These tests need .pte/.ptd models exported at build time by ExecuTorch's
++# Python tooling (python -m test.models.export_program).
++if(BUILD_TESTING AND NOT EXECUTORCH_SKIP_EXPORTED_MODEL_TESTS)
+   add_subdirectory(test)
+ endif()
+--- a/extension/runner_util/CMakeLists.txt
++++ b/extension/runner_util/CMakeLists.txt
+@@ -34,6 +34,8 @@
+   DESTINATION ${_common_include_directories}
+ )
+ 
+-if(BUILD_TESTING)
++# These tests need .pte/.ptd models exported at build time by ExecuTorch's
++# Python tooling (python -m test.models.export_program).
++if(BUILD_TESTING AND NOT EXECUTORCH_SKIP_EXPORTED_MODEL_TESTS)
+   add_subdirectory(test)
+ endif()
+--- a/Test.cmake
++++ b/Test.cmake
+@@ -21,7 +21,10 @@
+   add_subdirectory(runtime/core/exec_aten/util/test)
+   add_subdirectory(runtime/core/portable_type/test)
+   add_subdirectory(runtime/core/test)
+-  add_subdirectory(runtime/executor/test)
++  # Needs .pte/.ptd models exported at build time by ExecuTorch's Python tooling.
++  if(NOT EXECUTORCH_SKIP_EXPORTED_MODEL_TESTS)
++    add_subdirectory(runtime/executor/test)
++  endif()
+   add_subdirectory(runtime/kernel/test)
+   add_subdirectory(runtime/platform/test)
+   add_subdirectory(test/utils)
