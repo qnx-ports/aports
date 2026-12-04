@@ -31,6 +31,10 @@ check() {
 	deselect="$deselect --deselect tests/sync/test_connection.py::ClientConnectionTests::test_writing_in_recv_events_fails"
 	deselect="$deselect --deselect tests/sync/test_connection.py::ServerConnectionTests::test_writing_in_recv_events_fails"
 
+	# Intermittent on the x86_64 builder (2 of 4 CI runs: close code None instead of 1000);
+	# passes on aarch64 and in repeated runs on QNX VMs.
+	deselect="$deselect --deselect tests/legacy/test_client_server.py::ClientServerTests::test_server_shuts_down_gracefully_during_connection_handling"
+
 	.testenv/bin/python3 -m pytest $deselect
 }
 
