@@ -1,0 +1,110 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-safetensors
+_pyname=safetensors
+pkgver=0.8.0
+pkgrel=0
+pkgdesc="Fast and safe tensor serialization"
+url="https://github.com/huggingface/safetensors"
+arch="all"
+license="Apache-2.0"
+depends="
+	python3
+	python3-numpy
+	python3-pytorch
+"
+makedepends="
+	cargo
+	rust
+	python3-dev
+	python3-maturin
+	python3-installer
+	python3-gpep517
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-benchmark
+	python3-setuptools-rust
+	python3-hypothesis
+	python3-fsspec
+	python3-sympy
+	python3-jax
+"
+source="
+	https://files.pythonhosted.org/packages/source/s/safetensors/safetensors-$pkgver.tar.gz
+	001-cargo_toml.patch
+"
+builddir="$srcdir/safetensors-$pkgver"
+
+prepare() {
+	default_prepare
+	cargo update --manifest-path safetensors/Cargo.toml \
+		-p libc \
+		-p rustix \
+		-p target-lexicon \
+		-p errno \
+		-p getrandom \
+		-p memmap2
+
+	cargo update --manifest-path bindings/python/Cargo.toml \
+		-p libc \
+		-p rustix \
+		-p target-lexicon \
+		-p errno \
+		-p getrandom \
+		-p memmap2
+
+	mkdir -p safetensors/.cargo
+	cargo vendor --manifest-path safetensors/Cargo.toml vendor/safetensors > safetensors/.cargo/config.toml
+
+	mkdir -p bindings/python/.cargo
+	cargo vendor --manifest-path bindings/python/Cargo.toml vendor/python > bindings/python/.cargo/config.toml
+
+}
+
+build() {
+	export CARGO_PROFILE_RELEASE_LTO=off
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	cd bindings/python
+
+	export PY3_VER_PATH="$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')"
+	export LD_LIBRARY_PATH="$PY3_VER_PATH/torch/lib:$LD_LIBRARY_PATH"
+
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer "$builddir"/.dist/*.whl
+
+	# /tmp may not have sufficient spaces, set TMPDIR
+	export TMPDIR="$builddir"/tmp
+	mkdir -p "$TMPDIR"
+
+	.testenv/bin/python -m pytest -v \
+		--ignore=benches/test_tf.py \
+	 	--ignore=tests/test_tf_comparison.py \
+		--ignore=tests/test_flax_comparison.py \
+		--ignore=benches/test_flax.py \
+		--ignore=benches/test_paddle.py
+
+	# Requires python3-h5py
+	# - tests/test_tf_comparison.py
+	# - benches/test_tf.py
+
+	# Requies python3-jax but fails with "import jax.numpy"
+	# - tests/test_flax_comparison.py
+	# - benches/test_flax.py
+
+	# Requires python3-paddle
+	# - benches/test_paddle.py
+}
+
+package() {
+	 python3 -m installer --destdir="$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+903564347439345f32bbfb9761b5f85316c17513820bed5e0c2351b6232e51efab2490e1f0d8688d04561a1e7208f5d49ce7bb275967e38173c0b5bf8c97fff2  safetensors-0.8.0.tar.gz
+1ae456813d95691ea873d9139a019dc3a24626c4fd76091331106ffbba5f0d8b8daf7a1988f7402b23c293336b0caedb490691244f73ec33baf3cce7768faf63  001-cargo_toml.patch
+"
