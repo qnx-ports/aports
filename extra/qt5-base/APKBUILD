@@ -34,7 +34,6 @@ depends="at-spi2-core-libs
         libpng
         libssl3
         libxkbcommon
-	libxml2.13
         md4c-libs
         pango
         tzdata
@@ -60,7 +59,7 @@ depends_dev="$_sub
     glib-dev
     gobject-introspection-dev
     gles-headers
-    llvm-tools
+    llvm
     harfbuzz-dev
     icu-dev
     libb2-dev
