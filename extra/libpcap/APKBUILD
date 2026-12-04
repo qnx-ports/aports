@@ -3,7 +3,7 @@
 maintainer="Larry Milne <lmilne@qnx.com>"
 pkgname=libpcap
 pkgver=1.11.1
-pkgrel=0
+pkgrel=1
 pkgdesc="Portable library for network traffic capture"
 url="https://www.tcpdump.org/"
 arch="all"
@@ -14,7 +14,7 @@ subpackages="$pkgname-static $pkgname-doc $pkgname-dev"
 source="https://www.tcpdump.org/release/libpcap-$pkgver.tar.gz"
 
 build() {
-    cmake -B build -DPCAP_TYPE=null -G Ninja \
+    cmake -B build -DPCAP_TYPE=bpf -G Ninja \
         -DCMAKE_INSTALL_PREFIX=/usr          \
 		-DCMAKE_INSTALL_LIBDIR=lib           \
 		-DCMAKE_BUILD_TYPE=MinSizeRel
