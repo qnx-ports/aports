@@ -1,0 +1,29 @@
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=python3-truststore
+pkgver=0.10.5
+pkgrel=0
+pkgdesc="Verify certificates using OS trust stores"
+url="https://github.com/sethmlarson/truststore"
+arch="noarch"
+license="MIT"
+depends="python3"
+makedepends="python3-flit-core python3-gpep517 python3-installer"
+source="https://files.pythonhosted.org/packages/source/t/truststore/truststore-$pkgver.tar.gz"
+builddir="$srcdir/truststore-$pkgver"
+# tests/conftest.py imports aiohttp, pytest_asyncio and trustme, none of which
+# is packaged, and most tests connect to public HTTPS sites.
+options="!check"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+sha512sums="
+789d1c66c38a26c587c13aa71972cf494da8e0d9ad06735b75134ea6b35bf0885c6e7a6d44a87ff61568f58e8591856a3c7a4faa61f3e9e4a1f8c2480d3d5f51  truststore-0.10.5.tar.gz
+"
