@@ -1,0 +1,32 @@
+# Maintainer: Larry Milne <lmilne@qnx.com>
+maintainer="Larry Milne <lmilne@qnx.com>"
+pkgname=soem
+pkgver=2.0.1
+pkgrel=0
+pkgdesc="Simple Open Ethercat Master"
+url="https://openethercatsociety.github.io/"
+arch="all"
+license="GPL-3.0-only OR LicenseRef-scancode-commercial-license"
+makedepends="libpcap-dev qnx-io-sock-dev"
+depends="libpcap qnx-io-sock"
+depends_dev="libpcap-dev"
+subpackages="$pkgname-dev"
+source="https://github.com/lmilne-qnx/SOEM/archive/refs/tags/qnx-v$pkgver-r$pkgrel.tar.gz"
+builddir="$srcdir/SOEM-qnx-v$pkgver-r$pkgrel"
+
+build() {
+    cmake -B build -G Ninja \
+        -DCMAKE_INSTALL_PREFIX=/usr  \
+        -DBUILD_SHARED_LIBS=true     \
+		-DCMAKE_BUILD_TYPE=MinSizeRel
+
+    cmake --build build
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --build build --target install 
+}
+
+sha512sums="
+bae41db1f8f8198967d92de5a6fba41d22cca22aeeb1270147cd0957a54d2c213825de71e2b78a6a634a3b222561a72da47f8766bd26d8f4d11b2dd21bfead76  qnx-v2.0.1-r0.tar.gz
+"
