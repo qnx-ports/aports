@@ -1,0 +1,52 @@
+# Alpine-Contributor: Leo <thinkabit.ukim@gmail.com>
+# Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: jscaffidi <jscaffidi@qnx.com>
+pkgname=spdlog
+pkgver=1.17.0
+pkgrel=0
+pkgdesc="Fast C++ logging library"
+url="https://github.com/gabime/spdlog"
+arch="all"
+license="MIT"
+depends="fmt libc++"
+makedepends="
+    libc++-dev
+	cmake
+	fmt-dev
+	ninja
+	"
+checkdepends="catch2 tzdata"
+subpackages="$pkgname-dev"
+source="https://github.com/gabime/spdlog/archive/v$pkgver/spdlog-v$pkgver.tar.gz
+	fix-musl.patch"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=None \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DSPDLOG_BUILD_BENCH=OFF \
+		-DSPDLOG_BUILD_TESTS="$(want_check && echo ON || echo OFF)" \
+		-DSPDLOG_SANITIZE_ADDRESS=OFF \
+		-DSPDLOG_FMT_EXTERNAL=ON \
+		-DSPDLOG_BUILD_SHARED=ON \
+		-DSPDLOG_BUILD_EXAMPLE=OFF
+	cmake --build build
+}
+
+check() {
+	ctest --test-dir build
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+	sed -e 's|.*#define SPDLOG_FMT_EXTERNAL|#define SPDLOG_FMT_EXTERNAL|' \
+		-i "$pkgdir"/usr/include/spdlog/tweakme.h
+}
+
+sha512sums="
+8df117055d19ff21c9c9951881c7bdf27cc0866ea3a4aa0614b2c3939cedceab94ac9abaa63dc4312b51562b27d708cb2f014c68c603fd1c1051d3ed5c1c3087  spdlog-v1.17.0.tar.gz
+dc2331b5e8ef80af0d2d72bb3d60aca05a0ecc58c44e49d5ea615da3531e96bc1c6db0191dc040b165e93080e57b69e7c9835c0d525fd9562b54aa0bc43ef5f9  fix-musl.patch
+"
+
+
