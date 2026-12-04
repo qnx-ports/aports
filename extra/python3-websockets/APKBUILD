@@ -7,7 +7,7 @@ pkgdesc="Library for building WebSocket servers and clients in Python"
 url="https://websockets.readthedocs.io/"
 arch="all"
 license="BSD-3-Clause"
-depends="python3"
+depends="python3 qnx-fd-notify qnx-io-sock"
 makedepends="python3-gpep517 python3-setuptools python3-wheel python3-dev"
 checkdepends="python3-pytest"
 # GitHub tarball: the PyPI sdist ships an incomplete tests/ (no __init__.py or utils.py)
