@@ -1,0 +1,28 @@
+--- a/draccus/wrappers/field_wrapper.py
++++ b/draccus/wrappers/field_wrapper.py
+@@ -118,6 +118,12 @@
+         if self.is_union:
+             tpe = utils.canonicalize_union(tpe)
+ 
++            args = utils.get_type_arguments(tpe)
++            non_none_args = [arg for arg in args if arg is not type(None)]
++
++            if len(non_none_args) == 1 and len(non_none_args) != len(args):
++                tpe = non_none_args[0]
++
+         if self.is_literal:
+             args = utils.get_type_arguments(tpe)
+             # For mixed literals, we need to handle each value type separately
+@@ -138,7 +144,11 @@
+             if not _arg_options.get("help"):
+                 _arg_options["help"] = f"Must be one of: {', '.join(str(c) for c in args)}"
+         else:
+-            _arg_options["type"] = tpe
++            if self.is_union:
++                _arg_options["type"] = str
++            else:
++                _arg_options["type"] = tpe
++
+             try:
+                 _arg_options["type"].__name__ = self.type.__repr__().replace("typing.", "")
+             except Exception:
