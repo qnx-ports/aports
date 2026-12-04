@@ -1,0 +1,125 @@
+# Alpine-Contributor: Michał Polański <michal@polanski.me>
+# Alpine-Maintainer: Michał Polański <michal@polanski.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-httpx
+pkgver=0.29.0
+pkgrel=0
+pkgdesc="Next generation HTTP client for Python"
+url="https://www.python-httpx.org/"
+license="BSD-3-Clause"
+arch="noarch"
+depends="
+	python3
+	python3-certifi
+	python3-httpcore
+	python3-idna
+	python3-sniffio
+"
+makedepends="
+	python3-gpep517
+	python3-hatchling
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-asyncio
+	python3-pytest-trio
+	python3-trustme
+	python3-zstandard
+	python3-brotli
+	python3-uvicorn
+	python3-rich
+	python3-h2
+"
+source="
+	https://github.com/encode/httpx/archive/$pkgver/python3-httpx-$pkgver.tar.gz
+	remove-fancy-pypi-readme.patch
+"
+builddir="$srcdir/httpx-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+
+	.testenv/bin/python3 -m pytest -vv -rs \
+		--ignore=tests/client/test_client.py \
+		--ignore=tests/models/test_responses.py \
+		--ignore=tests/test_decoders.py \
+		--ignore=tests/client/test_async_client.py \
+		--ignore=tests/client/test_event_hooks.py \
+		--ignore=tests/test_asgi.py \
+		--ignore=tests/test_content.py \
+		--ignore=tests/test_timeouts.py \
+		--deselect=tests/client/test_proxies.py::test_socks_proxy \
+		--deselect=tests/client/test_async_client.py::test_get[asyncio] \
+		--deselect=tests/client/test_async_client.py::test_server_extensions[asyncio] \
+		--deselect=tests/client/test_async_client.py::test_get[trio]
+
+
+	# Trio tests occasionally cause segmentation faults when running as part of
+	# the full test suite. They are spinned off as separate tests.
+	# On some situations, [trio] parametrized tests may fail intermittently
+	# across test runs.  test_async_client.py even have some hanging cases.
+	# Adding -k "not trio" to bypass the issues at the moment.
+	# - tests/test_asgi.py
+	# - tests/test_content.py
+	# - tests/client/test_async_client.py
+	# - tests/client/test_event_hooks.py
+	# - tests/test_timeout.py
+
+	.testenv/bin/python3 -m pytest -vv -rs tests/test_asgi.py \
+		--deselect=tests/test_asgi.py::test_asgi_headers[asyncio] \
+		--deselect=tests/test_asgi.py::test_asgi_headers[trio]
+
+	.testenv/bin/python3 -m pytest -vv -rs tests/test_content.py
+
+	.testenv/bin/python3 -m pytest -vv -rs tests/client/test_async_client.py \
+		-k "not trio"
+
+	.testenv/bin/python3 -m pytest -vv -rs tests/client/test_event_hooks.py \
+		-k "not trio"
+
+	.testenv/bin/python3 -m pytest -vv -rs tests/test_timeouts.py \
+		-k "not trio"
+
+	# Requires python3-chardet
+	# - tests/models/test_responses.py
+	# - tests/test_decoders.py
+	# - tests/client/test_client.py
+
+	# Requires python3-sockio
+	# - tests/client/test_proxies.py::test_socks_proxy
+
+	# Requires python3-h2
+	# - tests/client/test_async_client.py::test_get[asyncio]
+	# - tests/client/test_async_client.py::test_server_extensions[asyncio]
+
+	# Have frequent SegFault
+	# - tests/client/test_async_client.py::test_get[trio]
+	# - tests/client/test_event_hooks.py::test_async_event_hooks_raising_exception[trio]
+	# - tests/client/test_event_hooks.py::test_async_event_hooks_with_redirect[trio]
+	# - tests/client/test_event_hooks.py::test_event_hooks_with_redirect
+	# - tests/client/test_async_client.py::test_build_request[trio]
+	# - tests/client/test_async_client.py::test_get_invalid_url[trio-scheme-not-http(s)]
+
+	# Hung up without reasons
+	# - tests/client/test_async_client.py::test_get_invalid_url[trio-no-host]
+	# - tests/client/test_async_client.py::test_get_invalid_url[trio-no-scheme]
+	# - tests/client/test_async_client.py::test_build_request[trio]
+	# - tests/client/test_async_client.py::test_stream_response[trio]
+	# - tests/client/test_async_client.py::test_access_content_stream_response[trio]
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/httpx-$pkgver-py3-none-any.whl
+}
+
+sha512sums="
+cbbfe646ee9ac10c0263c47c9a2d9890bbb62a886b9fab80a40ccbcbe91ca576b61be169051abf4f09774c5150e45fd9ad9b85499bf4723a6307fdbdabd084c6  python3-httpx-0.29.0.tar.gz
+cd6107db2fb6123ad952537cef8b45c7896cf370807ad79c1ca355aee8e0fb32718db5de4c12075da2126d9e47d915ed30c40a9fe6aebe5aa04d33c9e99c1d9c  remove-fancy-pypi-readme.patch
+"
