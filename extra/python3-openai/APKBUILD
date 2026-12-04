@@ -1,0 +1,43 @@
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=python3-openai
+pkgver=3.63.0
+pkgrel=0
+pkgdesc="Official Python library for the OpenAI API"
+url="https://github.com/openai/openai-python"
+arch="noarch"
+license="Apache-2.0"
+depends="
+	python3
+	python3-anyio
+	python3-httpx2
+	python3-jiter
+	python3-pydantic
+	python3-sniffio
+	python3-typing-extensions
+	"
+makedepends="python3-gpep517 python3-hatchling python3-installer"
+source="https://files.pythonhosted.org/packages/source/o/openai/openai-$pkgver.tar.gz"
+builddir="$srcdir/openai-$pkgver"
+# tests/conftest.py imports pytest_asyncio, and the suite mocks HTTP with
+# respx2 and websockets; none of these is packaged.
+options="!check"
+
+prepare() {
+	default_prepare
+	# Upstream pins hatchling==1.33.0 exactly; the packaged 1.27.0 builds it.
+	sed -i 's/"hatchling==1.33.0"/"hatchling"/' pyproject.toml
+}
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+sha512sums="
+f47111654cd29ddc591b8730383d0b80939c42505f99db2d964a5b8b0376f55a2cd75b0262f0ea4fe48703ea62b21ff8296211582e531e09fa40121a54082a91  openai-3.63.0.tar.gz
+"
