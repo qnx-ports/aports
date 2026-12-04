@@ -1,0 +1,75 @@
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=python3-jiter
+pkgver=0.19.0
+# Crates that need qnx target support (see prepare()).
+_tlver=0.13.6
+# getrandom: qnx-ports/getrandom-rs branch qnx-0.3.4 (v0.3.4 + target_os "qnx").
+_grver=0.3.4
+_grcommit=e29b9a6b8227f34d5ca511d74ff9881f667f26e2
+pkgrel=0
+pkgdesc="Fast iterable JSON parser"
+url="https://github.com/pydantic/jiter"
+arch="all"
+license="MIT"
+# qnx-gcc-libs: the extension links libgcc_s.so.1 (Rust unwinding).
+depends="python3 qnx-gcc-libs"
+# cargo is part of the rust package. qnx-io-sock-dev: rustc links every
+# binary (build scripts too) with -lsocket, and rust 1.99 does not depend on
+# it. Drop it once rust 1.100 (which brings its own libsocket) is in the tree.
+makedepends="
+	maturin
+	python3-gpep517
+	python3-installer
+	python3-maturin
+	qnx-io-sock-dev
+	rust
+	"
+source="https://files.pythonhosted.org/packages/source/j/jiter/jiter-$pkgver.tar.gz
+	target-lexicon-$_tlver.tar.gz::https://static.crates.io/crates/target-lexicon/target-lexicon-$_tlver.crate
+	getrandom-$_grver-$_grcommit.tar.gz::https://github.com/qnx-ports/getrandom-rs/archive/$_grcommit.tar.gz
+	0001-target-lexicon-add-the-qnx-operating-system.patch
+	"
+builddir="$srcdir/jiter-$pkgver"
+# net: cargo fetches the crates in prepare().
+# !check: the Python tests (GitHub tag only) import dirty_equals, which is not
+# packaged.
+options="net !check"
+
+prepare() {
+	# The QNX toolchain's target triples use target_os "qnx", which neither
+	# crate release knows yet.
+	# - target-lexicon (pyo3-build-config parses the target with it): patched
+	#   here; the qnx-ports/target-lexicon fork only adds the older nto/qnx800
+	#   triple. The patch applies to the crate, not to $builddir, so
+	#   default_prepare is not used.
+	# - getrandom (ahash seeds from it): the qnx-ports/getrandom-rs fork.
+	patch -d "$srcdir"/target-lexicon-$_tlver -p1 \
+		-i "$srcdir"/0001-target-lexicon-add-the-qnx-operating-system.patch
+
+	mkdir -p .cargo
+	cat > .cargo/config.toml <<-EOF2
+	[patch.crates-io]
+	target-lexicon = { path = "$srcdir/target-lexicon-$_tlver" }
+	getrandom = { path = "$srcdir/getrandom-rs-$_grcommit" }
+	EOF2
+	cargo update -p target-lexicon -p getrandom@$_grver
+	cargo fetch --locked
+}
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--config-json '{"build-args": "--frozen"}' \
+		--output-fd 3 3>&1 >&2
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+sha512sums="
+99794391ab9f55749785dcc0fb6e945f051b5d7a83deebdeff669fe563a334907a3dcec0bf93e25ff9188177726b21af041809159dae06a06e70084ad9b7cf87  jiter-0.19.0.tar.gz
+642945cc6e4f92f83a13a976121e5dfe36fadfa65419e92bb45864b7fa22262ba62b859a76ee31fede191ce2ff02636162eb6e2a6988548ec4045e1bea990bcf  target-lexicon-0.13.6.tar.gz
+aa809495d7e068a6764d251005e60b5a7053a498b0b1dd02a346e46e0f235fb6a537a3f0018c622d71362adbeac6b38e4eba4021dc40be327590ab8d5fbd083b  getrandom-0.3.4-e29b9a6b8227f34d5ca511d74ff9881f667f26e2.tar.gz
+d2623702f3be48ad567b52389fd5b26400da59379038b3163664993aa1107994ca6d06c3827abd6cd61f86130330f38e3d0c4102eef64f1fa9b411437938d2ab  0001-target-lexicon-add-the-qnx-operating-system.patch
+"
