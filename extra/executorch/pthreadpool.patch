@@ -1,0 +1,15 @@
+Skip find_package(Threads) on QNX, where POSIX threads are in libc.
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 399095e..a38bb9f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -150,7 +150,7 @@ TARGET_LINK_LIBRARIES(pthreadpool PUBLIC pthreadpool_interface)
+ TARGET_INCLUDE_DIRECTORIES(pthreadpool PRIVATE src)
+ IF(NOT CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+   SET(CMAKE_THREAD_PREFER_PTHREAD TRUE)
+-  IF(NOT CMAKE_GENERATOR STREQUAL "Xcode")
++  IF(NOT CMAKE_GENERATOR STREQUAL "Xcode" AND NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
+     FIND_PACKAGE(Threads REQUIRED)
+   ENDIF()
+   IF(CMAKE_USE_PTHREADS_INIT)

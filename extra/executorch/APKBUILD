@@ -1,0 +1,190 @@
+# Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
+pkgname=executorch
+pkgver=1.3.1
+pkgrel=0
+pkgdesc="ExecuTorch C++ runtime with XNNPACK and Vulkan for QNX 8"
+url="https://github.com/qnx-ports/executorch"
+arch="aarch64 x86_64"
+license="BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND MIT AND MPL-2.0 AND BSL-1.0"
+_commit=40fecd632df0a77ab7d073a7b9a234665759bf6f
+_kleidiai_commit=d41219d3db13758074a6440d7b55a87487334c8b
+_bundle="$pkgname-$pkgver-$_commit.tar.gz"
+export SOURCE_DATE_EPOCH=1785361421
+# Vulkan is loaded with dlopen(), so ELF dependency tracing cannot find it.
+depends="libc++ libunwind qnx-gcc-libs boost-libs qnx-vulkan"
+depends_dev="libc++-dev qnx-microkernel-dev boost-dev"
+# ExecuTorch generates its operator registration sources with PyTorch's
+# torchgen at build time; python3-pytorch ships torchgen and its operator
+# YAML, and python3-pytorch-dev provides the ATen/c10 headers it includes.
+# glslc (shaderc) compiles the Vulkan backend's compute shaders.
+makedepends="
+	$depends_dev
+	git python3 cmake ninja clang shaderc
+	python3-yaml python3-pytorch python3-pytorch-dev
+	"
+checkdepends="cmake"
+subpackages="$pkgname-dev $pkgname-tests:tests"
+source="
+	$_bundle
+	kleidiai-$_kleidiai_commit.zip::https://github.com/ARM-software/kleidiai/archive/$_kleidiai_commit.zip
+	source-repositories.lock.json
+	bundle-source.py
+	XNNPACK.patch
+	pthreadpool.patch
+	sentencepiece.patch
+	eigen.patch
+	googletest.patch
+	001-runtime-kernels-registration.patch
+	002-skip-exported-model-tests.patch
+	package-tests.py
+	package-licenses.py
+	package-sdk.py
+	private-sdk.py
+	run-tests.sh
+	README.md
+	"
+builddir="$srcdir/executorch"
+
+fetch() {
+	# The upstream release archive omits the 24 pinned Git submodules. Build one
+	# source archive from the pinned commits instead; every gitlink is checked
+	# against its parent and the result is covered by sha512sums.
+	if ! [ -f "$startdir/$_bundle" ]; then
+		set -- --manifest "$startdir/source-repositories.lock.json" \
+			--output "$startdir/$_bundle" --cache "$SRCDEST/executorch-git"
+		if [ -n "${EXECUTORCH_GIT_OBJECT_SOURCE:-}" ]; then
+			set -- "$@" --local-source "$EXECUTORCH_GIT_OBJECT_SOURCE"
+		fi
+		if [ "${EXECUTORCH_OFFLINE:-0}" = 1 ]; then
+			set -- "$@" --offline
+		fi
+		python3 "$startdir/bundle-source.py" "$@"
+	fi
+	default_fetch
+}
+
+unpack() {
+	# Extract the ZIP explicitly: some QNX busybox versions mishandle this
+	# archive through abuild's generic ZIP path.
+	verify
+	mkdir -p "$srcdir"
+	cd "$srcdir"
+	tar -xzf "$_bundle"
+	unzip -n -q "kleidiai-$_kleidiai_commit.zip"
+}
+
+prepare() {
+	patch -d "$builddir" -p1 -i "$srcdir/001-runtime-kernels-registration.patch"
+	patch -d "$builddir" -p1 -i "$srcdir/002-skip-exported-model-tests.patch"
+	# default_prepare would apply these submodule patches at the wrong root.
+	patch -d "$builddir/backends/xnnpack/third-party/XNNPACK" -p1 -i "$srcdir/XNNPACK.patch"
+	patch -d "$builddir/backends/xnnpack/third-party/pthreadpool" -p1 -i "$srcdir/pthreadpool.patch"
+	patch -d "$builddir/extension/llm/tokenizers/third-party/sentencepiece" -p1 -i "$srcdir/sentencepiece.patch"
+	patch -d "$builddir/kernels/optimized/third-party/eigen" -p1 -i "$srcdir/eigen.patch"
+	patch -d "$builddir/third-party/googletest" -p1 -i "$srcdir/googletest.patch"
+}
+
+build() {
+	# Fail early with a clear message if the code generator is unavailable;
+	# CMake ignores a failed torchgen probe and fails much later.
+	python3 -c 'import torchgen, yaml'
+	# CMAKE_SYSTEM_PROCESSOR is not populated by native CMake on QNX; XNNPACK
+	# and the optimized kernels select architecture-specific code from it.
+	# -lregex: QNX provides POSIX regex in a separate library.
+	# ET_USE_LIBDL: lets the runtime name shared libraries with dladdr().
+	# EXECUTORCH_SKIP_EXPORTED_MODEL_TESTS (002 patch): 12 tests need models
+	# exported with torch.export at build time. python3-pytorch 2.12.1 cannot be
+	# imported on QNX 8, so the export cannot run and those tests are left out.
+	CC=clang CXX=clang++ cmake -S "$builddir" -B "$builddir/build" -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DINSTALL_GTEST=OFF \
+		-DCMAKE_CXX_STANDARD=17 -DCMAKE_SYSTEM_NAME=QNX \
+		-DCMAKE_SYSTEM_PROCESSOR="$CARCH" -DQNX=ON \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+		-DCMAKE_POLICY_DEFAULT_CMP0056=NEW \
+		-DCMAKE_C_FLAGS='-D_QNX_SOURCE -DET_USE_LIBDL' \
+		-DCMAKE_CXX_FLAGS='-D_QNX_SOURCE -DET_USE_LIBDL' \
+		-DCMAKE_EXE_LINKER_FLAGS=-lregex -DCMAKE_SHARED_LINKER_FLAGS=-lregex \
+		-DPython3_EXECUTABLE=/usr/bin/python3 -DPYTHON_EXECUTABLE=/usr/bin/python3 \
+		-DEXECUTORCH_BUILD_PRESET_FILE="$builddir/tools/cmake/preset/qnx.cmake" \
+		-DBUILD_SHARED_LIBS=OFF -DEXECUTORCH_BUILD_TESTS=ON -DBUILD_TESTING=ON \
+		-DEXECUTORCH_SKIP_EXPORTED_MODEL_TESTS=ON \
+		-DEXECUTORCH_BUILD_VULKAN=ON \
+		-DEXECUTORCH_VULKAN_SHADER_COMPILE_NTHREADS="${JOBS:-2}" \
+		-DKLEIDIAI_SOURCE_DIR="$srcdir/kleidiai-$_kleidiai_commit"
+	cmake --build "$builddir/build" --parallel "${JOBS:-2}"
+}
+
+check() {
+	ctest --test-dir "$builddir/build" --output-on-failure
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install "$builddir/build"
+	# These bundled dependency tools/docs are not part of the ExecuTorch SDK.
+	rm -f "$pkgdir/usr/bin/pcre2-config"
+	rm -rf "$pkgdir/usr/share/doc/pcre2" "$pkgdir/usr/share/man"
+	rmdir "$pkgdir/usr/share/doc"
+	# Test executables are delivered separately; their development SDK is unused.
+	rm -rf "$pkgdir/usr/include/gtest" "$pkgdir/usr/include/gmock" "$pkgdir/usr/lib/cmake/GTest"
+	rm -f "$pkgdir/usr/lib/libgtest.a" "$pkgdir/usr/lib/libgtest_main.a" \
+		"$pkgdir/usr/lib/libgmock.a" "$pkgdir/usr/lib/libgmock_main.a" \
+		"$pkgdir/usr/lib/pkgconfig/gtest.pc" "$pkgdir/usr/lib/pkgconfig/gtest_main.pc" \
+		"$pkgdir/usr/lib/pkgconfig/gmock.pc" "$pkgdir/usr/lib/pkgconfig/gmock_main.pc"
+	python3 "$srcdir/package-sdk.py" --root "$pkgdir"
+	# Keep the public SDK in /usr while isolating bundled dependency files and
+	# CMake targets, so they cannot collide with standalone packages.
+	python3 "$srcdir/private-sdk.py" --root "$pkgdir"
+	# Dependency-only pkg-config files advertise bundled libraries as standalone
+	# packages (including Abseil's invalid "head" version); use CMake exports.
+	rm -rf "$pkgdir/usr/lib/pkgconfig"
+	install -Dm755 "$builddir/build/executor_runner" "$pkgdir/usr/bin/executorch-runner"
+	install -Dm644 "$srcdir/source-repositories.lock.json" \
+		"$pkgdir/usr/share/executorch/source-repositories.lock.json"
+	install -Dm644 "$srcdir/README.md" "$pkgdir/usr/share/executorch/README.md"
+	install -Dm644 "$builddir/LICENSE" "$pkgdir/usr/share/licenses/executorch/LICENSE"
+	python3 "$srcdir/package-licenses.py" --source "$builddir" \
+		--manifest "$srcdir/source-repositories.lock.json" \
+		--kleidiai "$srcdir/kleidiai-$_kleidiai_commit" \
+		--destination "$pkgdir/usr/share/licenses/executorch/bundled"
+	# The KleidiAI ZIP stores no Unix permissions, so its LICENSES directory is
+	# unpacked world-writable and the copy above keeps that mode.
+	chmod -R go-w "$pkgdir/usr/share/licenses/executorch/bundled"
+	python3 "$srcdir/package-tests.py" --source "$builddir" --build "$builddir/build" \
+		--destination "$pkgdir/usr/lib/executorch-tests" --ctest ctest
+	install -Dm755 "$srcdir/run-tests.sh" "$pkgdir/usr/bin/executorch-tests"
+}
+
+dev() {
+	pkgdesc="$pkgdesc (static development SDK)"
+	depends="$pkgname=$pkgver-r$pkgrel $depends_dev"
+	amove usr/include usr/lib/cmake usr/lib/executorch-bundled
+	amove usr/lib/*.a
+}
+
+tests() {
+	pkgdesc="$pkgdesc (CTest suite and fixtures)"
+	depends="$pkgname=$pkgver-r$pkgrel cmake libc++ libunwind qnx-gcc-libs boost-libs"
+	# Keep symbols so test executable hashes match TEST-MANIFEST.json.
+	options="$options !strip"
+	amove usr/lib/executorch-tests usr/bin/executorch-tests
+}
+
+sha512sums="
+3e5a86d7183475bde89a649590d5194136612fae0fa87e392694465e4ee29434706301fa26bd9f3cda825f1ecc6fa5eb97edf9a85418eda6f1d4c34d00435b2f  executorch-1.3.1-40fecd632df0a77ab7d073a7b9a234665759bf6f.tar.gz
+c7b17b1e5f4b7462f6be4ffa9727f0e08f4c004f4afd03a530e2422820e6ae6d0a8ec238e40410acfde55f713a57fd4d20c09fd603837aac662e505266de4098  kleidiai-d41219d3db13758074a6440d7b55a87487334c8b.zip
+3a22214a24d46fbd6f8d664630a7dab984efaae35dbd7e952c302089ba46952c2c31e2360aae55f8d1da6991d1cd4b4018f47326360e2f1fde7ed01440cec5fe  source-repositories.lock.json
+b68e0f35f83b9e8f5afc71b9f1198ab49d12a651354368b74588b2bd18709774f04d771e6741e43a75065db53898289985788e55225784a74d1bdffed98bfaed  bundle-source.py
+01b7687f725f958e791db24f8de91f7da78a5df27cf294ceeee4fef5a717e8e9b1d1ffeba042eeff794c362a2323bb9b72c18920f62ffdc31371a034b9830bb9  XNNPACK.patch
+219f57672c176cbc693c2d76544cf962fe9a5b9a53cfa568cb8bd3ad0b2edaefa67e26b60c21e0eb0d968b460fd8667dd4c00a1b92be73cf58362f0cc93d7341  pthreadpool.patch
+956549666ce00888f4818bfe29facfeb671a76aa09860d3bc6ea5a303c3b81a54c3d036544ed0abcfffa0f0804c93ef4d22ebebefc4646a17dec4963f1213ea4  sentencepiece.patch
+6e780775ad8c6796f36c1450958bceaff2fc8c58ccef4e9f9aed5cfaf2de3dc6819c078a393068ae51456f1d316bc3e1f9afdb8d637e052777681ae58c82b6e9  eigen.patch
+ab2846fbf44c10d13a66a09bea7825ba0125c7f561578b21fb0fc5cc40454c3f09cb71e0c4a7d273ba657e8ec1c38f37cfb4f87cb6c17dc2157ad7e083a0933b  googletest.patch
+70d8728d081e31aca89f97018732bb97254dd421a9894624d92194af412ee3b90d369df45dd92d88f207540e1d1cf9c3e7140c332ae87c4061164e8b783d33a3  001-runtime-kernels-registration.patch
+77648e3cf7efaf9fd3d571a5bdf6fa20e207fafb028b551e4c24cfb649e819d8dfd6056a0cf06ce27f1de54db9302e0a9eb20e1d6b0590dfc77945986512c675  002-skip-exported-model-tests.patch
+8118cbe24bbc29521dbb296449ab3b23c2287f435a4452a02f7b4126d8ec610d07a060b3374f4d2f878d6d90712157378ab525694188c9d64297e60617929cd3  package-tests.py
+61958b2146c15458dce8f598ab047e2513ca910de312fbbe7fc35acad98f09896dff2f39a63736ae915ad19552181824ed7b9ab79fb182f8d30f0aea7b59112f  package-licenses.py
+134ddfe8c42b38809bef802f3fe16ddacdfb4e2ed2eec571be078155e5ac98eae2d772da11cf3de03759aac0f2631956b7c79702741cb4a544750a8a3306ad3d  package-sdk.py
+efa315e33514ebbaa094d608d712336f0a9e359cebdf190c6fb4a89aff7e40bac8cd0a77f8b158e0a0d89efb4e4bfd7e7149d85bea8a70d7c78a4b2ef23e605c  private-sdk.py
+fa83fa4516ef9c29523ae9be02d2225d0e0f37337cd86efa9264be42a061855d4c2a322eada5111a6aadddfcd41fcf3bfa97b91be725df55475d9f27f2ac5450  run-tests.sh
+c5c5fa2a0003347b4112ab7270a99ea598a792b6f3c8e6c62c7d0260eeecbac4f10bcaa7cc4a5653d0e04661a4fc72dde9e74a90e33bfc67d3637e3d4c1d2f63  README.md
+"

@@ -1,0 +1,130 @@
+{
+  "repositories": [
+    {
+      "path": ".",
+      "repository": "https://github.com/qnx-ports/executorch",
+      "commit": "40fecd632df0a77ab7d073a7b9a234665759bf6f"
+    },
+    {
+      "path": "backends/vulkan/third-party/Vulkan-Headers",
+      "repository": "https://github.com/KhronosGroup/Vulkan-Headers",
+      "commit": "10739e8e00a7b6f74d22dd0a547f1406ff1f5eb9"
+    },
+    {
+      "path": "backends/vulkan/third-party/VulkanMemoryAllocator",
+      "repository": "https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git",
+      "commit": "a6bfc237255a6bac1513f7c1ebde6d8aed6b5191"
+    },
+    {
+      "path": "backends/vulkan/third-party/volk",
+      "repository": "https://github.com/zeux/volk",
+      "commit": "49ba6858c13516019d699d94c31d5814025dd005"
+    },
+    {
+      "path": "backends/xnnpack/third-party/FP16",
+      "repository": "https://github.com/Maratyszcza/FP16.git",
+      "commit": "4dfe081cf6bcd15db339cf2680b9281b8451eeb3"
+    },
+    {
+      "path": "backends/xnnpack/third-party/FXdiv",
+      "repository": "https://github.com/Maratyszcza/FXdiv.git",
+      "commit": "b408327ac2a15ec3e43352421954f5b1967701d1"
+    },
+    {
+      "path": "backends/xnnpack/third-party/XNNPACK",
+      "repository": "https://github.com/google/XNNPACK.git",
+      "commit": "1adaa7c709d4839d29e1f219cb962b01c9e6a905"
+    },
+    {
+      "path": "backends/xnnpack/third-party/cpuinfo",
+      "repository": "https://github.com/pytorch/cpuinfo.git",
+      "commit": "dac77521999862c3ecd49ac0c21bee6c594f33fc"
+    },
+    {
+      "path": "backends/xnnpack/third-party/pthreadpool",
+      "repository": "https://github.com/google/pthreadpool.git",
+      "commit": "a56dcd79c699366e7ac6466792c3025883ff7704"
+    },
+    {
+      "path": "extension/llm/tokenizers",
+      "repository": "https://github.com/meta-pytorch/tokenizers.git",
+      "commit": "0b10f027bc66e9d372e3321c9fa0142d1c52891b"
+    },
+    {
+      "path": "extension/llm/tokenizers/third-party/abseil-cpp",
+      "repository": "https://github.com/abseil/abseil-cpp.git",
+      "commit": "7d96b2e93d9a84530748b68abd2f97595c51ecf4"
+    },
+    {
+      "path": "extension/llm/tokenizers/third-party/json",
+      "repository": "https://github.com/nlohmann/json.git",
+      "commit": "e6cafa573aac6ed9227f752a5371c0b3f436307d"
+    },
+    {
+      "path": "extension/llm/tokenizers/third-party/pcre2",
+      "repository": "https://github.com/PCRE2Project/pcre2.git",
+      "commit": "2e03e323339ab692640626f02f8d8d6f95bff9c6"
+    },
+    {
+      "path": "extension/llm/tokenizers/third-party/pcre2/deps/sljit",
+      "repository": "https://github.com/zherczeg/sljit.git",
+      "commit": "98802d939be3f0ccc2c538d611ec4c728564e8cf"
+    },
+    {
+      "path": "extension/llm/tokenizers/third-party/re2",
+      "repository": "https://github.com/google/re2.git",
+      "commit": "6dcd83d60f7944926bfd308cc13979fc53dd69ca"
+    },
+    {
+      "path": "extension/llm/tokenizers/third-party/sentencepiece",
+      "repository": "https://github.com/google/sentencepiece.git",
+      "commit": "d8f741853847553169444afc12c00f4bbff3e9ce"
+    },
+    {
+      "path": "kernels/optimized/third-party/eigen",
+      "repository": "https://gitlab.com/libeigen/eigen.git",
+      "commit": "729443409942a1816ddf74b95224003b83f4925c"
+    },
+    {
+      "path": "third-party/ao",
+      "repository": "https://github.com/pytorch/ao.git",
+      "commit": "02105d46c61dc80a8c9d39d5836e827ba3af8439"
+    },
+    {
+      "path": "third-party/ao/third_party/cutlass",
+      "repository": "https://github.com/NVIDIA/cutlass",
+      "commit": "e51efbfe18fe4f4cbb66ab814c55bf4aa0185491"
+    },
+    {
+      "path": "third-party/flatbuffers",
+      "repository": "https://github.com/google/flatbuffers.git",
+      "commit": "595bf0007ab1929570c7671f091313c8fc20644e"
+    },
+    {
+      "path": "third-party/flatcc",
+      "repository": "https://github.com/dvidelabs/flatcc.git",
+      "commit": "896db54787e8b730a6be482c69324751f3f5f117"
+    },
+    {
+      "path": "third-party/gflags",
+      "repository": "https://github.com/gflags/gflags.git",
+      "commit": "a738fdf9338412f83ab3f26f31ac11ed3f3ec4bd"
+    },
+    {
+      "path": "third-party/googletest",
+      "repository": "https://github.com/google/googletest.git",
+      "commit": "e2239ee6043f73722e7aa812a459f54a28552929"
+    },
+    {
+      "path": "third-party/json",
+      "repository": "https://github.com/nlohmann/json.git",
+      "commit": "ac0133ea89a8fd730a9cc9649c5226a9995dc3e1"
+    },
+    {
+      "path": "third-party/pocketfft",
+      "repository": "https://github.com/mreineck/pocketfft",
+      "commit": "8187407446316c3d16f15e5395dabd4b22f4fec7"
+    }
+  ],
+  "source_date_epoch": 1785361421
+}
