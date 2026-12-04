@@ -1,0 +1,40 @@
+# Maintainer: Leo Shen <yishen@qnx.com>
+pkgname=ripgrep
+pkgver=16.0.0
+pkgrel=0
+pkgdesc="A search tool that combines the usability of ag with the raw speed of grep"
+arch="all"
+license="MIT OR Unlicense"
+url="https://github.com/BurntSushi/ripgrep"
+depends="pcre2 qnx-io-sock qnx-fs-notify"
+makedepends="rust pcre2-dev qnx-io-sock-dev qnx-fs-notify-dev"
+subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-zsh-completion"
+source="$pkgname-$pkgver.tar.gz::https://github.com/BurntSushi/ripgrep/archive/refs/tags/$pkgver.tar.gz
+    0001-qnx-deps.patch
+"
+options="net"
+
+build() {
+    cargo build --release --features pcre2
+}
+
+check() {
+    # QNX doesn't have milisecond atime so these tests won't pass anyways
+    cargo test --features 'pcre2' -- --skip misc::sort_accessed --skip misc::sortr_accessed
+}
+
+package() {
+    install -vDm755 -t "$pkgdir/usr/bin" target/release/rg
+    
+    mkdir -vp "$pkgdir/usr/share/zsh/site-functions"
+    target/release/rg --generate complete-zsh > "$pkgdir/usr/share/zsh/site-functions/_rg"
+    mkdir -vp "$pkgdir/usr/share/bash-completion/completions"
+    target/release/rg --generate complete-bash > "$pkgdir/usr/share/bash-completion/completions/rg"
+    mkdir -vp "$pkgdir/usr/share/man/man1"
+    target/release/rg --generate man > "$pkgdir/usr/share/man/man1/rg.1"
+}
+
+sha512sums="
+306cac6b692f276518cc8a33fa897596a4d340d4c687f20ee06d47cbb978da90e6465f3158534522b14cef14279e7df1f8d7e06d58c6439ce463a7575c3cbcff  ripgrep-16.0.0.tar.gz
+cfde3926e2cec4f11c73326c5c750c4bc7a41067a90b33a8f9b8a2ec2b9e4410f656117177e4722e8753baa82cb9300c052df5a0b07db3e048d36347b7d2d517  0001-qnx-deps.patch
+"
