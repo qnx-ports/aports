@@ -1,0 +1,11 @@
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -32,7 +32,7 @@
+         import winloop as uvloop
+     else:
+         import uvloop
+-except ImportError:
++except (ImportError, AttributeError):
+     uvloop_marks.append(pytest.mark.skip(reason=f"{uvloop_name} not available"))
+     uvloop = Mock()
+ else:
