@@ -1,0 +1,62 @@
+# Alpine-Contributor: TBK <alpine@jjtc.eu>
+# Alpine-Maintainer: lauren n. liberda <lauren@selfisekai.rocks>
+# Maintainer: Ethan Leir <eleir@qnx.com>
+pkgname=gn
+pkgver=0_git20261023
+pkgrel=0
+_commit=938087829fcbcc8fd87835ee301dd522c7637685
+pkgdesc="Meta-build system that generates build files for Ninja"
+arch="all"
+url="https://gn.googlesource.com/gn"
+license="BSD-3-Clause"
+depends="ninja libc++"
+makedepends="python3 zstd libc++-dev"
+# gitiles has no clones
+source="https://ab-sn.lnl.gay/gn-$_commit.tar.zst
+    001-qnx-platform.patch"
+builddir="$srcdir/gn"
+options="!check" # Fails on runners because of bug in chroot.
+
+_distbucket="sakamoto/lnl-aports-snapshots/"
+snapshot() {
+    clean
+    deps
+    mkdir -p "$srcdir" && cd "$srcdir"
+    git clone https://gn.googlesource.com/gn
+    (
+        cd gn
+        git checkout -q $_commit
+        python3 ./build/gen.py
+    )
+    rm -rf gn/.git
+    tar cf gn-$_commit.tar gn
+    zstd --auto-threads=logical --ultra --long -22 -T"${ZSTD_LIMIT:-0}" -vv gn-$_commit.tar \
+        -o "$SRCDEST"/gn-$_commit.tar.zst
+    mcli cp "$SRCDEST"/gn-$_commit.tar.zst "$_distbucket"
+}
+
+build() {
+    unset CFLAGS # all sources C++ but passes both
+    # Breaks build since upstream passes -Wno-format,
+    # annotated: "Use of %llx, which is supported by _UCRT, false positive"
+    CXXFLAGS="${CXXFLAGS/-Werror=format-security}" \
+    python3 ./build/gen.py \
+        --no-last-commit-position \
+        --no-static-libstdc++ \
+        --no-strip \
+        --allow-warnings
+    ninja -C out gn gn_unittests
+}
+
+check() {
+    ./out/gn_unittests
+}
+
+package() {
+    install -Dm755 out/gn "$pkgdir"/usr/bin/gn
+}
+
+sha512sums="
+034a5233476f62bc29ed3019204549fea49be560235736275f9d45d12531ce33e4685f0e4ed96fe9205913bc72823434e79d7a81cb02e688c2a6b87c96d1f9f9  gn-938087829fcbcc8fd87835ee301dd522c7637685.tar.zst
+9de0f27be4fb9230699e14e0b41018f01827a3db96ca792128e09739af4514d3f1f2c603f9ca26960c2498a5326d89387e5a6318f23695653d6aa223a1906241  001-qnx-platform.patch
+"

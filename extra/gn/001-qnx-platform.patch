@@ -1,0 +1,153 @@
+diff --git a/build/gen.py b/build/gen.py
+index 57f148e5..c352b03b 100755
+--- a/build/gen.py
++++ b/build/gen.py
+@@ -56,10 +56,12 @@ class Platform(object):
+       self._platform = 'zos'
+     elif self._platform.startswith('serenity'):
+       self._platform = 'serenity'
++    elif self._platform.startswith('qnx'):
++      self._platform = 'qnx'
+ 
+   @staticmethod
+   def known_platforms():
+-    return ['linux', 'darwin', 'mingw', 'msys', 'msvc', 'aix', 'fuchsia', 'freebsd', 'netbsd', 'openbsd', 'haiku', 'solaris', 'zos', 'serenity']
++    return ['linux', 'darwin', 'mingw', 'msys', 'msvc', 'aix', 'fuchsia', 'freebsd', 'netbsd', 'openbsd', 'haiku', 'solaris', 'zos', 'serenity', 'qnx']
+ 
+   def platform(self):
+     return self._platform
+@@ -92,7 +94,7 @@ class Platform(object):
+     return self._platform == 'solaris'
+ 
+   def is_posix(self):
+-    return self._platform in ['linux', 'freebsd', 'darwin', 'aix', 'openbsd', 'haiku', 'solaris', 'msys', 'netbsd', 'serenity']
++    return self._platform in ['linux', 'freebsd', 'darwin', 'aix', 'openbsd', 'haiku', 'solaris', 'msys', 'netbsd', 'serenity', 'qnx']
+ 
+   def is_zos(self):
+     return self._platform == 'zos'
+@@ -100,6 +102,9 @@ class Platform(object):
+   def is_serenity(self):
+     return self._platform == 'serenity'
+ 
++  def is_qnx(self):
++    return self._platform == 'qnx'
++
+   @property
+   def exe_suffix(self):
+     return '.exe' if self.is_windows() else ''
+@@ -366,6 +371,7 @@ def WriteGenericNinja(path, static_libraries, executables,
+       'netbsd': 'build_linux.ninja.template',
+       'zos': 'build_zos.ninja.template',
+       'serenity': 'build_linux.ninja.template',
++      'qnx': 'build_linux.ninja.template',
+   }[platform.platform()])
+ 
+   with open(template_filename) as f:
+diff --git a/src/gn/args.cc b/src/gn/args.cc
+index d78d8624..9ba927ad 100644
+--- a/src/gn/args.cc
++++ b/src/gn/args.cc
+@@ -360,6 +360,8 @@ const char* Args::GetHostOs() {
+   return "zos";
+ #elif defined(OS_SERENITY)
+   return "serenity";
++#elif defined(OS_QNX)
++  return "qnx";
+ #else
+ #error Unknown OS type.
+ #endif
+@@ -389,7 +391,7 @@ const char* Args::GetHostCpu() {
+     return kX86;
+   if (os_arch == "x86_64")
+     return kX64;
+-  if (os_arch == "aarch64" || os_arch == "arm64")
++  if (os_arch == "aarch64" || os_arch == "arm64" || os_arch == "aarch64le")
+     return kArm64;
+   if (os_arch.substr(0, 3) == "arm")
+     return kArm;
+diff --git a/src/gn/function_write_file_unittest.cc b/src/gn/function_write_file_unittest.cc
+index 5d336294..2078e8cc 100644
+--- a/src/gn/function_write_file_unittest.cc
++++ b/src/gn/function_write_file_unittest.cc
+@@ -14,7 +14,7 @@
+ #include "util/test/test.h"
+ 
+ #if defined(OS_LINUX) || defined(OS_MACOSX) || defined(OS_HAIKU) || \
+-    defined(OS_MSYS) || defined(OS_SERENITY)
++    defined(OS_MSYS) || defined(OS_SERENITY) || defined(OS_QNX)
+ #include <sys/time.h>
+ #elif defined(OS_ZOS)
+ #include <utime.h>
+@@ -92,7 +92,7 @@ TEST_F(WriteFileTest, WithData) {
+   FILETIME last_modified_filetime = {};
+   ASSERT_TRUE(::SetFileTime(foo_file.GetPlatformFile(), nullptr,
+                             &last_access_filetime, &last_modified_filetime));
+-#elif defined(OS_AIX) || defined(OS_HAIKU) || defined(OS_SOLARIS)
++#elif defined(OS_AIX) || defined(OS_HAIKU) || defined(OS_SOLARIS) || defined(OS_QNX)
+   struct timeval times[2] = {};
+   ASSERT_EQ(utimes(foo_name.value().c_str(), times), 0);
+ #elif defined(OS_ZOS)
+diff --git a/src/util/build_config.h b/src/util/build_config.h
+index b4767f50..c17a6200 100644
+--- a/src/util/build_config.h
++++ b/src/util/build_config.h
+@@ -61,6 +61,8 @@
+ #define OS_ZOS 1
+ #elif defined(__serenity__)
+ #define OS_SERENITY 1
++#elif defined(__QNX__)
++#define OS_QNX 1
+ #else
+ #error Please add support for your platform in build_config.h
+ #endif
+diff --git a/src/util/exe_path.cc b/src/util/exe_path.cc
+index 55ad27ea..9898ea33 100644
+--- a/src/util/exe_path.cc
++++ b/src/util/exe_path.cc
+@@ -24,6 +24,8 @@
+ #include <image.h>
+ #elif defined(OS_SOLARIS)
+ #include <stdlib.h>
++#elif defined(OS_QNX)
++#include <process.h>
+ #endif
+ 
+ #if defined(OS_MACOSX)
+@@ -114,6 +116,16 @@ base::FilePath GetExePath() {
+   return base::FilePath(path);
+ }
+ 
++#elif defined(OS_QNX)
++
++base::FilePath GetExePath() {
++  char path[PATH_MAX];
++  if (_cmdname(path) == NULL) {
++    return base::FilePath();
++  }
++  return base::FilePath(path);
++}
++
+ #else
+ 
+ base::FilePath GetExePath() {
+diff --git a/src/util/sys_info.cc b/src/util/sys_info.cc
+index e6c5e861..5bb89bfa 100644
+--- a/src/util/sys_info.cc
++++ b/src/util/sys_info.cc
+@@ -69,7 +69,16 @@ std::string OperatingSystemArchitecture() {
+     NOTREACHED();
+     return std::string();
+   }
++#if defined(OS_QNX)
++  char qnx_arch[64];
++  if (confstr(_CS_ARCHITECTURE, qnx_arch, sizeof(qnx_arch)) == 0) {
++    NOTREACHED();
++    return std::string();
++  }
++  std::string arch(qnx_arch);
++#else
+   std::string arch(info.machine);
++#endif
+   std::string os(info.sysname);
+   if (arch == "i386" || arch == "i486" || arch == "i586" || arch == "i686") {
+     arch = "x86";
