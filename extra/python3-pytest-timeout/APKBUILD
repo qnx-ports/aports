@@ -1,0 +1,42 @@
+# Alpine-Contributor: Oleg Titov <oleg.titov@gmail.com>
+# Alpine-Maintainer: Oleg Titov <oleg.titov@gmail.com>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-pytest-timeout
+pkgver=2.4.0
+pkgrel=0
+pkgdesc="py.test plugin to abort hanging tests"
+url="https://github.com/pytest-dev/pytest-timeout/"
+arch="noarch"
+license="MIT"
+depends="python3-pytest"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+"
+checkdepends="
+	python3-pexpect
+	python3-pytest-cov
+"
+source="https://files.pythonhosted.org/packages/source/p/pytest-timeout/pytest_timeout-$pkgver.tar.gz"
+builddir="$srcdir/pytest_timeout-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -x
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+ca37754c20517024cb88e88e9c4d8497ff5c235d1bae4bc082d21b5807b43aac8294757900f9bc29e3e34a4b8c671136468793f47baadebf086f924b59b0bd0c  pytest_timeout-2.4.0.tar.gz
+"
