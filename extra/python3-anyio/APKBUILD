@@ -1,0 +1,114 @@
+# Alpine-Maintainer: Michał Polański <michal@polanski.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-anyio
+pkgver=4.16.0
+pkgrel=0
+pkgdesc="High level compatibility layer for multiple asynchronous event loop implementations"
+url="https://github.com/agronholm/anyio"
+license="MIT"
+arch="noarch"
+depends="
+	python3-idna
+	python3-sniffio
+	python3-typing-extensions
+"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-setuptools_scm
+	python3-wheel
+	python3-pytest-xdist
+"
+checkdepends="
+	python3-hypothesis
+	python3-psutil
+	python3-pytest
+	python3-pytest-asyncio
+	python3-pytest-mock
+	python3-pytest-rerunfailures
+	python3-pytest-timeout
+	python3-pytest-xdist
+	python3-trio
+	python3-trustme
+	python3-truststore
+"
+source="
+	https://github.com/agronholm/anyio/archive/$pkgver/python3-anyio-$pkgver.tar.gz
+	test_pytest_plugin-increase_timeout.patch
+	001-confest_py.patch
+"
+builddir="$srcdir/anyio-$pkgver"
+
+build() {
+	export SETUPTOOLS_SCM_PRETEND_VERSION="$pkgver"
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+
+	.testenv/bin/python3 -m pytest -v \
+		--deselect tests/test_lazyimport.py::test_sourceless_install \
+		--deselect tests/test_eventloop.py::TestAsyncioOptions::test_loop_factory \
+		--deselect tests/test_eventloop.py::TestAsyncioOptions::test_use_uvloop \
+		--deselect tests/test_taskgroups.py::test_no_spin_on_done_task_in_cancel_scope \
+		--deselect tests/test_from_thread.py::TestBlockingPortal \
+		--deselect tests/test_sockets.py::TestTCPStream::test_cancelled_send_does_not_send_the_next_one[asyncio-ipv4] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_cancelled_send_does_not_send_the_next_one[asyncio-ipv6] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_cancelled_send_does_not_send_the_next_one[asyncio+eager-ipv4] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_cancelled_send_does_not_send_the_next_one[asyncio+eager-ipv6] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_concurrent_send[asyncio-ipv4] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_concurrent_send[asyncio-ipv6] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_concurrent_send[asyncio+eager-ipv4] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_concurrent_send[asyncio+eager-ipv6] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_close_during_send[asyncio-ipv4] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_close_during_send[asyncio-ipv6] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_close_during_send[asyncio+eager-ipv4] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_close_during_send[asyncio+eager-ipv6] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_reset_during_send[asyncio-ipv4] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_reset_during_send[asyncio-ipv6] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_reset_during_send[asyncio+eager-ipv4] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_reset_during_send[asyncio+eager-ipv6] \
+		--deselect tests/test_sockets.py::TestTCPStream::test_unretrieved_future_exception_server_crash \
+		--deselect tests/test_sockets.py::TestUNIXStream::test_connecting_with_non_utf8 \
+		--deselect tests/test_sockets.py::TestUNIXListener::test_listening_invalid_ascii \
+		--deselect tests/test_sockets.py::TestUNIXDatagramSocket::test_local_path_invalid_ascii
+
+	# python3-uvloop not available
+	# - even available, python3 must recompile with signal.interrupt() enabled.
+
+	# Requires network access, it successfully installed and then hang
+	# - tests/test_lazyimport.py::test_sourceless_install
+
+	# Deprecated in python3.14
+	# - tests/test_taskgroups.py::test_no_spin_on_done_task_in_cancel_scope
+
+	# Some tests on different combination of asyncio-ipv4, asyncio-ipv6, asyncio+eager-ipv4, asyncio+eager-ipv6
+	# fail due to SC_IOV_MAX, maybe related to python3 asyncio
+	# - tests/test_sockets.py::TestTCPStream
+
+	# SegFault with unknown causes
+	# - tests/test_from_thread.py::TestBlockingPortal
+
+	# QNX does not send a TCP RST when a socket is closed with unread data
+	# (peer sees EOF instead of ECONNRESET), so skip tests that rely on it
+	# - tests/test_sockets.py::TestTCPStream::test_unretrieved_future_exception_server_crash
+
+	# In QNX, os.open() fails with EILSEQ (Errno 88) for any path containing bytes that aren't valid UTF-8
+	# - tests/test_sockets.py::TestUNIXStream::test_connecting_with_non_utf8
+	# - tests/test_sockets.py::TestUNIXListener::test_listening_invalid_ascii
+	# - tests/test_sockets.py::TestUNIXDatagramSocket::test_local_path_invalid_ascii
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+5b7822ff6670b44c84c66316bcef14296c678414ee3f9e9895110efac577eb44cb2a9b3d7e97f11a23fc92391960c5eb8ba0353a14f9516cfd7d583f13a23ae5  python3-anyio-4.16.0.tar.gz
+299a7bb8bad6da6ad1d63cc9d6735bb50c6bcac1c134cc6dbddd2b9c22f5298347f20638d2f75c6ca7724cc881fecd4223d5bd007e731e64f498503886d0fe2b  test_pytest_plugin-increase_timeout.patch
+5e3cfa35449b04de3482e330f2eb5022c75872fd0a97b5afb89da252cf5030e74f58553542faf07995c5403de41d6e5a670966ec232ae0439e051ede4014cd43  001-confest_py.patch
+"
