@@ -6,27 +6,24 @@ pkgdesc="URDF parser library"
 url="https://github.com/ros/urdfdom"
 arch="all"
 license="BSD-3-Clause"
-
 depends="
 	libc++
 	console-bridge
 	tinyxml2
 	urdfdom_headers
 	"
-makedepends="
-	cmake
-	ninja
-	libc++-dev
-	console-bridge-dev
-	tinyxml2-dev
-	urdfdom_headers-dev
-	"
 depends_dev="
 	console-bridge-dev
 	tinyxml2-dev
 	urdfdom_headers-dev
 	"
-subpackages="$pkgname-dev"
+makedepends="
+	cmake
+	ninja
+	libc++-dev
+	$depends_dev
+	"
+subpackages="$pkgname-dev $pkgname-utils"
 
 source="$pkgname-$pkgver.tar.gz::https://github.com/ros/$pkgname/archive/refs/tags/$pkgver.tar.gz"
 builddir="$srcdir/$pkgname-$pkgver"
@@ -46,6 +43,16 @@ build() {
 check() {
 	ctest --test-dir build \
 		--output-on-failure -j1
+}
+
+dev() {
+    default_dev
+    amove usr/lib/urdfdom/cmake
+    amove usr/share/urdfdom/package.xml
+}
+
+utils() {
+    amove usr/bin
 }
 
 package() {
