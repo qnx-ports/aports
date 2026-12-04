@@ -1,0 +1,48 @@
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=python3-sqlite-utils
+pkgver=4.2.2
+pkgrel=0
+pkgdesc="Python CLI utility and library for manipulating SQLite databases"
+url="https://github.com/simonw/sqlite-utils"
+arch="noarch"
+license="Apache-2.0"
+depends="
+	python3
+	python3-click
+	python3-click-default-group
+	python3-dateutil
+	python3-pip
+	python3-pluggy
+	python3-sqlite-fts4
+	python3-tabulate
+	"
+makedepends="python3-gpep517 python3-installer python3-setuptools python3-wheel"
+# pandas: the DataFrame insert tests.
+checkdepends="python3-pandas python3-pytest"
+source="https://files.pythonhosted.org/packages/source/s/sqlite_utils/sqlite_utils-$pkgver.tar.gz"
+builddir="$srcdir/sqlite_utils-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	# test_hypothesis.py and test_create_table_parser.py need hypothesis,
+	# which is not packaged.
+	.testenv/bin/python3 -m pytest \
+		--ignore=tests/test_hypothesis.py \
+		--ignore=tests/test_create_table_parser.py \
+		--junitxml="$builddir"/test-results.xml
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+sha512sums="
+739387038d8ecc39d15d44657adb286ca9ff992dd6ac39d6af6bca30f424f3c52ecf0371fb22ac4e8005c5a4a764e39baa02eaa0c385cbc42c7833171410e455  sqlite_utils-4.2.2.tar.gz
+"
