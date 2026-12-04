@@ -1,0 +1,11 @@
+--- a/prog/binmorph3_reg.c	2026-11-25 09:39:25.000000000 +0000
++++ b/prog/binmorph3_reg.c	2026-11-25 09:40:27.000000000 +0000
+@@ -121,7 +121,7 @@
+             }
+         }
+         lept_stderr("w = %d, h = %d, selh = %s, selv = %s\n",
+-                w, h, selnameh, selnamev);
++            w, h, selnameh ? selnameh : "(none)", selnamev ? selnamev : "(none)");
+         ok = TRUE;
+         selaDestroy(&sela);
+ 
