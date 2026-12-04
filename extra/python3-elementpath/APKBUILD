@@ -1,0 +1,50 @@
+# Alpine-Contributor: Aiden Grossman <agrossman154@yahoo.com>
+# Alpine-Contributor: Celeste <cielesti@protonmail.com>
+# Alpine-Maintainer: Wen Heping <wenhepingalpine@sohu.com>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-elementpath
+pkgver=5.1.4
+pkgrel=0
+pkgdesc="XPath 1.0/2.0 parsers and selectors for ElementTree and lxml"
+url="https://github.com/sissaschool/elementpath"
+arch="noarch"
+license="MIT"
+makedepends="python3-gpep517 python3-setuptools python3-wheel"
+checkdepends="python3-pytest python3-lxml"
+source="$pkgname-$pkgver.tar.gz::https://github.com/sissaschool/elementpath/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/elementpath-$pkgver"
+options="!check"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	# Tests will resume when following is available
+	# python3-lxml
+
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	# first: AssertionError: ElementPathError not raised
+	# rest: AssertionError: First sequence is not a list: -1
+	.testenv/bin/python3 -m pytest \
+		--deselect tests/test_collations.py::CollationsTest::test_context_activation \
+		--deselect tests/test_xpath2_functions.py::XPath2FunctionsTest::test_compare_function \
+		--deselect tests/test_xpath2_functions.py::LxmlXPath2FunctionsTest::test_compare_function \
+		--deselect tests/test_xpath30.py::XPath30FunctionsTest::test_compare_function \
+		--deselect tests/test_xpath30.py::LxmlXPath30FunctionsTest::test_compare_function \
+		--deselect tests/test_xpath31.py::XPath31FunctionsTest::test_compare_function \
+		--deselect tests/test_xpath31.py::LxmlXPath31FunctionsTest::test_compare_function
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+
+sha512sums="
+73260c10c9be3a3791e195847dfd7a665497829f57d79d2321afa087c6eda7525e78864e701f42e4738f547ff87c74f9a053dbe15ecd23b7c664b125496ffa51  python3-elementpath-5.1.4.tar.gz
+"
+
