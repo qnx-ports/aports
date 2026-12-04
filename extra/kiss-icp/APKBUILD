@@ -32,7 +32,7 @@ build() {
 		-DCMAKE_INSTALL_PREFIX=/usr \
 		-DCMAKE_INSTALL_LIBDIR=lib \
 		-DFETCHCONTENT_SOURCE_DIR_SOPHUS="$srcdir/Sophus-$_sophus_ver" \
-		-DFETCHCONTENT_SOURCE_DIR_TSL_ROBIN_MAP="$srcdir/robin-map-$_robin_map_ver"
+		-DFETCHCONTENT_SOURCE_DIR_TESSIL="$srcdir/robin-map-$_robin_map_ver"
 
 	cmake --build build
 }
