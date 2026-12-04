@@ -1,0 +1,28 @@
+--- a/src/lerobot/sim/local_vector_env.py
++++ b/src/lerobot/sim/local_vector_env.py
+@@ -262,6 +262,7 @@
+             descriptor (`EnvDescriptor`, *optional*):
+                 The env's descriptor, if already known, as for another task of the same simulator.
+         """
++        self._envs = []
+         with simulator_required(config.type):
+             integration = importlib.import_module(f"lerobot.sim.integrations.{config.type}")
+             vector_env_fns = getattr(integration, "vector_env_fns", None)
+@@ -398,7 +399,7 @@
+         if self._envs:
+             return
+         try:
+-            if self.use_async_envs:
++            if getattr(self, "use_async_envs", False):
+                 # Start every process before waiting, so the environments build in parallel.
+                 self._envs.extend(_ProcessEnv(fn) for fn in self._env_fns)
+                 for env in self._envs:
+@@ -534,7 +534,7 @@
+     def _close_envs(self) -> None:
+         """Close every env, even if one fails to close."""
+         envs, self._envs = self._envs, []
+-        if self.use_async_envs:
++        if getattr(self, "use_async_envs", False):
+             # Ask every process first, so they shut down in parallel instead of one after another.
+             for env in envs:
+                 env.request_close()
