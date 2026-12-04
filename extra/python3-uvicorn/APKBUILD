@@ -1,0 +1,70 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-uvicorn
+_pkgname=uvicorn
+pkgver=0.52.0
+pkgrel=0
+pkgdesc="An ASGI web server, for Python."
+url="https://www.uvicorn.dev/"
+arch="noarch"
+license="BSD-3-Clause"
+depends="
+	python3
+	python3-click
+	python3-h11
+"
+
+makedepends="
+	python3-gpep517
+	python3-hatchling
+	python3-installer
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-xdist
+	python3-pytest-benchmark
+	python3-httpx
+	python3-anyio
+"
+source="$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/u/uvicorn/uvicorn-$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-$pkgver"
+
+build() {
+	 gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -v -rs \
+		--ignore=tests/benchmarks/test_http.py \
+		--ignore=tests/benchmarks/test_ws.py \
+		--ignore=tests/middleware/test_logging.py \
+		--ignore=tests/middleware/test_message_logger.py \
+		--ignore=tests/middleware/test_proxy_headers.py \
+		--ignore=tests/middleware/test_wsgi.py \
+		--ignore=tests/protocols/test_http.py \
+		--ignore=tests/protocols/test_websocket.py \
+		--ignore=tests/supervisors/test_reload.py \
+		--ignore=tests/supervisors/test_multiprocess.py \
+		--ignore=tests/test_server.py \
+		--ignore=tests/test_auto_detection.py \
+		--ignore=tests/test_config.py
+
+	# Once following packages are available, more tests can be resumed
+	# - python3-httptools
+	# - python3-zttp
+	# - python3-websocket
+	# - python3-a2wsgi
+	# - python3-wsproto
+
+}
+
+package() {
+	 python3 -m installer --destdir="$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+c6bf0d8e245f5aff49e118f88ec190cbf41f0e488ba0266a193687621591216c725e98c65908ff768f477b342d73578475380a1a8c781f90b3322814bee4fd30  python3-uvicorn-0.52.0.tar.gz
+"
