@@ -8,8 +8,8 @@ pkgdesc="High-level C++ binding for ZeroMQ"
 url="https://github.com/zeromq/cppzmq"
 arch="noarch"
 license="MIT"
-depends="libzmq libc++"
-makedepends="cmake zeromq-dev catch2 ninja libc++-dev"
+depends="libzmq libc++ zeromq-dev"
+makedepends="cmake catch2 ninja libc++-dev"
 source="$pkgname-$pkgver.tar.gz::https://github.com/zeromq/cppzmq/archive/v$pkgver.tar.gz
 	"
 
