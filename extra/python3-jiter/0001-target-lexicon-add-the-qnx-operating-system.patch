@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Cris Sinnott <csinnott@qnx.com>
+Date: Thu, 3 Dec 2026 21:08:55 +0000
+Subject: [PATCH] target-lexicon: add the qnx operating system
+
+Upstream-version: 0.13.6 (crates.io)
+Upstream: https://github.com/bytecodealliance/target-lexicon/pull/139
+---
+ src/targets.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/targets.rs b/src/targets.rs
+index 58a3d4d..4157e06 100644
+--- a/src/targets.rs
++++ b/src/targets.rs
+@@ -745,6 +745,7 @@ pub enum OperatingSystem {
+     None_,
+     Openbsd,
+     Psp,
++    Qnx,
+     Redox,
+     Solaris,
+     SolidAsp3,
+@@ -809,6 +810,7 @@ impl OperatingSystem {
+             None_ => Cow::Borrowed("none"),
+             Openbsd => Cow::Borrowed("openbsd"),
+             Psp => Cow::Borrowed("psp"),
++            Qnx => Cow::Borrowed("qnx"),
+             Redox => Cow::Borrowed("redox"),
+             Solaris => Cow::Borrowed("solaris"),
+             SolidAsp3 => Cow::Borrowed("solid_asp3"),
+@@ -1666,6 +1668,7 @@ impl FromStr for OperatingSystem {
+             "none" => None_,
+             "openbsd" => Openbsd,
+             "psp" => Psp,
++            "qnx" => Qnx,
+             "redox" => Redox,
+             "solaris" => Solaris,
+             "solid_asp3" => SolidAsp3,
+-- 
+2.39.5
+
