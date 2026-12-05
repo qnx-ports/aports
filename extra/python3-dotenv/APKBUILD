@@ -1,0 +1,50 @@
+# Alpine-Contributor: Simon Frankenberger <simon-alpine@fraho.eu>
+# Alpine-Maintainer: Simon Frankenberger <simon-alpine@fraho.eu>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-dotenv
+_pyname=python-dotenv
+pkgver=1.2.4
+pkgrel=0
+pkgdesc="Reads the key-value pair from .env file and adds them to environment variable."
+url="https://github.com/theskumar/python-dotenv"
+arch="noarch"
+license="BSD-3-Clause"
+depends="python3"
+checkdepends="
+	python3-pytest
+	python3-click
+	python3-sortedcontainers
+"
+makedepends="
+	python3-setuptools
+	python3-gpep517
+"
+subpackages="dotenv:cli"
+source="$pkgname-$pkgver.tar.gz::https://github.com/theskumar/$_pyname/archive/v$pkgver.tar.gz"
+builddir="$srcdir/$_pyname-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	PATH="$(pwd)/.testenv/bin/:$PATH" .testenv/bin/python3 -m pytest 
+
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+cli() {
+	depends="python3-dotenv python3-click"
+	amove usr/bin/dotenv
+}
+
+sha512sums="
+ff827ec044bba7abad7c4da54bc33a5680f328ab340bc22905c4012df83c93867b9f8a8e89d811ca7f83c542969fecf03b634f3682dc617d280d5e890312e3d2  python3-dotenv-1.2.4.tar.gz
+"
