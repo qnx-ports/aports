@@ -1,0 +1,41 @@
+From 0d2d6744d2e648a007dfc730a4ac4a3752d8709f Mon Sep 17 00:00:00 2001
+From: Arthur Clark <mydevstuff@mail.com>
+Date: Sun, 30 Aug 2026 16:27:00 +0000
+Subject: [PATCH 35/36] sd: recast draw page via concrete interface for QNX UNO
+ page access
+
+On QNX the exe-first loader leaves XInterface's weak type_info
+non-unified across the sd/svx hierarchy, so the dynamic_cast to
+SdGenericDrawPage from an XInterface source in
+SdDrawPagesAccess::getDrawPageByIndex returns null. getByIndex then
+wraps a null draw page and pptx import crashes at
+oox::vml::Drawing::convertAndInsert dereferencing the null page.
+
+Query the concrete XDrawPage first (as SdMasterPagesAccess::getByIndex
+already does), then cast, so the cast source is the concrete interface.
+
+Change-Id: I03184d59eb57c18cc88d13a02aa0950aa66d2d1d
+---
+ sd/source/ui/unoidl/unomodel.cxx | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/sd/source/ui/unoidl/unomodel.cxx b/sd/source/ui/unoidl/unomodel.cxx
+index 0bce2d465..948f678ab 100644
+--- a/sd/source/ui/unoidl/unomodel.cxx
++++ b/sd/source/ui/unoidl/unomodel.cxx
+@@ -5184,7 +5184,11 @@ SdGenericDrawPage* SdDrawPagesAccess::getDrawPageByIndex( sal_Int32 Index )
+ 
+     SdPage* pPage = mpModel->mpDoc->GetSdPage( static_cast<sal_uInt16>(Index), PageKind::Standard );
+     if( pPage )
+-        return dynamic_cast<SdGenericDrawPage*>( pPage->getUnoPage().get() );
++    {
++        // QNX: dynamic_cast from XInterface fails across the exe-first loader; recast via the concrete interface
++        Reference< drawing::XDrawPage > xPage( pPage->getUnoPage(), UNO_QUERY );
++        return dynamic_cast<SdGenericDrawPage*>( xPage.get() );
++    }
+ 
+     return nullptr;
+ }
+-- 
+2.51.0
+
