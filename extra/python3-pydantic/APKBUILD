@@ -1,0 +1,40 @@
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=python3-pydantic
+pkgver=2.14.4
+pkgrel=0
+pkgdesc="Data parsing and validation using Python type hints"
+url="https://github.com/pydantic/pydantic"
+arch="noarch"
+license="MIT"
+depends="
+	python3
+	python3-annotated-types
+	python3-pydantic-core
+	python3-typing-extensions>=4.16.0
+	python3-typing-inspection
+	"
+makedepends="
+	python3-gpep517
+	python3-hatch-fancy-pypi-readme
+	python3-hatchling
+	python3-installer
+	"
+source="https://files.pythonhosted.org/packages/source/p/pydantic/pydantic-$pkgver.tar.gz"
+builddir="$srcdir/pydantic-$pkgver"
+# tests/conftest.py has an autouse fixture that imports jsonschema for every
+# test, and most test modules import dirty_equals; neither is packaged.
+options="!check"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+sha512sums="
+40aa24453f53310f42b01859077e30ef4107bb4eba9fa07d80306690936b254ab617f5cb19db2d83ebb4de88722546f7ea32ddde459fd4a16615eef874b9732e  pydantic-2.14.4.tar.gz
+"
