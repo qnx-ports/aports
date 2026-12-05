@@ -1,0 +1,36 @@
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=python3-condense-json
+pkgver=1.1
+pkgrel=0
+pkgdesc="Condense JSON using replacement strings"
+url="https://github.com/simonw/condense-json"
+arch="noarch"
+license="Apache-2.0"
+depends="python3"
+makedepends="python3-gpep517 python3-installer python3-setuptools python3-wheel"
+checkdepends="python3-pytest"
+source="https://files.pythonhosted.org/packages/source/c/condense_json/condense_json-$pkgver.tar.gz"
+builddir="$srcdir/condense_json-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	# test_properties.py needs hypothesis, which is not packaged.
+	.testenv/bin/python3 -m pytest \
+		--ignore=tests/test_properties.py \
+		--junitxml="$builddir"/test-results.xml
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+sha512sums="
+e516d017531eecda91e3655ead62f219a43df9fc402eaa7b0b84a6aeda03410e5a3e3795ef2ae4b7359301dedbd2aeadda75712336ad716c7342ee01dd5bfcb6  condense_json-1.1.tar.gz
+"
