@@ -1,0 +1,23 @@
+# Contributor: Sascha Paunovic <azarus@posteo.net>
+# Maintainer: Sascha Paunovic <azarus@posteo.net>
+pkgname=poppler-data
+pkgver=0.4.12
+pkgrel=0
+pkgdesc="encoding data for the poppler PDF rendering library"
+url="https://poppler.freedesktop.org/"
+arch="noarch"
+license="GPL-2.0-or-later AND BSD-3-Clause AND MIT"
+options="!check" # No test suite
+source="https://poppler.freedesktop.org/poppler-data-$pkgver.tar.gz"
+
+package() {
+	make prefix=/usr DESTDIR="$pkgdir" install
+	install -m755 -d "$pkgdir"/usr/share/licenses/$pkgname
+	install -m644 COPYING COPYING.adobe \
+		"$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+sha512sums="
+75f201e4c586ba47eb9a48a33ef6663fe353d0694b602feb7db282d73da7f0daffb0ff7e18e4a6cb40324305efa2413df562666939f4214e2dfd7ff00288f3de  poppler-data-0.4.12.tar.gz
+"
+
