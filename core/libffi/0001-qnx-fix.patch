@@ -1,0 +1,77 @@
+From 4a56715b5163a618d3f6e4bc2614bab5ab211f67 Mon Sep 17 00:00:00 2001
+From: felixlionardo <flionardo@blackberry.com>
+Date: Thu, 18 Jun 2026 14:25:36 -0400
+Subject: [PATCH] qnx fix
+
+---
+ src/closures.c | 54 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 54 insertions(+)
+
+diff --git a/src/closures.c b/src/closures.c
+index 02cf78f..d605c2e 100644
+--- a/src/closures.c
++++ b/src/closures.c
+@@ -1062,6 +1062,60 @@ ffi_tramp_is_present (void *ptr)
+   return seg != NULL && ffi_tramp_is_supported();
+ }
+ 
++# elif defined(__QNXNTO__) /* ! FFI_MMAP_EXEC_WRIT */
++
++#include <sys/mman.h>
++#include <unistd.h>
++#include <string.h>
++
++void *
++ffi_closure_alloc (size_t size, void **code)
++{
++  static size_t page_size;
++  size_t rounded_size;
++  void *ptr;
++
++  if (!code)
++    return NULL;
++
++  if (!page_size)
++    page_size = (size_t) sysconf (_SC_PAGESIZE);
++
++  rounded_size = (size + sizeof (size_t) + page_size - 1) & ~(page_size - 1);
++
++  ptr = mmap (NULL, rounded_size, PROT_READ | PROT_WRITE | PROT_EXEC,
++	      MAP_ANON | MAP_PRIVATE, -1, 0);
++  if (ptr == MAP_FAILED)
++    return NULL;
++
++  memcpy (ptr, &rounded_size, sizeof (size_t));
++
++  *code = (void *) ((char *) ptr + sizeof (size_t));
++  return *code;
++}
++
++void
++ffi_closure_free (void *ptr)
++{
++  void *base = (void *) ((char *) ptr - sizeof (size_t));
++  size_t rounded_size;
++
++  memcpy (&rounded_size, base, sizeof (size_t));
++  munmap (base, rounded_size);
++}
++
++void *
++ffi_data_to_code_pointer (void *data)
++{
++  return data;
++}
++
++int
++ffi_tramp_is_present (__attribute__((unused)) void *ptr)
++{
++  return 0;
++}
++
+ # else /* ! FFI_MMAP_EXEC_WRIT */
+ 
+ /* On many systems, memory returned by malloc is writable and
+-- 
+2.54.0
+
