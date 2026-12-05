@@ -1,0 +1,54 @@
+From 770310ee9d639d9c4e44d5134b510349f540917c Mon Sep 17 00:00:00 2001
+From: felixlionardo <flionardo@blackberry.com>
+Date: Wed, 17 Jun 2026 12:39:06 -0400
+Subject: [PATCH] fix malloc_trim check
+
+---
+ meson.build                     | 3 ++-
+ operations/external/png-load.c  | 2 +-
+ operations/external/tiff-load.c | 2 +-
+ 3 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index 74824d914..0869c62b6 100644
+--- a/meson.build
++++ b/meson.build
+@@ -326,7 +326,8 @@ w3m               = find_program('w3m',
+ config.set('HAVE_UNISTD_H',    cc.has_header('unistd.h'))
+ config.set('HAVE_EXECINFO_H',  cc.has_header('execinfo.h'))
+ config.set('HAVE_FSYNC',       cc.has_function('fsync'))
+-config.set('HAVE_MALLOC_TRIM', cc.has_function('malloc_trim'))
++config.set('HAVE_MALLOC_TRIM', cc.has_function('malloc_trim') and
++                                  cc.has_header_symbol('malloc.h', 'malloc_trim'))
+ config.set('HAVE_STRPTIME',    cc.has_function('strptime'))
+ 
+ math    = cc.find_library('m',  required: false)
+diff --git a/operations/external/png-load.c b/operations/external/png-load.c
+index 2cc95b0cb..9b43b6952 100644
+--- a/operations/external/png-load.c
++++ b/operations/external/png-load.c
+@@ -20,7 +20,7 @@
+ 
+ #include "config.h"
+ #ifdef HAVE_STRPTIME
+-#define _XOPEN_SOURCE
++#define _XOPEN_SOURCE 700
+ #include <time.h>
+ #endif
+ #include <glib/gi18n-lib.h>
+diff --git a/operations/external/tiff-load.c b/operations/external/tiff-load.c
+index 4c656bcb6..d727a9119 100644
+--- a/operations/external/tiff-load.c
++++ b/operations/external/tiff-load.c
+@@ -18,7 +18,7 @@
+ 
+ #include "config.h"
+ #ifdef HAVE_STRPTIME
+-#define _XOPEN_SOURCE
++#define _XOPEN_SOURCE 700
+ #include <time.h>
+ #endif
+ #include <glib/gi18n-lib.h>
+-- 
+2.54.0
+
