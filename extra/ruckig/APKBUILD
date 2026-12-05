@@ -1,13 +1,16 @@
+# Contributor: Martin Vizcaino <vizcainomartin3005@gmail.com>
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
 pkgname=ruckig
-pkgver=0.17.3
+pkgver=0.19.4
 pkgrel=0
 pkgdesc="Instantaneous Motion Generation for Robots and Machines"
 url="https://github.com/pantor/ruckig"
 arch="all"
 license="MIT"
 
-source="$pkgname-$pkgver.tar.gz::https://github.com/pantor/ruckig/archive/refs/tags/v$pkgver.tar.gz"
+source="$pkgname-$pkgver.tar.gz::https://github.com/pantor/ruckig/archive/refs/tags/v$pkgver.tar.gz
+	qnx-build-and-tests.patch
+"
 
 builddir="$srcdir/$pkgname-$pkgver"
 depends="libc++ qnx-io-sock"
@@ -21,27 +24,31 @@ makedepends="
 subpackages="$pkgname-dev"
 
 build() {
+	# libsocket is now linked by ruckig's own CMake on QNX (upstream #274),
+	# so the --no-as-needed -lsocket linker flags are no longer needed.
 	cmake -B build -G Ninja \
 		-DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_INSTALL_PREFIX=/usr \
 		-DCMAKE_INSTALL_LIBDIR=lib \
-		-DCMAKE_EXE_LINKER_FLAGS="$LDFLAGS -Wl,--no-as-needed -lsocket" \
-		-DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS -Wl,--no-as-needed -lsocket" \
 		-DBUILD_EXAMPLES=OFF \
 		-DBUILD_TESTS=ON \
 		-DBUILD_BENCHMARK=OFF \
 		-DBUILD_PYTHON_MODULE=OFF
-		cmake --build build
+	cmake --build build
 }
 
 check() {
-	ctest --test-dir build
+	mkdir -p "$builddir"/test-results
+	ctest --test-dir build --output-on-failure \
+		--output-junit "$builddir"/test-results/junit-ruckig.xml
 }
 
 package() {
 	DESTDIR="$pkgdir" cmake --install build
+	install -Dm644 LICENSE "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
 }
 
 sha512sums="
-357b78a39b0ed0dde959aa7629af036d66e77ba3c0c4d0edb1f8fe3a6de4afca91bd4aecd316edd26d8b35a00e739f395850671374cd0f46743d4fe9a088f14b  ruckig-0.17.3.tar.gz
+f6008fa5d883d25841fd0264c58100775804388cecb4cf7706277c99d00e95b189c62e45c538595f525981ec95c99ccdf33d5a0bda2722a85832875e19b52952  ruckig-0.19.4.tar.gz
+7e768761a2f22dc566b68bb24ad1e27759f425c51c6925041693c0bf58236e5cc40bb6773494fec9730ddb6d57924c9b4ca83c39e760ae7c7ae05afc780fe94e  qnx-build-and-tests.patch
 "
