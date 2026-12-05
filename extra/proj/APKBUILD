@@ -1,0 +1,67 @@
+# Alpine-Contributor: Holger Jaekel <holger.jaekel@gmx.de>
+# Alpine-Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+# Maintainer: Felix Lionardo <flionardo@qnx.com>
+pkgname=proj
+pkgver=9.8.1
+pkgrel=0
+pkgdesc="PROJ coordinate transformation software library"
+url="https://proj.org/"
+arch="all"
+license="MIT"
+depends="libc++ sqlite-libs libcurl tiff"
+makedepends="
+	cmake
+	curl-dev
+	nlohmann-json
+	ninja
+	sqlite
+	sqlite-dev
+	tiff-dev
+	libc++-dev
+	"
+checkdepends="
+	bash
+	gtest-dev
+	"
+subpackages="
+	$pkgname-doc
+	$pkgname-util:util
+	$pkgname-dev
+	$pkgname-bash-completion
+	"
+source="
+	https://download.osgeo.org/proj/proj-$pkgver.tar.gz
+	"
+options="!check"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DBUILD_SHARED_LIBS=True \
+		-DCMAKE_BUILD_TYPE=None \
+		-DUSE_EXTERNAL_GTEST=ON \
+		-DRUN_NETWORK_DEPENDENT_TESTS=OFF \
+		-DBUILD_TESTING="$(want_check && echo ON || echo OFF)"
+	cmake --build build
+}
+
+check() {
+	ctest --test-dir build --force-new-ctest-process -E '(test_network)'
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}
+
+util() {
+	pkgdesc="Cartographic projection library (utilities)"
+	depends="$pkgname=$pkgver-r$pkgrel"
+
+	amove usr/bin
+}
+
+
+sha512sums="
+f8d02a605ce409b63f2809ecceb941b6f7eaa9bd5197040c13a1fa930e5b8fc3e996110ad71a4c7c56fc5ba5251a2d9cade0b51bbbc12048276915b9f46ba93b  proj-9.8.1.tar.gz
+"
