@@ -1,0 +1,113 @@
+
+# Contributor: Valery Kartel <valery.kartel@gmail.com>
+# Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+pkgname=gimp
+pkgver=3.2.4
+pkgrel=1
+pkgdesc="GNU Image Manipulation Program"
+url="https://www.gimp.org/"
+# nobody is using this on s390x
+arch="all !s390x"
+license="GPL-3.0-or-later"
+depends="
+	python3-cairo
+	python3-gobject3
+	xdg-utils
+	"
+makedepends="
+	appstream-dev
+	babl-dev
+	desktop-file-utils
+	gegl-dev
+	gexiv2-dev
+	glib-networking
+	gobject-introspection-dev
+	gtk3-dev
+	intltool
+	iso-codes-dev
+	lcms2-dev
+	libavif-dev
+	libarchive-dev
+	libexif-dev
+	libheif-dev
+	libjpeg-turbo-dev
+	libjxl-dev
+	libmypaint-dev
+	libpng-dev
+	librsvg-dev
+	meson
+	mypaint-brushes2-dev
+	python3-gobject3
+	python3-cairo
+	python3
+	python3-dev
+	poppler-data
+	poppler-dev
+	tiff-dev
+	xz-dev
+	json-glib-dev
+	exiv2-dev
+	nss-dev
+	openjpeg-dev
+	qnx-io-sock-dev
+	"
+subpackages="$pkgname-dev $pkgname-doc $pkgname-lang"
+source="https://download.gimp.org/pub/gimp/v${pkgver%.*}/gimp-$pkgver.tar.xz
+0001-qnx-patch.patch
+"
+options="!check"
+
+# secfixes:
+#   2.10.36-r0:
+#     - CVE-2023-44441 ZDI-CAN-22093
+#     - CVE-2023-44442 ZDI-CAN-22094
+#     - CVE-2023-44443 ZDI-CAN-22096
+#     - CVE-2023-44444 ZDI-CAN-22097
+#   2.8.22-r2:
+#     - CVE-2017-17784
+#     - CVE-2017-17785
+#     - CVE-2017-17786
+#     - CVE-2017-17787
+#     - CVE-2017-17788
+#     - CVE-2017-17789
+
+prepare() {
+	default_prepare
+
+	# bc7enc.c is a C++ source file with a .c extension, causing the linker
+	# to fail with undefined reference to bc7enc_compress_block_params_init
+	# when compiled as C. Rename it so meson uses the C++ compiler.
+	mv "$builddir/plug-ins/file-dds/bc7enc_rdo/bc7enc.c" \
+		"$builddir/plug-ins/file-dds/bc7enc_rdo/bc7enc.cpp"
+}
+
+build() {
+	abuild-meson \
+		-Dcheck-update=no \
+		-Denable-console-bin=true \
+		-Dopenmp=enabled \
+		-Dshmem-type=posix \
+		-Dc_link_args=-Wl,-lm,-lsocket \
+		-Dcpp_link_args=-Wl,-lm,-lsocket \
+		. output
+	meson compile -C output
+}
+
+check() {
+	meson test --print-errorlogs -C output
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C output
+}
+
+dev() {
+	default_dev
+	amove usr/bin/gimptool*
+}
+
+
+sha512sums="
+99e45b321f80925599f1e1a6b9ccc737df303a19e012bf5182588421e163424e295250824f223dc518ac515e7953b5bc392c4082dd5ead300fc42b6b11cf9a6d  gimp-3.2.4.tar.xz
+4daed89033757616be99f5d760cdfbb635b2a1653c93860569b406dfcbd66656b7e4475f1b8e8834c27e328769e38d728b2a52331436f0899b246c284f87802f  0001-qnx-patch.patch
+"

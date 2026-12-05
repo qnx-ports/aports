@@ -1,0 +1,228 @@
+From 86013dfa921c0c765e764aa52f2e4e00e1ffe198 Mon Sep 17 00:00:00 2001
+From: felixlionardo <flionardo@blackberry.com>
+Date: Wed, 17 Jun 2026 13:54:45 -0400
+Subject: [PATCH] qnx patch
+
+---
+ app/core/gimp-utils.c                 | 20 ++++++++++++++++++++
+ libgimp/gimpplugin.c                  |  4 ++++
+ libgimpbase/gimpsignal.h              |  4 ++++
+ libgimpbase/gimputils.c               | 10 ++++++++--
+ meson.build                           |  1 +
+ plug-ins/file-dds/bc7enc_rdo/bc7enc.h | 14 +++++++++++---
+ plug-ins/file-dds/meson.build         |  2 +-
+ tools/gen-languages.c                 |  7 +++++++
+ 8 files changed, 56 insertions(+), 6 deletions(-)
+
+diff --git a/app/core/gimp-utils.c b/app/core/gimp-utils.c
+index 17acc4c574..21b63ef2dd 100644
+--- a/app/core/gimp-utils.c
++++ b/app/core/gimp-utils.c
+@@ -22,6 +22,10 @@
+ #include <string.h>
+ #include <locale.h>
+ 
++#ifdef __QNX__
++# include <sys/syspage.h>
++#endif
++
+ #ifdef HAVE__NL_MEASUREMENT_MEASUREMENT
+ #include <langinfo.h>
+ #endif
+@@ -121,6 +125,22 @@ gimp_get_pid (void)
+ guint64
+ gimp_get_physical_memory_size (void)
+ {
++#ifdef __QNX__
++  struct asinfo_entry *entries = SYSPAGE_ENTRY(asinfo);
++  size_t count = SYSPAGE_ENTRY_SIZE(asinfo) / sizeof(struct asinfo_entry);
++  char *strings = SYSPAGE_ENTRY(strings)->data;
++  guint64 total_ram = 0;
++
++  for (size_t i = 0; i < count; i++) {
++    struct asinfo_entry *entry = &entries[i];
++    if (strcmp (strings + entry->name, "ram") == 0) {
++      total_ram += (entry->end - entry->start + 1);
++    }
++  }
++
++  if (total_ram > 0)
++    return total_ram;
++#endif
+ #ifdef G_OS_UNIX
+ #if defined(HAVE_UNISTD_H) && defined(_SC_PHYS_PAGES) && defined (_SC_PAGE_SIZE)
+   return (guint64) sysconf (_SC_PHYS_PAGES) * sysconf (_SC_PAGE_SIZE);
+diff --git a/libgimp/gimpplugin.c b/libgimp/gimpplugin.c
+index 9eaadf3edf..18fed2b8c6 100644
+--- a/libgimp/gimpplugin.c
++++ b/libgimp/gimpplugin.c
+@@ -24,6 +24,10 @@
+ #include <errno.h>
+ #include <libintl.h>
+ #include <string.h>
++#ifndef G_OS_WIN32
++#include <sys/select.h>
++#include <sys/time.h>
++#endif
+ 
+ #include "gimp.h"
+ 
+diff --git a/libgimpbase/gimpsignal.h b/libgimpbase/gimpsignal.h
+index 978a39408e..2b9af92872 100644
+--- a/libgimpbase/gimpsignal.h
++++ b/libgimpbase/gimpsignal.h
+@@ -21,6 +21,10 @@
+ 
+ #include <signal.h>
+ 
++#ifndef SA_RESTART
++#define SA_RESTART 0
++#endif
++
+ G_BEGIN_DECLS
+ 
+ /* For information look into the C source or the html documentation */
+diff --git a/libgimpbase/gimputils.c b/libgimpbase/gimputils.c
+index b30a33b69c..b31e8a69d3 100644
+--- a/libgimpbase/gimputils.c
++++ b/libgimpbase/gimputils.c
+@@ -51,7 +51,11 @@
+ 
+ /* For thread IDs. */
+ #include <sys/types.h>
++#ifdef __QNX__
++#include <sys/process.h>
++#else
+ #include <sys/syscall.h>
++#endif
+ 
+ #ifdef HAVE_SYS_PRCTL_H
+ #include <sys/prctl.h>
+@@ -1294,6 +1298,8 @@ gimp_stack_trace_print (const gchar   *prog_name,
+   DWORD    tid = GetCurrentThreadId ();
+ #elif defined(SYS_gettid)
+   long     tid = syscall (SYS_gettid);
++#elif defined(__QNX__)
++  long     tid = gettid ();
+ #elif defined(HAVE_THR_SELF)
+   long     tid = 0;
+   thr_self (&tid);
+@@ -1412,7 +1418,7 @@ gimp_stack_trace_print (const gchar   *prog_name,
+           eintr_count = 0;
+           if (! stack_printed)
+             {
+-#if defined(G_OS_WIN32) || defined(SYS_gettid) || defined(HAVE_THR_SELF)
++#if defined(G_OS_WIN32) || defined(SYS_gettid) || defined(HAVE_THR_SELF) || defined(__QNX__)
+               if (stream)
+                 g_fprintf (stream,
+                            "\n# Stack traces obtained from PID %d - Thread %lu #\n\n",
+@@ -1421,7 +1427,7 @@ gimp_stack_trace_print (const gchar   *prog_name,
+               if (trace)
+                 {
+                   gtrace = g_string_new (NULL);
+-#if defined(G_OS_WIN32) || defined(SYS_gettid) || defined(HAVE_THR_SELF)
++#if defined(G_OS_WIN32) || defined(SYS_gettid) || defined(HAVE_THR_SELF) || defined(__QNX__)
+                   g_string_printf (gtrace,
+                                    "\n# Stack traces obtained from PID %d - Thread %lu #\n\n",
+                                    pid, tid);
+diff --git a/meson.build b/meson.build
+index 4f6f8ce9a4..355f2b6f97 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1612,6 +1612,7 @@ conf.set('NO_FD_SET',
+   not platform_windows
+   and not cc.compiles('''
+     #include <sys/types.h>
++    #include <sys/select.h>
+     int main() { fd_set readMask, writeMask; return 0; }
+   ''')
+ )
+diff --git a/plug-ins/file-dds/bc7enc_rdo/bc7enc.h b/plug-ins/file-dds/bc7enc_rdo/bc7enc.h
+index 46835a3f76..c31106230a 100644
+--- a/plug-ins/file-dds/bc7enc_rdo/bc7enc.h
++++ b/plug-ins/file-dds/bc7enc_rdo/bc7enc.h
+@@ -61,7 +61,7 @@ typedef struct
+     float m_low_frequency_partition_weight;
+ } bc7enc_compress_block_params;
+ 
+-inline void bc7enc_compress_block_params_init_linear_weights(bc7enc_compress_block_params *p)
++static void bc7enc_compress_block_params_init_linear_weights(bc7enc_compress_block_params *p)
+ {
+     p->m_perceptual = FALSE;
+     p->m_weights[0] = 1;
+@@ -70,7 +70,7 @@ inline void bc7enc_compress_block_params_init_linear_weights(bc7enc_compress_blo
+     p->m_weights[3] = 1;
+ }
+ 
+-inline void bc7enc_compress_block_params_init_perceptual_weights(bc7enc_compress_block_params *p)
++static void bc7enc_compress_block_params_init_perceptual_weights(bc7enc_compress_block_params *p)
+ {
+     p->m_perceptual = TRUE;
+     p->m_weights[0] = 128;
+@@ -79,7 +79,7 @@ inline void bc7enc_compress_block_params_init_perceptual_weights(bc7enc_compress
+     p->m_weights[3] = 32;
+ }
+ 
+-inline void bc7enc_compress_block_params_init(bc7enc_compress_block_params *p)
++static void bc7enc_compress_block_params_init(bc7enc_compress_block_params *p)
+ {
+     p->m_mode_mask = UINT32_MAX;
+     p->m_max_partitions = BC7ENC_MAX_PARTITIONS;
+@@ -103,6 +103,10 @@ inline void bc7enc_compress_block_params_init(bc7enc_compress_block_params *p)
+       bc7enc_compress_block_params_init_linear_weights (p);
+ }
+ 
++#ifdef __cplusplus
++extern "C" {
++#endif
++
+ /* bc7enc_compress_block_init() MUST be called before calling
+  * bc7enc_compress_block() (or you'll get artifacts). */
+ void bc7enc_compress_block_init (void);
+@@ -111,3 +115,7 @@ void bc7enc_compress_block_init (void);
+  * Alpha blocks will always use mode 6, and by default opaque blocks will use either modes 1 or 6.
+  * Returns TRUE if the block had any pixels with alpha < 255, otherwise it return FALSE. (This is not an error code - a block is always encoded.) */
+ gboolean bc7enc_compress_block(void *pBlock, const void *pPixelsRGBA, const bc7enc_compress_block_params *pComp_params);
++
++#ifdef __cplusplus
++}
++#endif
+diff --git a/plug-ins/file-dds/meson.build b/plug-ins/file-dds/meson.build
+index a39a994b26..6c5df8d3f3 100644
+--- a/plug-ins/file-dds/meson.build
++++ b/plug-ins/file-dds/meson.build
+@@ -1,7 +1,7 @@
+ plugin_name = 'file-dds'
+ 
+ plugin_sourcecode = [
+-  'bc7enc_rdo/bc7enc.c',
++  'bc7enc_rdo/bc7enc.cpp',
+   'bc7.c',
+   'dds.c',
+   'ddsread.c',
+diff --git a/tools/gen-languages.c b/tools/gen-languages.c
+index bc81f5fa21..be053158c9 100644
+--- a/tools/gen-languages.c
++++ b/tools/gen-languages.c
+@@ -292,11 +292,18 @@ gimp_language_store_parser_init (GError **error)
+       g_setenv ("LC_ALL", "en_US.UTF-8", TRUE);
+       if (setlocale (LC_ALL, "") == NULL)
+         {
++#if defined(__QNX__)
++          g_printerr ("WARNING: %s: setlocale(en_US.UTF-8) failed; using C locale.\n",
++                      __FILE__);
++          g_setenv ("LC_ALL", "C", TRUE);
++          setlocale (LC_ALL, "C");
++#else
+           g_printerr ("ERROR: %s: setlocale() failed. "
+                       "The build system needs to be set up for localization. "
+                       "Please install at least \"en_US.UTF-8\" or set a locale other than C or POSIX.\n",
+                       __FILE__);
+           exit (EXIT_FAILURE);
++#endif
+         }
+     }
+ 
+-- 
+2.54.0
+
