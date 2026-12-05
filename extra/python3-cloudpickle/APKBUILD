@@ -1,0 +1,47 @@
+# Alpine-Maintainer: Patrycja Rosa <alpine@ptrcnull.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-cloudpickle
+pkgver=3.1.2
+pkgrel=0
+pkgdesc="Extended pickling support for Python objects"
+url="https://pypi.org/project/cloudpickle/"
+arch="noarch"
+license="BSD-3-Clause"
+makedepends="
+	python3-flit-core
+	python3-gpep517
+	python3-installer
+	python3-wheel
+"
+checkdepends="
+	python3-pytest
+	python3-psutil
+	python3-tornado
+	python3-typing-extensions
+	python3-numpy
+"
+source="
+	$pkgname-$pkgver.tar.gz::https://github.com/cloudpipe/cloudpickle/archive/refs/tags/v$pkgver.tar.gz
+"
+builddir="$srcdir/cloudpickle-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+d3742305eb6f336278ae31fb16b86bf49c55db5ea47d1ff637a5cff55c7e4157c70dba99b82f70181c40c204e6afccedbb768315c78c0f67c3f1324b01238079  python3-cloudpickle-3.1.2.tar.gz
+"
+
