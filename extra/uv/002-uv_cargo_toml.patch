@@ -1,0 +1,11 @@
+--- a/crates/uv/Cargo.toml
++++ b/crates/uv/Cargo.toml
+@@ -151,7 +151,7 @@
+ uv-unix = { workspace = true }
+ 
+ [features]
+-default = ["performance", "test-defaults"]
++default = ["test-defaults"]
+ native-auth = []
+ # Use better memory allocators, etc.
+ performance = ["performance-memory-allocator"]
