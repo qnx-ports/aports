@@ -1,0 +1,38 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-objgraph
+pkgver=3.7.0
+pkgrel=0
+pkgdesc="Visually explore Python object graphs"
+url="https://github.com/mgedmin/objgraph"
+arch="noarch"
+license="MIT"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+"
+checkdepends="
+	python3-pytest
+"
+source="$pkgname-$pkgver.tar.gz::https://github.com/mgedmin/objgraph/archive/refs/tags/$pkgver.tar.gz"
+builddir="$srcdir/objgraph-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -v tests.py
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+d09d017882f026ec7162cdcfc3cbca4095e6810a0f046729a2a561f41b6cc154aadafa52956991906cfd8957460ee4b7f3de696a1b65d3fcb9523876ee25224f  python3-objgraph-3.7.0.tar.gz
+"
