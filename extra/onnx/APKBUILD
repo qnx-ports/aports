@@ -10,7 +10,11 @@ pkgdesc="Open standard for machine learning interoperability"
 url="https://onnx.ai"
 arch="all"
 license="Apache-2.0"
-depends="libc++"
+depends="
+    libc++
+    libprotobuf
+    libutf8-range
+    "
 depends_dev="
     libc++-dev
     protobuf-dev
@@ -28,6 +32,7 @@ makedepends="
 checkdepends="gtest-dev"
 subpackages="
     python3-$pkgname-dev:py3_dev
+    python3-$pkgname-testdata:py3_testdata
     $pkgname-dev
     python3-$pkgname:py3
     "
@@ -48,7 +53,6 @@ prepare() {
 
 build() {
   PROTOC_PATH="/usr/bin/protoc"
-  LDFLAFS="${LDFLAGS} -lregex" \
   cmake -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
@@ -87,11 +91,19 @@ py3_dev() {
   done
 }
 
+py3_testdata() {
+  pkgdesc="Backend conformance test data for Python3 bindings of $pkgname"
+  depends="python3-$pkgname=$pkgver-r$pkgrel"
+
+  amove usr/lib/python*/site-packages/onnx/backend/test/data
+}
+
 py3() {
   pkgdesc="Python3 bindings for $pkgname"
   depends="
         $pkgname=$pkgver-r$pkgrel
         libc++
+        libprotobuf
         python3
         python3-protobuf
         python3-numpy
