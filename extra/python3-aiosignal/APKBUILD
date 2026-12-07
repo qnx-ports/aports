@@ -1,0 +1,49 @@
+# Alpine-Maintainer: Donboan <donoban@riseup.net>
+# Alpine-Maintainer: Donboan <donoban@riseup.net>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-aiosignal
+_pkgname=aiosignal
+pkgver=1.4.0
+pkgrel=0
+pkgdesc="A list of registered asynchronous callbacks"
+url="https://github.com/aio-libs/aiosignal"
+arch="noarch"
+license="Apache-2.0"
+depends="
+	python3
+	python3-frozenlist
+"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-installer
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-cov
+	python3-pytest-asyncio
+"
+source="$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/${_pkgname:0:1}/$_pkgname/$_pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-$pkgver"
+
+build() {
+	python3 setup.py build
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -v
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+
+sha512sums="
+5f0bcab2f16d4c3645c5997650990b564fb511334218e0b24b702136c52ff2bdda67cc846b2942936bbb41a9496ebeabd396c88a5c948f540d77a2c31db7029b  python3-aiosignal-1.4.0.tar.gz
+"
