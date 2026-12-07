@@ -1,0 +1,38 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 1d0b148..8706ab7 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -290,9 +290,8 @@ checksum = "803ec87c9cfb29b9d2633f20cba1f488db3fd53f2158b1024cbefb47ba05d413"
+ 
+ [[package]]
+ name = "libc"
+-version = "0.2.191"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
++version = "0.2.190"
++source = "git+https://github.com/qnx-ports/libc-rs?branch=qnx-0.2.190#0a64510a034d7e91e7fa53deb27d198b10844078"
+ 
+ [[package]]
+ name = "log"
+@@ -309,8 +308,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+ [[package]]
+ name = "memmap2"
+ version = "0.9.12"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "6b0ca1155a9ecc25aa12e8313a119f32edf0255fea2f44839c4ac0a12b2ac157"
++source = "git+https://github.com/qnx-ports/memmap2-rs?branch=qnx-v0.9.12#f70e76235c699d23361d4b83fa244e55935343da"
+ dependencies = [
+  "libc",
+ ]
+diff --git a/Cargo.toml b/Cargo.toml
+index 7be40e6..6ec8ea4 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -117,3 +117,7 @@ ripgrep (rg) recursively searches your current directory for a regex pattern.
+ By default, ripgrep will respect your .gitignore and automatically skip hidden
+ files/directories and binary files.
+ """
++
++[patch.crates-io]
++libc = { git = "https://github.com/qnx-ports/libc-rs", branch = "qnx-0.2.190" }
++memmap2 = { git = "https://github.com/qnx-ports/memmap2-rs", branch = "qnx-v0.9.12" }
