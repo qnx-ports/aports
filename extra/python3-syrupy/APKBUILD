@@ -1,0 +1,57 @@
+# Alpine-Contributor: Will Sinatra <wpsinatra@gmail.com>
+# Alpine-Maintainer: Will Sinatra <wpsinatra@gmail.com>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-syrupy
+pkgver=7.0.3
+pkgrel=0
+pkgdesc="Pytest Snapshot Test Utility"
+url="https://github.com/syrupy-project/syrupy"
+license="MIT"
+arch="noarch"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-setuptools_scm
+	python3-wheel
+	python3-installer
+	python3-poetry-core
+	python3-attrs
+	python3-hatchling"
+depends="
+	python3
+	python3-pytest
+	python3-hypothesis
+"
+checkdepends="
+	python3-pytest-benchmark
+	python3-pytest-xdist
+	python3-pydantic
+	python3-coverage
+	python3-invoke
+"
+subpackages="$pkgname-doc"
+source="$pkgname-$pkgver.tar.gz::https://github.com/syrupy-project/syrupy/archive/v$pkgver.tar.gz"
+builddir="$srcdir/syrupy-$pkgver"
+options="!check"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -v
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+
+	install -D -m 644 LICENSE -t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+sha512sums="
+609ec1ae971508e488cbb2510c921d4794d7c0e38ea631c10235b325c8db15025bad0321089a360e85de287005ce9a9795d89de3ca06fda4dc100294d4e68ddf  python3-syrupy-7.0.3.tar.gz
+"
