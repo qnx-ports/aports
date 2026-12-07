@@ -1,0 +1,62 @@
+# Alpine-Contributor: Iztok Fister, Jr. <iztok@iztok-jr-fister.eu>
+# Alpine-Maintainer: Iztok Fister, Jr. <iztok@iztok-jr-fister.eu>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-mpmath
+_pkgorig=mpmath
+pkgver=1.4.1
+pkgrel=0
+pkgdesc="A Python library for arbitrary-precision floating-point arithmetic"
+url="https://mpmath.org/"
+arch="all"
+license="BSD-3-Clause"
+depends="python3"
+makedepends="
+	python3-gpep517
+	python3-setuptools_scm
+	python3-wheel
+"
+checkdepends="
+	python3-hypothesis
+	python3-pexpect
+	python3-pycodestyle
+	python3-pytest-xdist
+	python3-pytest-cov
+	python3-numpy
+"
+source="$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/m/mpmath/mpmath-$pkgver.tar.gz"
+builddir="$srcdir/$_pkgorig-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer "$builddir"/.dist/*.whl
+	.testenv/bin/python3 -m pytest -v build/lib/mpmath/tests \
+		--deselect=build/lib/mpmath/tests/test_cli.py::test_ipython_console_wrap_float \
+		--deselect=build/lib/mpmath/tests/test_format.py::test_hexadecimal_with_libc_bulk
+
+	# QNX numpy precision is 18 while precision >= 33 is expected
+	# - test_cli.py::test_ipython_console_wrap_float
+
+	# QNX libc produces 0xcp-2 while test expect it to produce 0x2p1 like linux
+	# for integer 3 with precision '.0a'
+	# - test_format.py::test_hexadecimal_with_libc_bulk
+
+	# More tests will resume when following packages are available
+	# - python3-ipython
+	# - python3-gmpy2
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+
+	rm -r "$pkgdir"/usr/lib/python3.*/site-packages/mpmath/tests
+}
+
+sha512sums="
+aef995ece7db9168142d2041e7bad1596713de0de4dcfde1d7ea173cd628edd791335db68bb6d73cda7bece78e42e1fb4c595bac69d084afaca59a6e3a22af16  python3-mpmath-1.4.1.tar.gz
+"
