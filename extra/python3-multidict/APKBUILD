@@ -1,0 +1,53 @@
+# Alpine-Contributor: Francesco Colista <fcolista@alpinelinux.org>
+# Alpine-Contributor: Antoine Fontaine <antoine.fontaine@epfl.ch>
+# Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-multidict
+_pkgname=multidict
+pkgver=7.2.1
+pkgrel=0
+pkgdesc="multidict implementation"
+url="https://github.com/aio-libs/multidict/"
+arch="all"
+license="Apache-2.0"
+depends="python3"
+makedepends="
+	python3-gpep517
+	python3-dev
+	python3-setuptools
+	cython
+	python3-wheel
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-cov
+	python3-pytest-codspeed
+	python3-objgraph
+	python3-psutil
+	python3-hypothesis
+"
+source="$_pkgname-$pkgver.tar.gz::https://github.com/aio-libs/multidict/archive/v$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-$pkgver"
+options="!tracedep"
+
+build() {
+	export CFLAGS="$CFLAG -fPIC"
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	mv -v multidict multidict.src
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+a42af12f31fd167fc0c150760f02dcce9fb64246b9c9a6d1d5e91a7303ade39dcab1dfff333c42c72825784c434f3bf62eef623fe6388d710bb5053b76f4f421  multidict-7.2.1.tar.gz
+"
