@@ -1,0 +1,100 @@
+# Alpine-Contributor: omni <omni+alpine@hack.org>
+# Alpine-Maintainer: messense <messense@icloud.com>
+# Maintainer: jscaffidi <jscaffidi@qnx.com>
+pkgname=maturin
+pkgver=1.16.0
+_patch=0
+pkgrel=0
+pkgdesc="Build and publish crates with pyo3, rust-cpython and cffi bindings"
+url="https://github.com/PyO3/maturin"
+arch="all"
+license="Apache-2.0 OR MIT"
+makedepends="
+    perl
+    rust
+	bzip2-dev
+	dbus-dev
+	openssl-dev
+	python3-gpep517
+	python3-setuptools
+	python3-setuptools-rust
+	python3-wheel
+    qnx-io-sock-dev
+    qnx-fs-notify-dev
+	"
+# We are missing cargo-nextest and patchelf
+# checkdepends="
+# 	cargo-nextest
+# 	libffi-dev
+# 	patchelf
+# 	python3-cffi
+# 	python3-virtualenv
+# 	python3-dev
+# 	"
+subpackages="
+	$pkgname-bash-completion
+	$pkgname-zsh-completion
+	python3-$pkgname:pkg_python3:noarch
+	"
+builddir="$srcdir/$pkgname-qnx-${pkgver}_p$_patch"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/maturin/archive/refs/tags/qnx-${pkgver}_p$_patch.tar.gz"
+options="net !check"
+
+_features="--features=full,native-tls,password-storage"
+# these only work in a git checkout
+_test_filter='!test(~git_sdist_generator) & !test(~pyo3_mixed_include_exclude)'
+
+prepare() {
+	default_prepare
+
+    case "$CARCH" in
+        aarch64) triple="aarch64-unknown-qnx" ;;
+        x86_64) triple="x86_64-pc-qnx" ;;
+        *) exit 1;;
+    esac
+
+    CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --target="$triple" --locked
+}
+
+build() {
+	export OPENSSL_NO_VENDOR=1
+
+	export MATURIN_SETUP_ARGS="--no-default-features $_features"
+
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+
+	./target/release/maturin completions bash > $pkgname.bash
+	./target/release/maturin completions zsh > $pkgname.zsh
+}
+
+check() {
+	export OPENSSL_NO_VENDOR=1
+
+	cargo nextest run \
+	  --frozen \
+	  --no-default-features "$_features" \
+	  --no-fail-fast \
+	  -E "$_test_filter"
+}
+
+package() {
+	install -Dm644 $pkgname.bash "$pkgdir"/usr/share/bash-completion/completions/$pkgname
+	install -Dm644 $pkgname.zsh "$pkgdir"/usr/share/zsh/site-functions/_$pkgname
+
+    python3 -m installer -d "$pkgdir" "$builddir"/.dist/*.whl
+}
+
+pkg_python3() {
+	pkgdesc="$pkgdesc (python module)"
+	depends="$pkgname=$pkgver-r$pkgrel"
+
+	amove usr/lib/python3*
+}
+
+
+
+sha512sums="
+291016002db1439d53d7c03d13a0a747c2757cdb5f4a4e7213b1fa01cb6d1433d6e4efe8539df99e0c3c76ddeaad157010a68750cab0d7942f3d22da08dde95c  maturin-1.16.0.tar.gz
+"
