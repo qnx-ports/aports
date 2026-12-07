@@ -17,7 +17,15 @@ makedepends="
 	python3-setuptools
 	python3-setuptools_scm
 	python3-wheel
-	"
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-timeout
+	python3-trustme
+	python3-trio
+	python3-anyio
+	python3-httpx
+"
 source="https://github.com/urllib3/urllib3/releases/download/$pkgver/urllib3-$pkgver.tar.gz"
 builddir="$srcdir/$_pkgname-$pkgver"
 options="!check"
@@ -30,11 +38,23 @@ build() {
 		--output-fd 3 3>&1 >&2
 }
 
+check() {
+	# Test was disabled due to unavailability of
+	# - python3-quart
+	# - python3-quart-trio
+	# - python3-hypercorn
+	# - python3-pytest-socket
+	# - python3-pysock
+	# - python3-h2
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -vv -rs
+}
+
 package() {
 	python3 -m installer -d "$pkgdir" \
 		.dist/*.whl
 }
-
 
 sha512sums="
 3104f0b89b9d7421b0b13ff34c9e68a315772f2e1271c8b02da516b7dc4108676e632145ab9b390c3d9033019253f36a48ca44c5b89269058eebb0d21f472383  urllib3-2.8.0.tar.gz
