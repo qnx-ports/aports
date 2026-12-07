@@ -21,14 +21,6 @@ makedepends="python3-gpep517 python3-setuptools python3-wheel"
 source="https://files.pythonhosted.org/packages/source/r/requests/requests-$pkgver.tar.gz"
 builddir="$srcdir/requests-$pkgver"
 
-# secfixes:
-#   2.33.1-r0:
-#     - CVE-2026-25645
-#   2.32.3-r0:
-#     - CVE-2024-35195
-#   2.32.4-r0:
-#     - CVE-2024-47081
-
 build() {
 	gpep517 build-wheel \
 		--wheel-dir .dist \
