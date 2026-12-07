@@ -1,13 +1,15 @@
+# Contributor: jscaffidi <jscaffidi@qnx.com>
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
 pkgname=ompl
 pkgver=1.7.0
-pkgrel=0
+pkgrel=1
 pkgdesc="The Open Motion Planning Library"
 url="https://ompl.kavrakilab.org"
 arch="all"
 license="BSD-3-Clause"
 subpackages="$pkgname-dev $pkgname-doc"
 depends="boost"
+depends_dev="boost-dev"
 makedepends="
   cmake
   ninja
