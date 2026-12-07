@@ -2,21 +2,22 @@
 # Alpine-Maintainer: Bart Ribbers <bribbers@disroot.org>
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
 pkgname=python3-pyqt5-sip
-pkgver=12.15.0
+pkgver=12.20.1
 pkgrel=0
 pkgdesc="The sip module support for PyQt5"
-url="https://riverbankcomputing.com/software/sip"
+url="https://python-sip.readthedocs.io/en/stable/"
 arch="all"
-license="GPL-2.0-only OR GPL-3.0-only"
+license="BSD-2-Clause"
 makedepends="
+	python3-installer
 	python3-gpep517
 	python3-setuptools
 	python3-wheel
 	python3-dev
 	"
-source="https://pypi.python.org/packages/source/P/PyQt5-sip/PyQt5_sip-$pkgver.tar.gz"
+source="https://files.pythonhosted.org/packages/source/p/pyqt5-sip/pyqt5_sip-$pkgver.tar.gz"
 options="!check" # No tests
-builddir="$srcdir/PyQt5_sip-$pkgver"
+builddir="$srcdir/pyqt5_sip-$pkgver"
 
 build() {
 	export CFLAGS="$CFLAGS -fPIC"
@@ -32,5 +33,5 @@ package() {
 }
 
 sha512sums="
-1a009b53e80fc8231478f741839d8a88ab26f531c4ab0d41ccc00c8b0650c13c95c3c89cc949858a99bd1d817d736507df519384dff029530edc554f4b35b4cc  PyQt5_sip-12.15.0.tar.gz
+68986d54b301725a9b9e539204e02130a635a82c93bc5d09ed64e4438d114dc6ae68899355ada47cb1940a866881ac371ba5d56564a0d2a45d26bda86634cf29  pyqt5_sip-12.20.1.tar.gz
 "
