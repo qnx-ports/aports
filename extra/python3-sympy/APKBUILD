@@ -1,0 +1,79 @@
+# Alpine-Contributor: Maxim Karasev <mxkrsv@disroot.org>
+# Alpine-Contributor: Celeste <cielesti@protonmail.com>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-sympy
+pkgver=1.14.0
+pkgrel=0
+pkgdesc="Computer algebra system written in pure Python"
+url="https://www.sympy.org/"
+arch="noarch"
+license="BSD-3-Clause"
+depends="python3-mpmath"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+"
+checkdepends="
+	python3-hypothesis
+	python3-pytest-rerunfailures
+	python3-pytest-timeout
+	python3-pytest-xdist
+"
+subpackages="$pkgname-doc"
+source="
+	https://github.com/sympy/sympy/archive/sympy-$pkgver/python3-sympy-$pkgver.tar.gz
+	001-runtests_py.patch
+"
+builddir="$srcdir/sympy-sympy-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+
+	timeout 2h .testenv/bin/python3 -m pytest -v -rs \
+		--deselect=sympy/geometry/tests/test_polygon.py::test_do_poly_distance \
+		--deselect=sympy/integrals/tests/test_integrals.py::test_integrate_poly_definite \
+		--deselect=sympy/interactive/tests/test_ipython.py::test_automatic_symbols \
+		--deselect=sympy/interactive/tests/test_ipython.py::test_int_to_Integer \
+		--deselect=sympy/interactive/tests/test_ipython.py::test_ipythonprinting \
+		--deselect=sympy/interactive/tests/test_ipython.py::test_print_builtin_option \
+		--deselect=sympy/interactive/tests/test_ipython.py::test_builtin_containers \
+		--deselect=sympy/interactive/tests/test_ipython.py::test_matplotlib_bad_latex \
+		--deselect=sympy/interactive/tests/test_ipython.py::test_override_repr_latex \
+		-n auto \
+		--maxprocesses 24 \
+		--timeout 600 \
+		--reruns 3
+
+	# mpmath_bitcount of python3-mpath was deprecated
+	# Version 1.15.0 version will fix this.
+	# - sympy/geometry/tests/test_polygon.py::test_do_poly_distance
+	# - sympy/integrals/tests/test_integrals.py::test_integrate_poly_definite
+
+	# python3-ipython is not available
+	# - sympy/interactive/tests/test_ipython.py::test_automatic_symbols
+	# - sympy/interactive/tests/test_ipython.py::test_int_to_Integer
+	# - sympy/interactive/tests/test_ipython.py::test_ipythonprinting
+	# - sympy/interactive/tests/test_ipython.py::test_print_builtin_option
+	# - sympy/interactive/tests/test_ipython.py::test_builtin_containers
+	# - sympy/interactive/tests/test_ipython.py::test_matplotlib_bad_latex
+	# - sympy/interactive/tests/test_ipython.py::test_override_repr_latex
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+
+	find "$pkgdir" -type d -name "tests" -exec rm -r {} +
+}
+
+sha512sums="
+97e8204a9f310f1ddb285783a4b3479a006dcfa20b1a58ac1a0fffdf1d9ecde639615117d21bc0c064cafeb624ad3754e0a3f295fab511400f669fcd3bcdddb5  python3-sympy-1.14.0.tar.gz
+709cc60bbb740a233fe5ebeee51cfe771b2c8458e7dd4cb2945bfbf3485f44a0a414679dfdf3afa3cfe8e644396b2e3f66cb5f1b7b7497c469d30728331d07e4  001-runtests_py.patch
+"
