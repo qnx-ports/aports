@@ -1,0 +1,44 @@
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=python3-python-ulid
+pkgver=4.2.0
+pkgrel=0
+pkgdesc="Universally unique lexicographically sortable identifiers (ULID) for Python"
+url="https://github.com/mdomke/python-ulid"
+arch="noarch"
+license="MIT"
+depends="python3"
+makedepends="
+	python3-gpep517
+	python3-hatch-fancy-pypi-readme
+	python3-hatch-vcs
+	python3-hatchling
+	python3-installer
+	"
+checkdepends="python3-pytest"
+source="https://files.pythonhosted.org/packages/source/p/python_ulid/python_ulid-$pkgver.tar.gz"
+builddir="$srcdir/python_ulid-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	# test_ulid.py imports freezegun and pydantic, and test_sqlalchemy.py
+	# imports sqlalchemy and sqlmodel; none of these is packaged.
+	.testenv/bin/python3 -m pytest \
+		--ignore=tests/test_ulid.py \
+		--ignore=tests/test_sqlalchemy.py \
+		--junitxml="$builddir"/test-results.xml
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+sha512sums="
+8a09c9f6a986f81be267903d3642f15145bb5801c57ad9008bb9409e45baa4ab12a725b63d903beb44f6c52f9a7b357b129dbdd3909978f513e2da746b384e28  python_ulid-4.2.0.tar.gz
+"
