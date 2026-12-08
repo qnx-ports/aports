@@ -1,0 +1,49 @@
+# Alpine-Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-toml
+_pyname=toml
+pkgver=0.10.2
+pkgrel=0
+pkgdesc="Python3 library for TOML"
+options="!check" # No testsuite on PYPI
+url="https://github.com/uiri/toml"
+arch="noarch"
+license="MIT"
+depends="python3"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-installer
+"
+checkdepends="
+	python3-pytest
+	python3-numpy
+"
+source="https://files.pythonhosted.org/packages/source/${_pyname%${_pyname#?}}/$_pyname/$_pyname-$pkgver.tar.gz"
+builddir="$srcdir/"$_pyname-$pkgver
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -v \
+		--deselect=tests/test_api.py::test_valid_tests \
+		--deselect=tests/test_api.py::test_invalid_tests
+
+	# Above test cases skipped as the folder toml-test/tests/valid
+	# and toml-test/tests/invalid do not exist
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+
+sha512sums="
+ede2c8fed610a3827dba828f6e7ab7a8dbd5745e8ef7c0cd955219afdc83b9caea714deee09e853627f05ad1c525dc60426a6e9e16f58758aa028cb4d3db4b39  toml-0.10.2.tar.gz
+"
