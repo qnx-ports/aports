@@ -2,7 +2,7 @@
 # Alpine-Maintainer: Duncan Bellamy <dunk@denkimushi.com>
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
 pkgname=xsimd
-pkgver=14.2.0
+pkgver=14.3.0
 pkgrel=0
 pkgdesc="C++ wrappers for SIMD intrinsics and parallelized, optimized mathematical functions (SSE, AVX, NEON, AVX512)"
 url="https://github.com/xtensor-stack/xsimd"
@@ -34,5 +34,5 @@ package() {
 
 
 sha512sums="
-5a93511719b5460fa27248d7bbfda61a72fd32d67c9dbffee26686d57b54042957e9ed8a7b55923677122e04f0c2f4ba5f92b54028cfb2f4328d45f2858b3bd6  xsimd-14.2.0.tar.gz
+a8ba9b60eb12fcd8af63af2ec0184cb44c4fd92774fd16ad370505c6b793727d4da917b72ee993174adb51f5fa6c0b0aee74bfb8b16db37ae201e916b9a6c91d  xsimd-14.3.0.tar.gz
 "
