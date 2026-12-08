@@ -1,7 +1,7 @@
 # Maintainer: Terence Ang <taang@qnx.com>
 pkgname=libwebp
 pkgver=1.6.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Libraries for working with WebP images"
 url="https://developers.google.com/speed/webp"
 arch="all"
@@ -63,6 +63,7 @@ _lib() {
             depends="$pkgname=$pkgver-r$pkgrel"
             ;;
         libsharpyuv | "${pkgname}decoder")
+            depends=
             ;;
 
     esac
