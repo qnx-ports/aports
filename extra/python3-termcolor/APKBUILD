@@ -13,10 +13,7 @@ makedepends="
 	python3-gpep517
 "
 checkdepends="python3-pytest"
-source="
-	https://files.pythonhosted.org/packages/source/t/termcolor/termcolor-$pkgver.tar.gz
-	001-test_termcolor_py.patch
-"
+source="https://files.pythonhosted.org/packages/source/t/termcolor/termcolor-$pkgver.tar.gz"
 builddir="$srcdir/$_pyname-$pkgver"
 
 build() {
@@ -28,11 +25,7 @@ build() {
 check() {
 	python3 -m venv --clear --without-pip --system-site-packages .testenv
 	.testenv/bin/python3 -m installer .dist/*.whl
-	python3 - <<-'EOF'
-		import os, pty, sys
-		status = pty.spawn([".testenv/bin/python3", "-m", "pytest", "-v", "-s"])
-		sys.exit(os.waitstatus_to_exitcode(status))
-	EOF
+	.testenv/bin/python3 -m pytest
 }
 
 package() {
