@@ -1,0 +1,57 @@
+# Alpine-Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+# Maintainer: jscaffidi <jscaffidi@qnx.com>
+pkgname=lua-penlight
+_rockname=penlight
+pkgver=1.15.0
+pkgrel=0
+pkgdesc="Lua libraries for extended operations on tables, lists and strings"
+url="https://lunarmodules.github.io/Penlight/"
+arch="noarch"
+license="MIT"
+depends="lua lua-filesystem"
+subpackages="$pkgname-doc"
+source="https://github.com/lunarmodules/Penlight/archive/$pkgver/lua-penlight-$pkgver.tar.gz"
+builddir="$srcdir/Penlight-$pkgver"
+
+_luaversions="5.1 5.2 5.3 5.4 5.5"
+for _v in $_luaversions; do
+	checkdepends="$checkdepends lua$_v"
+	subpackages="$subpackages lua$_v-penlight:_split"
+done
+
+check() {
+	local lver; for lver in $_luaversions; do
+		msg "Testing on Lua $lver"
+		lua$lver run.lua tests
+	done
+}
+
+package() {
+	local lmod_dir="$pkgdir/usr/share/lua/common"
+	local rockdir="$pkgdir/usr/lib/luarocks/rocks-common/$_rockname/$pkgver-1"
+	local docdir="$pkgdir/usr/share/doc/$pkgname"
+
+	mkdir -p "$lmod_dir" "$docdir"
+	cp -r lua/pl "$lmod_dir"/
+	cp -r examples "$docdir"/
+
+	mkdir -p "$rockdir"
+	echo 'rock_manifest = {}' > "$rockdir"/rock_manifest
+}
+
+_split() {
+	local _lua=${subpkgname%%-*}
+	local _ver=${_lua#lua}
+	pkgdesc="Lua $_ver libraries for extended operations on tables, lists and strings"
+	depends="$_lua-filesystem"
+	mkdir -p "$subpkgdir"/usr/share/lua/$_ver
+
+	# keep this so abuild pulls in the right dependency with the common
+	# files
+	ln -s ../common/pl "$subpkgdir"/usr/share/lua/$_ver/pl
+}
+
+sha512sums="
+5eed89a02c82f29074c10fe3b815c421f8c23ef743ca3aef2c0b6fb81d9b439a16aeb0adcb86c23a91bd939913e1b4e7ebb4924892413dc52e284c458a761e86  lua-penlight-1.15.0.tar.gz
+"
+
