@@ -14,6 +14,7 @@ builddir="$srcdir/$_pkgname-$pkgver"
 # This module needs lua-busted to run tests, but lua-busted depends on
 # lua-system and we wanna avoid circular dependencies.
 options="!check"
+makedepends="qnx-io-sock-dev"
 
 _luaversions="5.1 5.2 5.3 5.4 5.5"
 for _v in $_luaversions; do
