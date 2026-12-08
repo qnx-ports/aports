@@ -1,0 +1,91 @@
+# Alpine-Contributor: Jakub Jirutka <jakub@jirutka.cz>
+# Alpine-Maintainer: Jakub Jirutka <jakub@jirutka.cz>
+# Maintainer: jscaffidi <jscaffidi@qnx.com>
+pkgname=lua-busted
+_pkgname=busted
+pkgver=2.3.0
+pkgrel=0
+pkgdesc="Elegant Lua unit testing"
+url="https://lunarmodules.github.io/busted/"
+arch="noarch"
+license="MIT"
+# Note: We have replaced dkjson with lua-cjson.
+depends="
+	cmd:lua
+	lua-cjson
+	lua-cliargs
+	lua-luassert
+	lua-mediator
+	lua-penlight
+	lua-say
+	lua-system
+	lua-term
+	"
+checkdepends="luajit"
+source="$pkgname-$pkgver.tar.gz::https://github.com/lunarmodules/busted/archive/v$pkgver.tar.gz
+	use-cjson.patch"
+builddir="$srcdir/$_pkgname-$pkgver"
+# tests fail on x86_64 because cl_standalone.lua output is different, i don't know why --kaniini
+options="!check"
+
+_luaversions="5.1 5.2 5.3 5.4 5.5"
+for _v in $_luaversions; do
+	subpackages="$subpackages lua$_v-${pkgname#lua-}:_subpackage"
+	checkdepends="$checkdepends lua$_v"
+done
+
+prepare() {
+	default_prepare
+
+	local lver; for lver in $_luaversions jit; do
+		sed "s|/usr/bin/env lua|/usr/bin/lua$lver|" \
+			bin/busted > bin/busted-$lver
+	done
+}
+
+check() {
+	mv bin/busted bin/busted.orig
+
+	local lver; for lver in $_luaversions jit; do
+		# Some specs invokes bin/busted as subprocess, so we must
+		# ensure that it will run on the correct Lua version.
+		install -m 755 bin/busted-$lver bin/busted
+
+		msg "Running tests on lua$lver..."
+		lua$lver bin/busted spec
+	done
+
+	mv bin/busted.orig bin/busted
+}
+
+package() {
+	# Executable with shebang #!/usr/bin/env lua.
+	install -m 755 -D bin/busted "$pkgdir"/usr/bin/busted
+}
+
+_subpackage() {
+	local lver="${subpkgname:3:3}"
+	pkgdesc="$pkgdesc (for Lua $lver)"
+	depends="${depends/cmd:lua/lua$lver}"
+	depends="${depends//lua-/lua$lver-}"
+	install_if="$pkgname=$pkgver-r$pkgrel lua$lver"
+	local destdir="$subpkgdir/usr/share/lua/$lver/$_pkgname"
+	local rockdir="$subpkgdir/usr/lib/luarocks/rocks-$lver/$_pkgname/$pkgver-1"
+
+	cd "$builddir"
+
+	mkdir -p "$destdir"
+	cp -r busted/* "$destdir"
+
+	mkdir -p "$rockdir"
+	echo 'rock_manifest = {}' > "$rockdir"/rock_manifest
+
+	install -m 755 -D bin/busted-$lver "$subpkgdir"/usr/bin/busted-$lver
+}
+
+sha512sums="
+5d2079881ea77d4d722016adf0b47937c9304e89924fcb27a4537010a27c1b0bab7c9e30298b1a73f2228a91df32b99089e4dd672c72d80ce3d95fc1f9c3ab05  lua-busted-2.3.0.tar.gz
+8495713a5710d1b4369c992061ca5c424577c7cd487c73e9b045c7e4eb2a417b87955a5bd41b7ceb20cfb77f3331443b4bfeec179af973883dacae47f6988a2a  use-cjson.patch
+"
+
+
