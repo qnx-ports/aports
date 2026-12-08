@@ -5,7 +5,7 @@ pkgname=python3-psutil
 _pkgname=psutil
 _pkgver=7.2.2
 _portrel=3
-pkgver="$_pkgver"_p"$_portrel"
+pkgver="$_pkgver"_alpha"$_portrel"
 pkgrel=0
 pkgdesc="A cross-platform process and system utilities module for Python"
 url="https://github.com/qnx-ports/psutil"
@@ -33,5 +33,5 @@ package() {
 }
 
 sha512sums="
-4aa5e7b0f37879abf612f4598d5f704c5c810cba0bbb1b5cf7e5e7360e338247e90d66da379fe2f1204fb0946dbc670b3bd9cd7402b98fcab28f398277611156  qnx-7.2.2_p3.tar.gz
+6b91cdaaea1cce77f88c21625afb1088d06c870dcd04890973a240f3d3113ed0509a400ef80f07a325a9c9d98ee1ed86705b8c9f37bb46b4a4878cfdd4b30967  qnx-7.2.2_alpha3.tar.gz
 "
