@@ -9,7 +9,7 @@ url="https://github.com/luaposix/luaposix"
 arch="all"
 license="MIT"
 depends="libxcrypt"
-makedepends="lua-bit32 libxcrypt-dev"
+makedepends="lua-bit32 libxcrypt-dev qnx-io-sock-dev"
 
 _luaversions="5.1 5.2 5.3 5.4 5.5"
 for _i in $_luaversions; do
