@@ -1,0 +1,70 @@
+# Alpine-Contributor: Jakub Jirutka <jakub@jirutka.cz>
+# Alpine-Maintainer: Jakub Jirutka <jakub@jirutka.cz>
+# Maintainer: jscaffidi <jscaffidi@qnx.com>
+pkgname=lua-system
+_pkgname=luasystem
+pkgver=0.7.0
+pkgrel=0
+pkgdesc="Platform independent system calls for Lua"
+url="https://github.com/lunarmodules/luasystem"
+arch="all"
+license="MIT"
+source="$pkgname-$pkgver.tar.gz::https://github.com/lunarmodules/luasystem/archive/v$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-$pkgver"
+# This module needs lua-busted to run tests, but lua-busted depends on
+# lua-system and we wanna avoid circular dependencies.
+options="!check"
+makedepends="qnx-io-sock-dev"
+
+_luaversions="5.1 5.2 5.3 5.4 5.5"
+for _v in $_luaversions; do
+	makedepends="$makedepends lua$_v-dev"
+	subpackages="$subpackages lua$_v-${pkgname#lua-}:_subpackage"
+done
+
+prepare() {
+	default_prepare
+
+	local lver; for lver in $_luaversions; do
+		cp -r "$builddir" "$builddir-$lver"
+	done
+}
+
+build() {
+	local lver; for lver in $_luaversions; do
+        export CFLAGS="$CFLAGS -DUSE_DEV_URANDOM -DECHOPRT=0 -DFLUSHO=0 -DPENDIN=0"
+		msg "Building against Lua $lver..."
+		make -C "$builddir-$lver"/src \
+			LUA_VERSION=$lver \
+			LUAINC_linux=/usr/include/lua$lver \
+			MYCFLAGS="$CFLAGS"
+	done
+}
+
+package() {
+	mkdir -p "$pkgdir"
+}
+
+_subpackage() {
+	local lver="${subpkgname:3:3}"
+	pkgdesc="$pkgdesc $lver"
+	depends="lua$lver"
+	install_if="$pkgname=$pkgver-r$pkgrel lua$lver"
+	local lmod_dir=$(pkg-config --variable=INSTALL_LMOD lua$lver)
+	local rockdir="$subpkgdir/usr/lib/luarocks/rocks-$lver/$_pkgname/$pkgver-0"
+
+	cd "$builddir-$lver"
+
+	make -C src LUA_VERSION=$lver DESTDIR="$subpkgdir" prefix=/usr \
+		install
+	install -m 644 -D system/init.lua "$subpkgdir"/$lmod_dir/system.lua
+
+	mkdir -p "$rockdir"
+	echo 'rock_manifest = {}' > "$rockdir"/rock_manifest
+}
+
+sha512sums="
+24b49f0863f762bb8875dea7ab08a001e1f667aa248581cc36e9bfe247b1fe62dc7739854c69b0b2f5c85da4401d1dd6a59dafac19225362e92704f8c9cf226d  lua-system-0.7.0.tar.gz
+"
+
+
