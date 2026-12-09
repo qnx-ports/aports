@@ -10,7 +10,7 @@ license="MIT"
 arch="noarch"
 depends="
 	python3-fastjsonschema
-	python3-lark-parser
+	python3-lark
 	python3-packaging
 "
 makedepends="python3-gpep517"
