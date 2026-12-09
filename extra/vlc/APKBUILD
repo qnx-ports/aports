@@ -93,6 +93,13 @@ source="https://download.videolan.org/vlc/$pkgver/vlc-$pkgver.tar.xz
 
 prepare() {
 	default_prepare
+
+	# The libvlc test harness kills each test after 10 seconds. On the CI
+	# builders test_src_input_stream and test_src_misc_keystore exceed that
+	# even when run serially, and die with SIGALRM.
+	sed -i 's/alarm (10);/alarm (60);/' test/libvlc/test.h
+	grep -q 'alarm (60);' test/libvlc/test.h
+
 	NOCONFIGURE=1 ./bootstrap
 }
 
@@ -183,10 +190,13 @@ build() {
 }
 
 check() {
-	# The libvlc harness arms alarm(10) per test (test/libvlc/test.h:71). Run in
-	# parallel on this target a varying subset exceeds it and dies with SIGALRM
-	# (exit 142); run serially every test passes.
-	make -j1 check
+	# Run serially. In parallel, a varying subset of the libvlc tests exceeds
+	# the harness timeout (see prepare()) and dies with SIGALRM (exit 142).
+	#
+	# test/run_vlc.sh starts VLC with its default Qt interface. The build
+	# environment has no display, so Qt cannot open its platform and aborts;
+	# the offscreen platform lets the interface start and exit normally.
+	QT_QPA_PLATFORM=offscreen make -j1 check
 }
 
 package() {
