@@ -69,11 +69,11 @@ exec "$builddir/.testenv/bin/python3" -m cython "\$@"
 EOF
     chmod +x .testenv/bin/cython
 
-    export PATH="$builddir/.testenv/bin:$PATH"
     export PY3_VER=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
     export PY3_PATH="lib/python$PY3_VER/site-packages"
 
     cd .testenv
+    PATH="$builddir/.testenv/bin:$PATH" \
     bin/python -c "
 from scipy import test
 import sys
