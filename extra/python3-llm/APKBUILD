@@ -26,8 +26,7 @@ depends="
 makedepends="python3-gpep517 python3-installer python3-setuptools python3-wheel"
 source="https://files.pythonhosted.org/packages/source/l/llm/llm-$pkgver.tar.gz"
 builddir="$srcdir/llm-$pkgver"
-# The PyPI sdist has no tests. The GitHub tag's tests/conftest.py imports
-# llm_echo and pytest_httpx2, neither of which is packaged.
+# No tests in the sdist.
 options="!check"
 
 build() {
