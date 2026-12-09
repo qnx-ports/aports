@@ -1,6 +1,11 @@
+# Contributor: Adam Plumb <adamplumb@gmail.com>
 # Maintainer: Cris Sinnott <csinnott@qnx.com>
 pkgname=libadwaita
-pkgver=1.4.8
+pkgver=1.5.8
+# Tag qnx-$pkgver_p$_patch of the qnx-ports/libadwaita fork: upstream $pkgver
+# plus an "appstream" meson option, so it builds without appstream (not
+# packaged for QNX). 1.5 is the newest series that builds with gtk4 4.13.
+_patch=0
 pkgrel=0
 pkgdesc="Building blocks for modern GNOME applications"
 url="https://gitlab.gnome.org/GNOME/libadwaita"
@@ -27,24 +32,24 @@ makedepends="
 	ninja
 	sassc
 	"
-subpackages="$pkgname-dev $pkgname-lang"
-# 0001: appstream is not packaged for QNX; adw_about_window_new_from_appdata()
-# returns an empty about window instead of parsing AppStream metadata.
-source="https://download.gnome.org/sources/libadwaita/${pkgver%.*}/libadwaita-$pkgver.tar.xz
-	0001-build-without-appstream-on-qnx.patch
-	"
-# Tests are not built (-Dtests=false).
+subpackages="$pkgname-dev $pkgname-lang $pkgname-demo"
+source="libadwaita-$pkgver-qnx$_patch.tar.gz::https://github.com/qnx-ports/libadwaita/archive/refs/tags/qnx-${pkgver}_p$_patch.tar.gz"
+builddir="$srcdir/libadwaita-qnx-${pkgver}_p$_patch"
+# !check: the tests need a display (Alpine runs them under xvfb-run and dbus).
 options="!check"
 
 build() {
+	# LTO is off for QNX ports; clang is the QNX compiler.
+	# -Dvapi=false: no vala bindings (Alpine builds them).
 	CC=clang \
 	CXX=clang++ \
 	CFLAGS="$CFLAGS -Qunused-arguments" \
 	abuild-meson \
+		-Dappstream=disabled \
 		-Dintrospection=enabled \
 		-Dvapi=false \
+		-Dexamples=true \
 		-Dtests=false \
-		-Dexamples=false \
 		-Dgtk_doc=false \
 		. output
 	meson compile -C output
@@ -53,7 +58,13 @@ build() {
 package() {
 	DESTDIR="$pkgdir" meson install --no-rebuild -C output
 }
+
+demo() {
+	pkgdesc="$pkgdesc (libadwaita demo)"
+	depends="$pkgname=$pkgver-r$pkgrel"
+	amove usr/share usr/bin
+}
+
 sha512sums="
-6705291a50b1698a570af13f59fd063240e6f1509550f0aa0e8e14e9a167aa1c237566623806d76ea879eb4c1fe286690609b6a2f687e07dac3685800faceff2  libadwaita-1.4.8.tar.xz
-88eb1eda10a47500ef3e8e29777bb210fd3703d12654f01b0a7fbbe5d2086209f8cb4051a93fae3d098189ec84f8e53dfbd6561b179113bf88c32911d41eb9c0  0001-build-without-appstream-on-qnx.patch
+b0be02d47a6ae3675427c24a2b9eab8b0ec963e5e61663c2c27215f1ca34f686344e07dfafb9eac5743555e6961e2151880d6b9523beae2eb447d9cc1ea5944f  libadwaita-1.5.8-qnx0.tar.gz
 "
