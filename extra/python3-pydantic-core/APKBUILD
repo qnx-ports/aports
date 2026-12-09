@@ -1,24 +1,14 @@
 # Maintainer: Cris Sinnott <csinnott@qnx.com>
 pkgname=python3-pydantic-core
 pkgver=2.50.5
-# Tag qnx-core-$pkgver_p$_patch of the qnx-ports/pydantic fork: upstream
-# core-v$pkgver plus pydantic-core's Cargo.toml/Cargo.lock pointing
-# target-lexicon and getrandom at their qnx-ports forks and libc at 0.2.189
-# (target_os "qnx"). Upstream state is in that commit.
 _patch=0
 pkgrel=0
 pkgdesc="Core validation logic for pydantic written in Rust"
 url="https://github.com/pydantic/pydantic"
 arch="all"
 license="MIT"
-# qnx-gcc-libs: the extension links libgcc_s.so.1 (Rust unwinding).
-depends="python3 python3-typing-extensions qnx-gcc-libs"
-# cargo is part of the rust package. qnx-io-sock-dev: rustc links every
-# binary (build scripts too) with -lsocket, and rust 1.99 does not depend on
-# it. Drop it once rust 1.100 (which brings its own libsocket) is in the tree.
-# git: cargo fetches the qnx-ports crate forks with it (Cargo.lock git deps).
+depends="python3 python3-typing-extensions"
 makedepends="
-	git
 	maturin
 	python3-gpep517
 	python3-installer
@@ -28,9 +18,6 @@ makedepends="
 	"
 source="pydantic-core-$pkgver-qnx$_patch.tar.gz::https://github.com/qnx-ports/pydantic/archive/refs/tags/qnx-core-${pkgver}_p$_patch.tar.gz"
 builddir="$srcdir/pydantic-qnx-core-${pkgver}_p$_patch/pydantic-core"
-# net: cargo fetches the crates in prepare().
-# !check: tests/conftest.py imports hypothesis, and most tests import
-# dirty_equals; neither is packaged.
 options="net !check"
 
 prepare() {
