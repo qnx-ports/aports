@@ -21,8 +21,7 @@ makedepends="
 	"
 source="https://files.pythonhosted.org/packages/source/p/pydantic/pydantic-$pkgver.tar.gz"
 builddir="$srcdir/pydantic-$pkgver"
-# tests/conftest.py has an autouse fixture that imports jsonschema for every
-# test, and most test modules import dirty_equals; neither is packaged.
+# Tests need jsonschema and dirty_equals (not packaged).
 options="!check"
 
 build() {
