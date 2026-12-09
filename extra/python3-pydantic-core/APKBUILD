@@ -1,11 +1,11 @@
 # Maintainer: Cris Sinnott <csinnott@qnx.com>
 pkgname=python3-pydantic-core
 pkgver=2.50.5
-# Crates that need qnx target support (see prepare()).
-_tlver=0.13.6
-# getrandom: qnx-ports/getrandom-rs branch qnx-0.3.4 (v0.3.4 + target_os "qnx").
-_grver=0.3.4
-_grcommit=e29b9a6b8227f34d5ca511d74ff9881f667f26e2
+# Tag qnx-core-$pkgver_p$_patch of the qnx-ports/pydantic fork: upstream
+# core-v$pkgver plus pydantic-core's Cargo.toml/Cargo.lock pointing
+# target-lexicon and getrandom at their qnx-ports forks and libc at 0.2.189
+# (target_os "qnx"). Upstream state is in that commit.
+_patch=0
 pkgrel=0
 pkgdesc="Core validation logic for pydantic written in Rust"
 url="https://github.com/pydantic/pydantic"
@@ -16,7 +16,9 @@ depends="python3 python3-typing-extensions qnx-gcc-libs"
 # cargo is part of the rust package. qnx-io-sock-dev: rustc links every
 # binary (build scripts too) with -lsocket, and rust 1.99 does not depend on
 # it. Drop it once rust 1.100 (which brings its own libsocket) is in the tree.
+# git: cargo fetches the qnx-ports crate forks with it (Cargo.lock git deps).
 makedepends="
+	git
 	maturin
 	python3-gpep517
 	python3-installer
@@ -24,38 +26,17 @@ makedepends="
 	qnx-io-sock-dev
 	rust
 	"
-source="https://files.pythonhosted.org/packages/source/p/pydantic_core/pydantic_core-$pkgver.tar.gz
-	target-lexicon-$_tlver.tar.gz::https://static.crates.io/crates/target-lexicon/target-lexicon-$_tlver.crate
-	getrandom-$_grver-$_grcommit.tar.gz::https://github.com/qnx-ports/getrandom-rs/archive/$_grcommit.tar.gz
-	0001-target-lexicon-add-the-qnx-operating-system.patch
-	"
-builddir="$srcdir/pydantic_core-$pkgver"
+source="pydantic-core-$pkgver-qnx$_patch.tar.gz::https://github.com/qnx-ports/pydantic/archive/refs/tags/qnx-core-${pkgver}_p$_patch.tar.gz"
+builddir="$srcdir/pydantic-qnx-core-${pkgver}_p$_patch/pydantic-core"
 # net: cargo fetches the crates in prepare().
 # !check: tests/conftest.py imports hypothesis, and most tests import
 # dirty_equals; neither is packaged.
 options="net !check"
 
 prepare() {
-	# The QNX toolchain's target triples use target_os "qnx", which neither
-	# crate release knows yet.
-	# - target-lexicon (pyo3-build-config parses the target with it): patched
-	#   here; the qnx-ports/target-lexicon fork only adds the older nto/qnx800
-	#   triple. The patch applies to the crate, not to $builddir, so
-	#   default_prepare is not used.
-	# - getrandom (ahash and uuid use it): the qnx-ports/getrandom-rs fork.
-	patch -d "$srcdir"/target-lexicon-$_tlver -p1 \
-		-i "$srcdir"/0001-target-lexicon-add-the-qnx-operating-system.patch
+	default_prepare
 
-	mkdir -p .cargo
-	cat > .cargo/config.toml <<-EOF2
-	[patch.crates-io]
-	target-lexicon = { path = "$srcdir/target-lexicon-$_tlver" }
-	getrandom = { path = "$srcdir/getrandom-rs-$_grcommit" }
-	EOF2
-	# The locked libc 0.2.185 has no target_os "qnx" support; 0.2.189 does.
-	cargo update -p libc --precise 0.2.189
-	cargo update -p target-lexicon -p getrandom@0.3.3
-	cargo fetch --locked
+	CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
 }
 
 build() {
@@ -70,8 +51,5 @@ package() {
 		.dist/*.whl
 }
 sha512sums="
-f16a3e123caa037afe2bb96adaa39ba067f37ae9fc43e3ce2ad407943cb91fde7c62d1f25a34b497bb8cac0a0fb69dce6f16afb0562dc85255d9207fd18e122c  pydantic_core-2.50.5.tar.gz
-642945cc6e4f92f83a13a976121e5dfe36fadfa65419e92bb45864b7fa22262ba62b859a76ee31fede191ce2ff02636162eb6e2a6988548ec4045e1bea990bcf  target-lexicon-0.13.6.tar.gz
-aa809495d7e068a6764d251005e60b5a7053a498b0b1dd02a346e46e0f235fb6a537a3f0018c622d71362adbeac6b38e4eba4021dc40be327590ab8d5fbd083b  getrandom-0.3.4-e29b9a6b8227f34d5ca511d74ff9881f667f26e2.tar.gz
-d2623702f3be48ad567b52389fd5b26400da59379038b3163664993aa1107994ca6d06c3827abd6cd61f86130330f38e3d0c4102eef64f1fa9b411437938d2ab  0001-target-lexicon-add-the-qnx-operating-system.patch
+8bdac4bbe61a64479c1f8dabe919c8e47014d90cb997c47bf42fea2cfbe4472d58448df6d40a8cc569e7ad9d16ebf7d0ba8d2af5abdef6ce7b891c6cf66e3b04  pydantic-core-2.50.5-qnx0.tar.gz
 "
