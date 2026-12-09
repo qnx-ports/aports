@@ -18,13 +18,12 @@ depends="
 makedepends="python3-gpep517 python3-hatchling python3-installer"
 source="https://files.pythonhosted.org/packages/source/o/openai/openai-$pkgver.tar.gz"
 builddir="$srcdir/openai-$pkgver"
-# tests/conftest.py imports pytest_asyncio, and the suite mocks HTTP with
-# respx2 and websockets; none of these is packaged.
+# Tests need pytest-asyncio and respx2 (not packaged).
 options="!check"
 
 prepare() {
 	default_prepare
-	# Upstream pins hatchling==1.33.0 exactly; the packaged 1.27.0 builds it.
+	# hatchling is pinned to 1.33.0 upstream; 1.27.0 builds it.
 	sed -i 's/"hatchling==1.33.0"/"hatchling"/' pyproject.toml
 }
 
