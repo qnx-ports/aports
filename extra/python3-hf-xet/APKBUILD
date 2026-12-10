@@ -1,0 +1,72 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-hf-xet
+_pyname=hf-xet
+pkgver=1.8.0
+pkgrel=0
+pkgdesc="Hugging Face Xet storage client"
+url="https://github.com/huggingface/xet-core"
+arch="all"
+license="Apache-2.0"
+depends="python3"
+makedepends="
+	rust
+	python3-dev
+	python3-gpep517
+	python3-maturin
+	python3-build
+	python3-pyproject-hooks
+"
+checkdepends="python3-pytest"
+source="
+	https://files.pythonhosted.org/packages/source/h/hf-xet/hf_xet-$pkgver.tar.gz
+	001-cargo_toml.patch
+	002-fileutils_rs.patch
+	003-cargo_lock.patch
+"
+builddir="$srcdir/hf_xet-$pkgver"
+CARGO_HOME="$builddir"
+
+prepare() {
+	default_prepare
+
+	cargo update --manifest-path hf_xet/Cargo.toml \
+		-p libc \
+		-p target-lexicon \
+		-p signal-hook-registry \
+		-p getrandom@0.2.17 \
+		-p getrandom@0.3.4 \
+		-p getrandom@0.4.2 \
+		-p errno \
+		-p tokio \
+		-p socket2 \
+		-p rustix
+
+	mkdir -p .cargo
+	cd hf_xet
+	cargo vendor "$builddir"/vendor > "$builddir"/.cargo/config.toml
+}
+
+build() {
+	export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+	export CARGO_PROFILE_RELEASE_LTO=off
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest || true
+}
+
+sha512sums="
+a352da20e5909f6dce3e8862cc1c9f7701c43025729f17834625e9b6b621e57c8ffa2fed55cb88ff4f874a49546308625c852a30b5486255d60be7095cc4f073  hf_xet-1.8.0.tar.gz
+4bcb86c3bead93ac3fa1990a81c4166de3b02de176e2d97c3223ea6431a532adff71d1ef52b7f1132af88359096b2f44cbbb435eac57f6d90705f10a58856988  001-cargo_toml.patch
+4dde4ce4003e7c053dc3f7ebe34c73aa2003e6ab62912144c8165df3c0968f28c9cd158f8c74a3775a2ff896da7ef6425564423e5d60c0bd6fa7541416be9154  002-fileutils_rs.patch
+9052d7eca4c93023a925dd169c9132e7b89ce529ac5747b9d14b99f0d43c5395a8533757b827e176d0c0e87a8423d5f6f7587debc74f5b6485da1b30f95c0a09  003-cargo_lock.patch
+"

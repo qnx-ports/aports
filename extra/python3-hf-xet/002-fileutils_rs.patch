@@ -1,0 +1,11 @@
+--- a/xet_runtime/src/file_utils/file_metadata.rs
++++ b/xet_runtime/src/file_utils/file_metadata.rs
+@@ -39,7 +39,7 @@
+             let uid = metadata.uid();
+             let gid = metadata.gid();
+             unsafe {
+-                libc::chown(c_path.as_ptr(), uid, gid);
++                libc::chown(c_path.as_ptr(), uid as libc::uid_t, gid as libc::gid_t);
+             }
+         }
+ 
