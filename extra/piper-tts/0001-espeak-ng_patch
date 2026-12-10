@@ -29,3 +29,24 @@ index c0e988e2..6cf73b9f 100644
  #else
  #	error platform not supported
  #endif
+diff --git a/src/libespeak-ng/speech.h b/src/libespeak-ng/speech.h
+index 69aacae2..58c35286 100644
+--- a/src/libespeak-ng/speech.h
++++ b/src/libespeak-ng/speech.h
+@@ -22,6 +22,7 @@
+ 
+ #include <endian.h>               // for BYTE_ORDER, BIG_ENDIAN
+ #include <espeak-ng/espeak_ng.h>
++#include <limits.h>
+ 
+ #if defined(__has_feature)
+ #  if __has_feature(memory_sanitizer)
+@@ -63,7 +64,7 @@ extern "C"
+ 
+ #define PLATFORM_POSIX 1
+ #define PATHSEP  '/'
+-#define N_PATH_HOME_DEF  160
++#define N_PATH_HOME_DEF  PATH_MAX
+ #define USE_NANOSLEEP
+ #define __cdecl
+ 
