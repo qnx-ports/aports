@@ -2,8 +2,8 @@
 # Alpine-Maintainer: Duncan Bellamy <dunk@denkimushi.com>
 # Maintainer: Terence Ang <taang@qnx.com>
 pkgname=python3-cryptography
-# version must be compatible with python3-openssl
-pkgver=50.0.0
+_pkgname=cryptography
+pkgver=50.0.0_p0
 pkgrel=0
 pkgdesc="Cryptographic recipes and primitives for Python"
 url="https://cryptography.io/"
@@ -34,24 +34,17 @@ checkdepends="
 	python3-pytest-benchmark
 	python3-pytest-xdist
 "
-source="https://files.pythonhosted.org/packages/source/c/cryptography/cryptography-$pkgver.tar.gz
-	https://files.pythonhosted.org/packages/source/c/cryptography_vectors/cryptography_vectors-$pkgver.tar.gz
-	config.toml
-	001-cargo_toml.patch
-	"
-builddir="$srcdir/cryptography-$pkgver"
+source="$_pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/cryptography/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-qnx-$pkgver"
 options="net"
 
 prepare() {
 	default_prepare
-	mkdir -p .cargo
-	cp "$srcdir"/config.toml .cargo
 
-	cargo vendor vendor
+	CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
 }
 
 build() {
-	export CRATE_CC_NO_DEFAULTS=1
 	export CARGO_PROFILE_RELEASE_LTO=off
 	export AR=/usr/bin/ar
 	gpep517 build-wheel \
@@ -59,7 +52,7 @@ build() {
 		--output-fd 3 3>&1 >&2
 
 	# prepare cryptography vectors for testing
-	cd "$srcdir/cryptography_vectors-$pkgver"
+	cd "$builddir/vectors"
 	gpep517 build-wheel \
 		--wheel-dir .dist \
 		--output-fd 3 3>&1 >&2
@@ -68,7 +61,7 @@ build() {
 check() {
 	python3 -m venv --clear --without-pip --system-site-packages test-env
 	test-env/bin/python3 -m installer .dist/cryptography*.whl
-	test-env/bin/python3 -m installer "$srcdir"/cryptography_vectors-$pkgver/.dist/cryptography*.whl
+	test-env/bin/python3 -m installer vectors/.dist/cryptography*.whl
 	test-env/bin/python3 -m pytest -n $JOBS
 }
 
@@ -80,8 +73,5 @@ package() {
 
 
 sha512sums="
-b473d5625aa0367825fdbe771377056b660dbe0e9d155a769098bfa03d77e0e3d9d11c4c0761c66f45ed93857c1410239c0e8e5f558d1d9d603b4b7502a626a4  cryptography-50.0.0.tar.gz
-e0969245a61bb84b992ebc8f53b45191f6d78e2cea228b7d7ee35a6658722028956e6c54414811e0c03cbd6232075904edfcaeaefc7d8e61a4981149ac1e28ef  cryptography_vectors-50.0.0.tar.gz
-8d542abd3b4a2ad323554c4d9c8fdd9e178e09af085bf35e4adbd325805af688f0bb6add30fa34ca7b62866bb07412a798c113b41fd6f93cb187abc0795c8379  config.toml
-01f636340d564e0c450da9bb8f4ad440c127cb25033e262a8c1d137a13448626546e7aff09e145d5fa5995636d83bbf993a4bcf053bc591bae6ace1362fdeb1e  001-cargo_toml.patch
+928f0eb2ba2ab524085e73468431cb8c891697b981409682c44ad56da240f1d86a96ee4b1a92ae9d96304829bf80416767954b522b862143e127ff9ef18a072e  cryptography-50.0.0_p0.tar.gz
 "
