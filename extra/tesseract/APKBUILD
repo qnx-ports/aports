@@ -1,0 +1,283 @@
+# Alpine-Contributor: Carlo Landmeter <clandmeter@alpinelinux.org>
+# Alpine-Maintainer: Francesco Colista <fcolista@alpinelinux.org>
+# Maintainer: Narayana Murthy Naidu <nnarayanamurthy@qnx.com>
+pkgname=tesseract-ocr
+pkgver=5.5.3
+_tdver=4.1.0
+_testver=232ff181c66516116ec0e84c4963f70de15050fd
+_langdataver=07930fd9f246622c26eb5de794d9212ceac432d3
+_fastver=4.1.0
+_bestver=4.1.0
+pkgrel=0
+pkgdesc="open source OCR engine"
+url="https://github.com/tesseract-ocr/tesseract/releases"
+arch="all"
+license="Apache-2.0"
+makedepends="
+	autoconf
+	automake
+	cairo-dev
+	icu-dev
+	leptonica-dev
+	libtool
+	pango-dev
+"
+depends="
+	leptonica
+	libc++
+	libunwind
+	openmp
+"
+checkdepends="
+	gtest-dev
+	cabextract
+"
+depends_dev="leptonica-dev"
+subpackages="$pkgname-dev $pkgname-tools:_tools"
+source="
+	$pkgname-$pkgver.tar.gz::https://github.com/tesseract-ocr/tesseract/archive/$pkgver.tar.gz
+	https://github.com/tesseract-ocr/tessdata/archive/$_tdver/tessdata-$_tdver.tar.gz
+	test-$_testver.tar.gz::https://github.com/tesseract-ocr/test/archive/$_testver.tar.gz
+	langdata_lstm-$_langdataver.tar.gz::https://github.com/tesseract-ocr/langdata_lstm/archive/$_langdataver.tar.gz
+
+	ae_Arab.ttf::https://salsa.debian.org/fonts-team/fonts-arabeyes/-/raw/debian/2.1-7/ae_Arab.ttf
+	arial32.exe::https://sourceforge.net/projects/corefonts/files/the%20fonts/final/arial32.exe/download
+	dejavu-fonts-ttf-2.37.tar.bz2::https://downloads.sourceforge.net/project/dejavu/dejavu/2.37/dejavu-fonts-ttf-2.37.tar.bz2
+	times32.exe::https://sourceforge.net/projects/corefonts/files/the%20fonts/final/times32.exe/download
+	UnBatang.ttf::https://mirrors.ibiblio.org/CTAN/fonts/unfonts-core/UnBatang.ttf
+	verdan32.exe::https://sourceforge.net/projects/corefonts/files/the%20fonts/final/verdan32.exe/download
+ 	tessdata_fast-$_fastver.tar.gz::https://github.com/tesseract-ocr/tessdata_fast/archive/$_fastver.tar.gz
+	tessdata_best-$_bestver.tar.gz::https://github.com/tesseract-ocr/tessdata_best/archive/$_bestver.tar.gz
+
+	system-gtest.patch
+	commandlineflags_test.patch
+	Lohit-Hindi.ttf
+"
+builddir="$srcdir"/tesseract-$pkgver
+
+_langs="
+	afr
+	ara
+	aze
+	bel
+	ben
+	bul
+	cat
+	ces
+	chi_sim
+	chi_tra
+	chr
+	dan
+	deu
+	eng
+	enm
+	epo
+	equ
+	est
+	eus
+	fin
+	fra
+	frk
+	frm
+	glg
+	grc
+	heb
+	hin
+	hrv
+	hun
+	ind
+	isl
+	ita
+	ita_old
+	jpn
+	kan
+	kat
+	khm
+	kor
+	lat
+	lav
+	lit
+	mal
+	mkd
+	mlt
+	msa
+	nld
+	nor
+	osd
+	pol
+	por
+	ron
+	rus
+	slk
+	slv
+	spa
+	spa_old
+	sqi
+	srp
+	swa
+	swe
+	tam
+	tel
+	tgl
+	tha
+	tur
+	ukr
+	vie
+"
+
+for _lang in $_langs; do
+	subpackages="$subpackages $pkgname-data-$_lang:_lang_data:noarch"
+done
+
+prepare() {
+	default_prepare
+
+	rm -rf "$builddir/test"
+	mv "$srcdir/test-$_testver" "$builddir/test"
+
+	rm -rf "$srcdir/langdata_lstm"
+	mv "$srcdir/langdata_lstm-$_langdataver" \
+		"$srcdir/langdata_lstm"
+
+	rm -rf "$srcdir/tessdata"
+	mv "$srcdir/tessdata-$_tdver" \
+		"$srcdir/tessdata"
+
+	local fontdir="$builddir/test/testing"
+
+	# Arabic
+	install -m644 "$srcdir/ae_Arab.ttf" \
+		"$fontdir/ae_Arab.ttf"
+
+	# Korean
+	install -m644 \
+		"$srcdir/UnBatang.ttf" \
+		"$fontdir/UnBatang.ttf"
+
+	# DejaVu
+	install -m644 \
+		"$srcdir/dejavu-fonts-ttf-2.37/ttf/DejaVuSans-ExtraLight.ttf" \
+		"$fontdir/DejaVuSans-ExtraLight.ttf"
+
+	# Lohit Hindi
+	install -m644 \
+		"$srcdir/Lohit-Hindi.ttf" \
+		"$fontdir/Lohit-Hindi.ttf"
+
+	# Microsoft core fonts
+	(
+		cd "$srcdir"
+
+		cabextract -F Arialbi.TTF -q arial32.exe
+		install -m644 Arialbi.TTF \
+			"$fontdir/Arial_Bold_Italic.ttf"
+
+		cabextract -F Times.TTF -q times32.exe
+		install -m644 Times.TTF \
+			"$fontdir/Times_New_Roman.ttf"
+
+		cabextract -F Verdana.TTF -q verdan32.exe
+		install -m644 Verdana.TTF \
+			"$fontdir/Verdana.ttf"
+	)
+
+	rm -rf "$srcdir/tessdata_fast"
+	mv "$srcdir/tessdata_fast-$_fastver" \
+		"$srcdir/tessdata_fast"
+
+	rm -rf "$srcdir/tessdata_best"
+	mv "$srcdir/tessdata_best-$_bestver" \
+		"$srcdir/tessdata_best"
+
+	GIT_DIR=. ./autogen.sh
+}
+
+build() {
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr \
+		--sysconfdir=/etc \
+		--mandir=/usr/share/man \
+		--infodir=/usr/share/info \
+		--localstatedir=/var \
+		--disable-static
+	make -j1
+	make -j1 training
+}
+
+check() {
+	make -j1 check  
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+	make DESTDIR="$pkgdir" training-install
+
+	rm -f "$pkgdir"/usr/lib/*.la
+
+	local lang
+	for lang in $_langs; do
+		install -Dm644 -t "$pkgdir"/usr/share/tessdata \
+			"$srcdir"/tessdata/$lang.traineddata
+	done
+}
+
+_lang_data() {
+	local lang=${subpkgname#"$pkgname"-data-}
+	pkgdesc="Tesseract language data for $lang"
+	depends="$pkgname=$pkgver-r$pkgrel"
+	amove usr/share/tessdata/$lang.*
+}
+
+_tools() {
+	pkgdesc="Training and development tools for Tesseract OCR"
+	depends="
+		$pkgname=$pkgver-r$pkgrel
+		cairo
+		fontconfig
+		glib
+		harfbuzz
+		icu-libs
+		leptonica
+		libc++
+		openmp
+		pango
+	"
+
+	amove \
+		usr/bin/ambiguous_words \
+		usr/bin/classifier_tester \
+		usr/bin/cntraining \
+		usr/bin/combine_lang_model \
+		usr/bin/combine_tessdata \
+		usr/bin/dawg2wordlist \
+		usr/bin/lstmeval \
+		usr/bin/lstmtraining \
+		usr/bin/merge_unicharsets \
+		usr/bin/mftraining \
+		usr/bin/set_unicharset_properties \
+		usr/bin/shapeclustering \
+		usr/bin/text2image \
+		usr/bin/unicharset_extractor \
+		usr/bin/wordlist2dawg
+}
+
+sha512sums="
+c55ad36af09f4ba48df2f32a3e2413764aeee330f5f5468e92be59572fd90b388f0ea3cb7dc0cc89c21ff68f76cd0baaee1ca0a45e648dc8f4819aefdc2749c2  tesseract-ocr-5.5.3.tar.gz
+c0b55fb5542d25ebd4b56d25155cc8254027c9503af298641686388886403ee26ebf9ef47d21d530d372deeba6a01f6eb17705e1ab46bb02f9f7bf4f63805cd0  tessdata-4.1.0.tar.gz
+554ba8fcc9d064303ad4baee9946cf67ddc2a07933554e8d38ced555af270b78f33081361bce4c3b90a2a9022ec44ca10459dca85cd00a4dd5c899a308c49135  test-232ff181c66516116ec0e84c4963f70de15050fd.tar.gz
+8726850ec433a5c3674ad2977ad89953beb4f2c0c86b47f6f265739d19f722aa0801152f0494bc497e24e0c4ed3606411c7453ec7a494095e1d7719e9004d4e9  langdata_lstm-07930fd9f246622c26eb5de794d9212ceac432d3.tar.gz
+12cf23839cee11281294524daab826fee2b7e1527fc7ea1558d159079375a55f3efa4fe5fd1f690afaa12560f7b38940e036aa45a1b4c615c0e8af6e6c3bcffc  ae_Arab.ttf
+299cb200f72f146fedfb2bb1895c36f5234aa5abd084e7c962ec7b14f087c1f582b51f5fdcb72e48b806ee02661c34766ca8a03bb0f2fadf662aaf46cc5f0e48  arial32.exe
+bafa39321021097432777f0825d700190c23f917d754a4504722cd8946716c22c083836294dab7f3ae7cf20af63c4d0944f3423bf4aa25dbca562d1f30e00654  dejavu-fonts-ttf-2.37.tar.bz2
+6035b971290cd0795389c2e8a0f02d2f079468e197a1db791189519e12aaf3fcdaf6e8842a7eeca386ad7f48f85a0b07cc5480b98ee06b0529688fd5550d3ee2  times32.exe
+7b7027bb4fac630a4326e89af838a64f627fa9d33993655c0db2ba87cdcf30d7dee83043cec999ff72e4e07e32b983021bb8e649a8fcbde0963b13297b552aec  UnBatang.ttf
+96749fd17e4efeccdd467cb8f42ce30fc3a9e86eceef8b9c0934a4693d12944b54864006c5852c0d641a5c7b250553e5c6c21d716e446d02ef392299c7833d58  verdan32.exe
+d5e3461d262e300ebf21abc39d19471a6aabed442eab8fdee772368a02c4fe0d2e5738701e31b2d0777989778c9db0169a57ea89537266bc66d2228fb96ea63e  tessdata_fast-4.1.0.tar.gz
+fbb8c43cbbbc74789a78d1930d859ba1631058c04a57c7b67350ef6245d705a1ad1df3f899b54b30bbdf253216a6707bbb0e589a5876062e9de04b2b8cb5f872  tessdata_best-4.1.0.tar.gz
+d5eb0cb76dff6a6bbb4ec948e42d38b7dbdc679de187f5181c78901d3efa5c76ec266def76fb79f1989b0b7c2cc18e10e0bb9a24ce18472f43e5f84a03bb4014  system-gtest.patch
+319db74837d65e2e30b10aaa6539b748ccef114d099284dfc5a889ffc40ccb7204d1ea4bbc4ccbbc7e2cd1b7ecb6ef0aa9d160c3506600213e9fd6704b224f48  commandlineflags_test.patch
+f9896e57e144d127cd6c13f2841254809f7c21f6215bcad268fcb8763ec92ee8affff9ad5fff963d9073533733d5bbbac76b84267b92d5eeef05981ad32a1ea0  Lohit-Hindi.ttf
+"
+
