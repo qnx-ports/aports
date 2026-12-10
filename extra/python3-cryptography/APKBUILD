@@ -19,7 +19,6 @@ makedepends="
 	rust
 	libffi-dev
 	openssl-dev
-	python3-uv-build
 	python3-gpep517
 	python3-maturin
 	python3-setuptools
@@ -33,8 +32,12 @@ checkdepends="
 	python3-pytest
 	python3-pytest-benchmark
 	python3-pytest-xdist
+	python3-flit-core
 "
-source="$_pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/cryptography/archive/refs/tags/qnx-$pkgver.tar.gz"
+source="
+	$_pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/cryptography/archive/refs/tags/qnx-$pkgver.tar.gz
+	001-vectors-build-backend-flit_core.patch
+"
 builddir="$srcdir/$_pkgname-qnx-$pkgver"
 options="net"
 
@@ -74,4 +77,5 @@ package() {
 
 sha512sums="
 928f0eb2ba2ab524085e73468431cb8c891697b981409682c44ad56da240f1d86a96ee4b1a92ae9d96304829bf80416767954b522b862143e127ff9ef18a072e  cryptography-50.0.0_p0.tar.gz
+8fe84a7dc9e0470c8af25a4e5982b65af13ebc90482f1dbddf010eebf0ebec64508ac1b683201196419e807aac9a813fad313760976fb5ab1d4712024abc09f5  001-vectors-build-backend-flit_core.patch
 "
