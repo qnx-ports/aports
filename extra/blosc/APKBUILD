@@ -1,0 +1,44 @@
+# Alpine-Contributor: Leon Marz <main@lmarz.org>
+# Alpine-Maintainer: Leon Marz <main@lmarz.org>
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=blosc
+pkgver=1.21.6
+pkgrel=0
+_gitrel=0
+pkgdesc="A blocking, shuffling and lossless compression library"
+url="https://blosc.org"
+arch="all"
+license="BSD-3-Clause"
+depends="lz4-libs zlib-ng zstd-libs"
+makedepends="cmake lz4-dev ninja zlib-dev zstd-dev"
+subpackages="$pkgname-static $pkgname-dev"
+source="$pkgname-qnx-v$pkgver-r$_gitrel.tar.gz::https://github.com/qnx-ports/c-blosc/archive/refs/tags/qnx-v$pkgver-r$_gitrel.tar.gz"
+builddir="$srcdir/c-blosc-qnx-v$pkgver-r$_gitrel"
+
+build() {
+	cmake -B build -G Ninja \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DBUILD_SHARED_LIBS=True \
+		-DCMAKE_BUILD_TYPE=None \
+		-DBUILD_BENCHMARKS=OFF \
+		-DBUILD_FUZZERS=OFF \
+		-DPREFER_EXTERNAL_LZ4=ON \
+		-DPREFER_EXTERNAL_ZLIB=ON \
+		-DPREFER_EXTERNAL_ZSTD=ON \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
+	cmake --build build
+}
+
+check() {
+	cd build
+	ctest -j4 --output-on-failure
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}
+
+sha512sums="
+ba995df966d32cb32ac06d913c9391a3abd7cb02fabc20721a56f1ca0c1046c8bf8d65098710cae7889ba23c4d76eea825c4461fd1d08084baf6a4e8a3fe916f  blosc-qnx-v1.21.6-r0.tar.gz
+"
