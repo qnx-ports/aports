@@ -9,25 +9,31 @@ pkgdesc="Cryptographic recipes and primitives for Python"
 url="https://cryptography.io/"
 arch="all"
 license="Apache-2.0 OR BSD-3-Clause"
-depends="python3 python3-cffi"
+depends="
+	python3
+	python3-cffi
+	libcrypto3
+	libssl3
+"
 makedepends="
-	cargo
+	rust
 	libffi-dev
-	openssl-dev>3
+	openssl-dev
 	python3-uv-build
 	python3-gpep517
 	python3-maturin
 	python3-setuptools
 	python3-wheel
 	python3-dev
-	"
+	qnx-fs-notify-dev
+"
 checkdepends="
 	python3-certifi
 	python3-pretend
 	python3-pytest
 	python3-pytest-benchmark
 	python3-pytest-xdist
-	"
+"
 source="https://files.pythonhosted.org/packages/source/c/cryptography/cryptography-$pkgver.tar.gz
 	https://files.pythonhosted.org/packages/source/c/cryptography_vectors/cryptography_vectors-$pkgver.tar.gz
 	config.toml
