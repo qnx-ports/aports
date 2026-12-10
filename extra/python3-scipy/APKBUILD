@@ -56,24 +56,18 @@ check() {
     python3 -m venv --clear --without-pip --system-site-packages .testenv
     .testenv/bin/python3 -m installer .dist/*.whl
 
-    # /usr/bin/cython will call /usr/bin/python3
-    # Require cython to call .testenv/bin/python3 instead
-    # or it cannot find the .pxd files
-    # - scipy/linalg/tests/test_extending.py
-    # - scipy/optimize/tests/test_extending.py::test_cython
-    # - scipy/special/tests/test_extending.py::test_cython
-
-    cat > .testenv/bin/cython <<EOF
-#!/bin/sh
-exec "$builddir/.testenv/bin/python3" -m cython "\$@"
-EOF
-    chmod +x .testenv/bin/cython
-
     export PY3_VER=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
     export PY3_PATH="lib/python$PY3_VER/site-packages"
 
+    # PYTHONPATH needs to include .testenv/lib/python<version>/site-packages for following
+    # as current /usr/bin/cython is not aware of this .testenv path for testing
+    # - scipy/linalg/tests/test_extending.py::test_cython
+    # - scipy/optimize/tests/test_extending.py::test_cython
+    # - scipy/special/tests/test_extending.py::test_cython
+
     cd .testenv
     PATH="$builddir/.testenv/bin:$PATH" \
+    PYTHONPATH="$builddir/.testenv/${PY3_PATH}${PYTHONPATH:+:$PYTHONPATH}" \
     bin/python -c "
 from scipy import test
 import sys
