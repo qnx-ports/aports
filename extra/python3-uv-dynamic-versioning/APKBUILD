@@ -15,8 +15,8 @@ depends="
 "
 makedepends="
 	python3-gpep517
-	python3-setuptools
 	python3-hatchling
+	python3-installer
 "
 checkdepends="python3-pytest"
 source="https://files.pythonhosted.org/packages/source/u/uv-dynamic-versioning/uv_dynamic_versioning-$pkgver.tar.gz"
