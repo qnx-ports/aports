@@ -18,12 +18,9 @@ depends="
 "
 makedepends="
 	python3-gpep517
-	python3-setuptools
-	python3-build
-	python3-pyproject-hooks
 	python3-hatchling
 	python3-hatch-fancy-pypi-readme
-	python3-uv-dynamic-versioning
+	python3-installer
 "
 checkdepends="
 	python3-pytest
@@ -42,8 +39,17 @@ builddir="$srcdir/httpx2-$pkgver"
 
 prepare() {
 	default_prepare
-	sed -i "s/fallback-version = \"0.0.0\"/fallback-version = \"$pkgver\"/" src/httpx2/pyproject.toml
-	sed -i "s/fallback-version = \"0.0.0\"/fallback-version = \"$pkgver\"/" src/httpcore2/pyproject.toml
+	local p
+	for p in httpx2 httpcore2; do
+		sed -i \
+			-e 's/, "uv-dynamic-versioning>=0.14.1"//' \
+			-e '/"uv-dynamic-versioning>=0.14.1",/d' \
+			-e '/^\[tool.hatch.version\]/,/^$/d' \
+			-e "s/^dynamic = .*/version = \"$pkgver\"\ndynamic = [\"readme\"]/" \
+			-e '/^\[tool.hatch.metadata.hooks.uv-dynamic-versioning\]/d' \
+			-e "s/{{ version }}/$pkgver/" \
+			src/$p/pyproject.toml
+	done
 }
 
 build() {
