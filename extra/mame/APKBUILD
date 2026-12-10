@@ -30,6 +30,7 @@ makedepends="
     fontconfig-dev
     freetype-dev
     libpng-dev
+    llvm
     sdl3-dev
     sdl2-compat-dev>=2.32.74
     sdl2-ttf-dev
