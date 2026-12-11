@@ -1,0 +1,73 @@
+# Alpine-Maintainer: Andy Postnikov <apostnikov@gmail.com>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=uv
+pkgver=0.13.13_p0
+pkgrel=0
+pkgdesc="Extremely fast Python package installer and resolver, written in Rust"
+url="https://github.com/astral-sh/uv"
+arch="all"
+license="Apache-2.0 OR MIT"
+makedepends="
+	bzip2-dev
+	rust
+	cmake
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+	python3-maturin
+	qnx-io-sock-dev
+	qnx-fs-notify-dev
+"
+subpackages="
+	$pkgname-bash-completion
+	$pkgname-zsh-completion
+	python3-$pkgname:py3:noarch
+"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/uv/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-qnx-$pkgver"
+options="!check net"
+
+prepare() {
+	default_prepare
+
+	CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
+}
+
+build() {
+	export MATURIN_PEP517_ARGS="--no-default-features --features=test-defaults"
+	export CARGO_PROFILE_RELEASE_LTO=off
+
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+
+	mkdir -p completions
+	local _uv="target/release/uv --generate-shell-completion"
+	$_uv bash > completions/$pkgname
+	$_uv zsh > completions/_$pkgname
+}
+
+check() {
+	cargo test --frozen --release --bin uv
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+
+	install -Dm 644 "completions/$pkgname" -t "$pkgdir/usr/share/bash-completion/completions/"
+	install -Dm 644 "completions/_$pkgname" -t "$pkgdir/usr/share/zsh/site-functions/"
+
+	install -Dm0644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
+	install -Dm0644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
+}
+
+py3() {
+	pkgdesc="$pkgdesc (python module)"
+	depends="$pkgname=$pkgver-r$pkgrel"
+
+	amove usr/lib/python3*
+}
+
+sha512sums="
+5170217c4e15d2b59123d355ffb8d5fe84ea42d3bf95fe92996612da4c9ca8c8972833c71d7615ae62b8cdcdf013d843f66a87bc6826fb4c482406b9af57dfdc  uv-0.13.13_p0.tar.gz
+"
