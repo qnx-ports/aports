@@ -1,0 +1,44 @@
+# Maintainer: Larry Milne <lmilne@qnx.com>
+maintainer="Larry Milne <lmilne@qnx.com>"
+pkgname=soem
+pkgver=2.0.1
+pkgrel=0
+pkgpost=0
+pkgdesc="Simple Open Ethercat Master"
+url="https://openethercatsociety.github.io/"
+arch="all"
+license="GPL-3.0-only OR LicenseRef-scancode-commercial-license"
+makedepends="cmake libpcap-dev qnx-io-sock-dev"
+depends="libpcap qnx-io-sock"
+depends_dev="libpcap-dev"
+subpackages="$pkgname-dev"
+source="https://github.com/qnx-ports/SOEM/archive/refs/tags/qnx-v${pkgver}_p${pkgpost}.tar.gz"
+builddir="$srcdir/SOEM-qnx-v${pkgver}_p${pkgpost}"
+
+# No test exist for Non-Linux platforms
+options="!check"
+
+build() {
+    cmake -B build -G Ninja           \
+        -DCMAKE_INSTALL_PREFIX=/usr   \
+        -DBUILD_SHARED_LIBS=true      \
+        -DCMAKE_BUILD_TYPE=MinSizeRel
+
+    cmake --build build
+}
+
+package() {
+	DESTDIR="${pkgdir}" cmake --build build --target install
+
+    # Some of the samples that are build aren't really useful and are more to show how EC works so remove those
+    # but leave the rest. For the rest the name can be slightly confusing for example eepromtool could be used
+    # for anything so we are adding the soem_* prefix becoming soem_eepromtool
+    rm -f "${pkgdir}/usr/bin/ec_sample" "${pkgdir}/usr/bin/simple_ng" "${pkgdir}/usr/bin/eni_test"
+    for bin in ${pkgdir}/usr/bin/*; do
+        mv "${bin}" "$(dirname "${bin}")/soem_$(basename ${bin})"
+    done
+}
+
+sha512sums="
+de0d5ea636d5846bb0a5705c5b2cf5159f3443615dd313c5ab9b73980e2c7643d3a123ce004f872147ee73c198bf877aec10e5cdfdba75caa444a2d01bc2409d  qnx-v2.0.1_p0.tar.gz
+"
