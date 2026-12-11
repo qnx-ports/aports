@@ -1,0 +1,42 @@
+# Alpine-Maintainer: Wen Heping <wenhepingalpine@sohu.com>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-uv-dynamic-versioning
+pkgver=0.14.1
+pkgrel=0
+pkgdesc="Dynamic versioning based on VCS tags for uv/hatch project"
+url="https://pypi.org/project/uv-dynamic-versioning/"
+arch="noarch"
+license="MIT"
+depends="
+	python3-dunamai
+	python3-hatchling
+	python3-jinja2
+	python3-tomlkit
+"
+makedepends="
+	python3-gpep517
+	python3-hatchling
+	python3-installer
+"
+checkdepends="python3-pytest"
+source="https://files.pythonhosted.org/packages/source/u/uv-dynamic-versioning/uv_dynamic_versioning-$pkgver.tar.gz"
+builddir="$srcdir/uv_dynamic_versioning-$pkgver"
+options="!check" # tests require a git repo
+
+build() {
+	gpep517 build-wheel --wheel-dir .dist --output-fd 3 3>&1
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+ceb909615dedeff25a7702c83661cb68f79b95c56703658f1193df4bf23874d71eed9fb850cc5793348a83bf7d74f6b034d669aae75380d79445e3dffcc9553f  uv_dynamic_versioning-0.14.1.tar.gz
+"
