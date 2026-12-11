@@ -3,7 +3,7 @@
 pkgname=sshfs
 pkgver=3.7.7
 pkgrel=0
-pkgdesc="FUSE client based on the SSH File Transfer Protocol"
+pkgdesc="FUSE client based on the SSH File Transfer Protocol (QFuse: start with qfuse-mount sshfs, or pass -f)"
 url="https://github.com/libfuse/sshfs"
 arch="x86_64 aarch64"
 # sshfs links QFuse's libfuse3.a statically: QFuse's code is MIT and the
@@ -46,5 +46,5 @@ package() {
 
 sha512sums="
 874bba77e566def8211fb4b743385830daa89b3c0826de9e878aed4c558529a9d0c0fe785dfa803db7bbebf4ebfd4f65253d2ae4e87225c13b343daa787902ea  sshfs-3.7.7.tar.xz
-0c4ef1a3d7a0e8aecb1a4c28939b3edf087865159b60c9238c9a22b8d342a4e6aa6cd5ceb6fc927e7d3a7c2a82188c574d92cf52948d4f4202ad349d68245944  install-helper-portable-ln.patch
+459570fbda65d87a989cb9f8e47d17b37b1e846fbba9d0aa0506cea17636d403ad5b5cfe2b7222dde79f88c879ee8e4ee8c9ae76c9031c61a2a101da06d61a9b  install-helper-portable-ln.patch
 "
