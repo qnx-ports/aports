@@ -1,0 +1,50 @@
+# Alpine-Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+# Maintainer: Gowtham <15722259+gowtham0992@users.noreply.github.com>
+pkgname=sshfs
+pkgver=3.7.7
+pkgrel=0
+pkgdesc="FUSE client based on the SSH File Transfer Protocol (QFuse: start with qfuse-mount sshfs, or pass -f)"
+url="https://github.com/libfuse/sshfs"
+arch="x86_64 aarch64"
+# sshfs links QFuse's libfuse3.a statically: QFuse's code is MIT and the
+# libfuse option parser and logger in it are LGPL-2.1.
+license="GPL-2.0-or-later AND MIT AND LGPL-2.1-only"
+# The openssh package carries the ssh client; qfuse brings qfuse-mount, to
+# start, supervise and stop the mount. abuild cannot tell which package
+# provides libglib-2.0.so on QNX, so glib is named.
+depends="openssh qfuse glib"
+makedepends="qfuse-dev glib-dev meson"
+subpackages="$pkgname-doc"
+source="https://github.com/libfuse/sshfs/releases/download/sshfs-$pkgver/sshfs-$pkgver.tar.xz
+	install-helper-portable-ln.patch
+	"
+
+build() {
+	# On QNX the socket functions are in libsocket, not libc.
+	LDFLAGS="$LDFLAGS -lsocket" abuild-meson . output
+	meson compile -C output
+}
+
+check() {
+	# Upstream's unit suite needs no mount (its directory-cache tests); its
+	# wrong_cmd entry only says to use pytest and always fails, by design.
+	# Meson writes the results as JUnit XML.
+	meson test -C output --suite unit --print-errorlogs
+	mkdir -p "$builddir"/test-results
+	cp output/meson-logs/testlog.junit.xml "$builddir"/test-results/junit-sshfs.xml
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C output
+	install -Dm644 README.md ChangeLog.rst AUTHORS -t "$pkgdir"/usr/share/doc/$pkgname/
+	install -Dm644 COPYING "$pkgdir"/usr/share/licenses/$pkgname/COPYING
+	# The notices of the QFuse library linked into the binary.
+	install -Dm644 /usr/share/licenses/qfuse/QFuse-MIT \
+		/usr/share/licenses/qfuse/libfuse-LGPL2.txt \
+		-t "$pkgdir"/usr/share/licenses/$pkgname/
+}
+
+sha512sums="
+874bba77e566def8211fb4b743385830daa89b3c0826de9e878aed4c558529a9d0c0fe785dfa803db7bbebf4ebfd4f65253d2ae4e87225c13b343daa787902ea  sshfs-3.7.7.tar.xz
+459570fbda65d87a989cb9f8e47d17b37b1e846fbba9d0aa0506cea17636d403ad5b5cfe2b7222dde79f88c879ee8e4ee8c9ae76c9031c61a2a101da06d61a9b  install-helper-portable-ln.patch
+"
