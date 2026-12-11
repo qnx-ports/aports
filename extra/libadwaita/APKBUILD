@@ -1,0 +1,70 @@
+# Contributor: Adam Plumb <adamplumb@gmail.com>
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=libadwaita
+pkgver=1.5.8
+# Tag qnx-$pkgver_p$_patch of the qnx-ports/libadwaita fork: upstream $pkgver
+# plus an "appstream" meson option, so it builds without appstream (not
+# packaged for QNX). 1.5 is the newest series that builds with gtk4 4.13.
+_patch=0
+pkgrel=0
+pkgdesc="Building blocks for modern GNOME applications"
+url="https://gitlab.gnome.org/GNOME/libadwaita"
+arch="all"
+license="LGPL-2.1-or-later"
+# QNX abuild adds no so: dependencies, so the libraries libadwaita links are
+# listed here (from its NEEDED entries).
+depends="
+	adwaita-fonts
+	fribidi
+	glib
+	graphene
+	gtk4
+	libintl
+	pango
+	"
+depends_dev="fribidi-dev glib-dev gtk4-dev"
+makedepends="
+	fribidi-dev
+	glib-dev
+	gobject-introspection-dev
+	gtk4-dev
+	meson
+	ninja
+	sassc
+	"
+subpackages="$pkgname-dev $pkgname-lang $pkgname-demo"
+source="libadwaita-$pkgver-qnx$_patch.tar.gz::https://github.com/qnx-ports/libadwaita/archive/refs/tags/qnx-${pkgver}_p$_patch.tar.gz"
+builddir="$srcdir/libadwaita-qnx-${pkgver}_p$_patch"
+# !check: the tests need a display (Alpine runs them under xvfb-run and dbus).
+options="!check"
+
+build() {
+	# LTO is off for QNX ports; clang is the QNX compiler.
+	# -Dvapi=false: no vala bindings (Alpine builds them).
+	CC=clang \
+	CXX=clang++ \
+	CFLAGS="$CFLAGS -Qunused-arguments" \
+	abuild-meson \
+		-Dappstream=disabled \
+		-Dintrospection=enabled \
+		-Dvapi=false \
+		-Dexamples=true \
+		-Dtests=false \
+		-Dgtk_doc=false \
+		. output
+	meson compile -C output
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C output
+}
+
+demo() {
+	pkgdesc="$pkgdesc (libadwaita demo)"
+	depends="$pkgname=$pkgver-r$pkgrel"
+	amove usr/share usr/bin
+}
+
+sha512sums="
+b0be02d47a6ae3675427c24a2b9eab8b0ec963e5e61663c2c27215f1ca34f686344e07dfafb9eac5743555e6961e2151880d6b9523beae2eb447d9cc1ea5944f  libadwaita-1.5.8-qnx0.tar.gz
+"
