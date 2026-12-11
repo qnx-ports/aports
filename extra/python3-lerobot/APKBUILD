@@ -1,0 +1,125 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-lerobot
+_pyname=lerobot
+pkgver=0.7.0
+pkgrel=0
+pkgdesc="Machine learning framework for real-world robotics"
+url="https://github.com/huggingface/lerobot"
+arch="noarch"
+license="Apache-2.0"
+depends="
+	python3-numpy
+	python3-pillow
+	python3-packaging
+	python3-requests
+	python3-tqdm
+"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+	python3-dev
+"
+checkdepends="
+	python3-pytest
+	python3-huggingface-hub
+	python3-httpx2
+	python3-draccus
+	python3-pytorch
+	python3-safetensors
+	python3-torchvision
+	python3-gymnasium
+	python3-opencv
+	python3-einops
+	python3-fsspec
+	python3-pytest-timeout
+	python3-sympy
+	python3-msgpack
+	python3-termcolor
+"
+
+source="
+	$pkgname-$pkgver.tar.gz::https://github.com/huggingface/lerobot/archive/refs/tags/v$pkgver.tar.gz
+        image_128x128.png::https://media.githubusercontent.com/media/huggingface/lerobot/v0.7.0/tests/artifacts/cameras/image_128x128.png
+        image_160x120.png::https://media.githubusercontent.com/media/huggingface/lerobot/v0.7.0/tests/artifacts/cameras/image_160x120.png
+        image_320x180.png::https://media.githubusercontent.com/media/huggingface/lerobot/v0.7.0/tests/artifacts/cameras/image_320x180.png
+        image_480x270.png::https://media.githubusercontent.com/media/huggingface/lerobot/v0.7.0/tests/artifacts/cameras/image_480x270.png
+        test_rs.bag::https://media.githubusercontent.com/media/huggingface/lerobot/v0.7.0/tests/artifacts/cameras/test_rs.bag
+	001-utils_py.patch
+	002-local_vector_env_py.patch
+"
+builddir="$srcdir/$_pyname-$pkgver"
+
+prepare() {
+        default_prepare
+        cp "$srcdir"/image_128x128.png tests/artifacts/cameras
+        cp "$srcdir"/image_160x120.png tests/artifacts/cameras
+        cp "$srcdir"/image_320x180.png tests/artifacts/cameras
+        cp "$srcdir"/image_480x270.png tests/artifacts/cameras
+        cp "$srcdir"/test_rs.bag tests/artifacts/camera
+}
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+
+	export PY3_VER=$(python3 -c 'import sysconfig; print(sysconfig.get_config_var("VERSION"))')
+	export LD_LIBRARY_PATH="/usr/lib/python$PY3_VER/site-packages/torch/lib:$LD_LIBRARY_PATH"
+
+	ln -sf "$builddir"/docker .testenv/lib/python"$PY3_VER"/docker
+
+	.testenv/bin/python -m pytest -v -rs \
+		--deselect=tests/sim/test_local_vector_env.py::test_every_run_mode_takes_the_same_steps
+
+	# Exclude following test: the combination of "(per_env/True), (batched, True), will cause OS crash
+	# Issues related to multi-threading to be investigated
+	# - tests/sim/test_local_vector_env.py::test_every_run_mode_takes_the_same_steps
+
+	# lerobot/../../docker/Dockerfile.sim is expected for following tests
+	# symlink docker/ is created
+	# - tests/scripts/test_lerobot_env_server.py::test_docker_launch_selects_backend_from_overridden_config
+	# - tests/scripts/test_lerobot_env_server.py::test_docker_launch_serves_an_envhub_repository
+	# - tests/scripts/test_lerobot_env_server.py::test_docker_launch_builds_a_local_envhub_directory
+
+	# python3-pytorch with gloo is required or some tests will fail
+	# so that torch._C._distributed_c10d is available
+	# USE_DISTRIBUTED=ON
+	# export USE_GLOO=ON
+	# USE_C10D_GLOO=ON
+	# USE_TENSORPIPE=OFF
+	# USE_MPI=OFF
+	# USE_NCCL=OFF
+
+	# SKIPPED tests can be resumed after following packages exist
+	# - python3-rustpot
+	# - python3-diffusers
+	# - python3-grpcio
+	# - python3-motorbridge
+	# - python3-zenoh
+	# - python3-gym-aloha
+	# - python3-gym-pusht
+	# - python3-transformers
+	# - python3-unitree_sdk2py
+	# - python3-datasets
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+1bfc16e711b1a4e83f4066e1d6e6d9f5290843b216e07e25f2d97e394fee8d7aeb1d2a377afec8d6f799c2039eb50ef169e68b2ad5101cec8dd4d12d33594701  python3-lerobot-0.7.0.tar.gz
+d52c4fb1bdb2a5a89818dd75ca377adba8f8e5f1631f049dce916179fb578d65387499ad10fa553b29e918b9540f422a6333184f17ca6ef27575827d4ec3220d  image_128x128.png
+aa6800954801b3a612cf6f81fd7c39feacca78c220212c6e23872435b07e5a48b7a9f5244ed1c7a5af49b9de577a9c919d2052e10d862827e5d5d78995d981ac  image_160x120.png
+ac5c83194edfb1df975eafbc48a0ab9ab7e0511981ec7dc21448412a13dbc3eda1cb3c6502b2106a74693342706cdb4a32aa92dfb9fbd0df9610cdb738db6c95  image_320x180.png
+ad3e04c2428f239bbbc6bb4de9071954777c706a7066c0747c97671d5938c96821114a420d30eab65eccb2b3e14f47f8869b48e92159ee8f7bfc7119c2fa47b8  image_480x270.png
+05aa41673ca3e0b9deec4c9a06b3dfd6c5942d6c180e9f39546b446ddde37ef25b72f8ebd2ba6807d7ddcfea8c2a59c203244e310b92c2ee9446820759c6ff8a  test_rs.bag
+445ec16414827a0533b5c48692051b2855c51d90c23b7bc9304c7d72819ab8c0105447ce0e15136e70a956adbb4ccc957069cbc525afa5ad0a325134ecd56ddc  001-utils_py.patch
+96c42645a9a5136ac297561b4650226004cbf3afca9db06d07beb0d3de9f4b42b81d5d19217d3cdd7b7b641c7653a8d1c5084029964c1e3c8d4a24448b3e77c5  002-local_vector_env_py.patch
+"
