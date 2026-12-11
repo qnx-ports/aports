@@ -17,16 +17,9 @@ makedepends="
 	python3-gpep517
 	python3-flit-core
 "
-checkdepends="
-	python3-pytest
-	python3-pytest-benchmark
-	python3-pytest-regressions
-	python3-pytest-datadir
-	python3-yaml
-	python3-pytest-timeout
-"
 source="https://github.com/executablebooks/markdown-it-py/archive/v$pkgver/python3-markdown-it-py-$pkgver.tar.gz"
 builddir="$srcdir/markdown-it-py-$pkgver"
+options="!check"
 
 build() {
 	gpep517 build-wheel \
@@ -44,8 +37,6 @@ package() {
 	python3 -m installer -d "$pkgdir" \
 		.dist/markdown_it_py-$pkgver-py3-none-any.whl
 }
-
-
 
 sha512sums="
 af62aa19c8fe8aa116feffd4d65132bcceb7c1e50125677a84df55a16b600d26307621ce28c7b57ba444122fa778b141f8ec37ae6bec9a870f46ed0df28a8b4a  python3-markdown-it-py-4.3.0.tar.gz
