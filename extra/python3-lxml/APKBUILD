@@ -26,7 +26,7 @@ builddir="$srcdir/$_pkgname-$pkgver"
 build() {
 	# -fPIC: the extension's compile step gets no -fPIC on QNX, and linking etree.so fails with
 	# "relocation R_X86_64_PC32 ... recompile with -fPIC" (same flags as extra/cython).
-	CPPFLAGS="${CPPFLAGS} -D_QNX_SOURCE -fPIC" \
+	CPPFLAGS="${CPPFLAGS} -fPIC" \
 	gpep517 build-wheel \
 		--wheel-dir .dist \
 		--config-json '{"--build-option": ["--with-cython"]}' \
@@ -40,7 +40,7 @@ check() {
 	# Skip lxml/tests/test_schematron.py: the deprecated (non-ISO) Schematron API segfaults on an
 	# empty schema with libxml2 2.15.3 (test_schematron_invalid_schema_empty). lxml.isoschematron
 	# is unaffected and still tested.
-	make PYTHON="$testpy3" PYTHON3="$testpy3" TESTOPTS="'!test_schematron'" test
+	make PYTHON="$testpy3" PYTHON3="$testpy3" CYTHON_WITH_COVERAGE= TESTOPTS="'!test_schematron'" test
 }
 
 package() {
