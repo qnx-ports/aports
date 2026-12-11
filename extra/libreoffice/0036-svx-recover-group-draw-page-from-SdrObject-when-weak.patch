@@ -1,0 +1,46 @@
+From c67d16a0832ebccb82144998660cd205ae149045 Mon Sep 17 00:00:00 2001
+From: Arthur Clark <mydevstuff@mail.com>
+Date: Mon, 31 Aug 2026 16:01:32 +0000
+Subject: [PATCH 36/36] svx: recover group draw page from SdrObject when weak
+ page ref is null
+
+On QNX the exe-first loader leaves the page's type_info non-unified, so
+unotools::WeakReference<SvxDrawPage>::get()'s internal dynamic_cast returns
+null on a live page. SvxShapeGroup::addShape then early-returns and every
+child added to a group is silently dropped on import. When the weak ref is
+null, recover the page from the group's live SdrObject via the UNO tunnel.
+Off-platform the weak ref resolves and the fallback is skipped.
+
+Change-Id: I8912b61f6d39b267ba55c46bff1c56fc15d4f70b
+---
+ svx/source/unodraw/unoshap2.cxx | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/svx/source/unodraw/unoshap2.cxx b/svx/source/unodraw/unoshap2.cxx
+index 9b33ac82d..e08f93303 100644
+--- a/svx/source/unodraw/unoshap2.cxx
++++ b/svx/source/unodraw/unoshap2.cxx
+@@ -46,6 +46,7 @@
+ #include <svx/unopage.hxx>
+ #include <svx/svdobj.hxx>
+ #include <svx/svdpage.hxx>
++#include <comphelper/servicehelper.hxx>
+ #include <svx/svdmodel.hxx>
+ #include <svx/svdouno.hxx>
+ #include "shapeimpl.hxx"
+@@ -201,6 +202,12 @@ void SvxShapeGroup::addShape( SvxShape& rShape, size_t nPos )
+     }
+     rtl::Reference<SvxDrawPage> xPage = mxWeakPage.get();
+     if (!xPage)
++    {
++        // recover the page from the owning SdrObject when the weak page reference is unresolved
++        if (SdrPage* pSdrPage = pSdrObject->getSdrPageFromSdrObject())
++            xPage = comphelper::getFromUnoTunnel<SvxDrawPage>( pSdrPage->getUnoPage() );
++    }
++    if (!xPage)
+     {
+         OSL_FAIL("could not add XShape to group shape!");
+         return;
+-- 
+2.51.0
+

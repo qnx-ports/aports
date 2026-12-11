@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arthur Clark <mydevstuff@mail.com>
+Date: Fri, 18 Sep 2026 21:10:00 +0000
+Subject: [PATCH] QNX: exclude QNX from the qt VCL session inhibitor
+
+QtFrame uses SessionManagerInhibitor, whose out-of-line definition
+(vcl/unx/generic/window/sessioninhibitor.cxx) is X11 code compiled into
+libvcllo only for LINUX/SOLARIS/BSD. On QNX (OS=QNX, no X11) it is not
+built, so the qt6 plugin links with an unresolved
+SessionManagerInhibitor::inhibit and fails to dlopen. QNX has no X11
+screen saver / DPMS to inhibit, so drop the inhibitor there: guard the
+header include, the member, and the StartPresentation use so QNX takes
+the no-op path (Q_UNUSED). Mirrors master, whose per-platform guard
+already excludes QNX.
+
+Companion to 0022 (the qt6 GUI re-port). Build+run-verified: with this
+applied, the rebuilt Library_vclplug_qt6 dlopens clean (RTLD_NOW, no
+unresolved symbols) and the native-QNX-Screen window-create probe paints
+a window (toolkit "qt6 (cairo+qnx)", WINDOW non-white=46656, rc=0, no abort).
+---
+ vcl/inc/qt5/QtFrame.hxx | 4 ++--
+ vcl/qt5/QtFrame.cxx     | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/vcl/inc/qt5/QtFrame.hxx b/vcl/inc/qt5/QtFrame.hxx
+--- a/vcl/inc/qt5/QtFrame.hxx
++++ b/vcl/inc/qt5/QtFrame.hxx
+@@ -33,7 +33,7 @@
+
+ #include <QtCore/QObject>
+
+-#if !defined EMSCRIPTEN
++#if !defined EMSCRIPTEN && !defined __QNX__
+ #include <unx/sessioninhibitor.hxx>
+ #endif
+ #if CHECK_ANY_QT_USING_X11
+@@ -103,7 +103,7 @@
+     sal_uInt32 m_nRestoreScreen;
+     QRect m_aRestoreGeometry;
+
+-#if !defined EMSCRIPTEN
++#if !defined EMSCRIPTEN && !defined __QNX__
+     SessionManagerInhibitor m_SessionManagerInhibitor;
+ #endif
+ #if CHECK_ANY_QT_USING_X11
+diff --git a/vcl/qt5/QtFrame.cxx b/vcl/qt5/QtFrame.cxx
+--- a/vcl/qt5/QtFrame.cxx
++++ b/vcl/qt5/QtFrame.cxx
+@@ -740,7 +740,7 @@
+
+ void QtFrame::StartPresentation(bool bStart)
+ {
+-#if !defined EMSCRIPTEN
++#if !defined EMSCRIPTEN && !defined __QNX__
+     assert(m_aSystemData.platform != SystemEnvData::Platform::Invalid);
+
+ #if CHECK_QT5_USING_X11
+--
+2.43.0
