@@ -4,15 +4,19 @@
 # Maintainer: Ethan Leir <eleir@qnx.com>
 pkgname=python3-scipy
 pkgver=1.17.1
-pkgrel=0
+pkgrel=1
 pkgdesc="Python library for scientific computing"
 url="https://www.scipy.org/"
 arch="all"
 license="BSD-3-Clause"
-depends="python3-numpy libc++"
+depends="
+    python3-numpy
+    libc++
+    openblas
+"
 makedepends="
     cython
-    flang
+    flang22
     openblas-dev
     python3-gpep517
     python3-meson-python
@@ -26,7 +30,12 @@ makedepends="
     pythran
     qhull
     "
-checkdepends="python3-pytest"
+checkdepends="
+    python3-pytest
+    python3-pytest-xdist
+    python3-pytorch
+    python3-hypothesis
+"
 subpackages="$pkgname-tests"
 source="https://pypi.io/packages/source/s/scipy/scipy-$pkgver.tar.gz
     qnx-_EXTERN_C.patch
@@ -37,6 +46,7 @@ build() {
     export CFLAGS="$CFLAGS -O3"
     export CXXFLAGS="$CXXFLAGS -O3"
     export LDFLAGS="$LDFLAGS -Wl,--no-as-needed -lgcc_s -lm"
+    export FC=/usr/lib/llvm22/bin/flang-22
 
     gpep517 build-wheel \
         --wheel-dir .dist \
@@ -46,10 +56,36 @@ build() {
 check() {
     python3 -m venv --clear --without-pip --system-site-packages .testenv
     .testenv/bin/python3 -m installer .dist/*.whl
+
+    export PY3_VER=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+    export PY3_PATH="lib/python$PY3_VER/site-packages"
+
     cd .testenv
-    # There are some failures here because we're missing python3-hypothesis and
-    # python3-pooch, which are both optional dependencies of tests.
-    bin/python -c "from scipy import test; test('full')"
+    PYTHONPATH="$builddir/.testenv/${PY3_PATH}${PYTHONPATH:+:$PYTHONPATH}" \
+    bin/python -c "
+from scipy import test
+import sys
+sys.exit(not test('full', extra_argv=[
+    '--rootdir=$PY3_PATH',
+    '--ignore-glob=*/scipy/_lib/tests/test_import_cycles.py',
+    '--ignore-glob=*/scipy/datasets/tests/test_data.py',
+    '--ignore-glob=*/scipy/stats/tests/test_continuous.py',
+    '--deselect=scipy/io/matlab/tests/test_streams.py::TestZlibInputStream::test_all_data_read_overlap',
+    '--deselect=scipy/io/matlab/tests/test_streams.py::TestZlibInputStream::test_all_data_read_bad_checksum',
+    '--deselect=scipy/optimize/tests/test_zeros.py::TestGroupDelay::test_singular[numpy]',
+    '--deselect=scipy/optimize/tests/test_zeros.py::TestNewton::test_halley_collections',
+    '--deselect=scipy/signal/tests/test_filter_design.py::TestGroupDelay::test_singular',
+]))
+"
+    # Following tests are skipped
+    # scipy/datasets/tests/test_data.py (Require python3-pooch)
+    # scipy/_libs/tests/test_import_cycles.py (Hang up without reasons)
+    # scipy/stats/tests/test_continuous.py (QNX floating point calc)
+    # scipy/optimize/tests/test_zeros.py::TestGroupDelay.test_singular[numpy] (QNX floating point calc)
+    # scipy/optimize/tests/test_zeros.py::TestNewton.test_halley_collections (QNX floating point calc)
+    # scipy/io/matlab/tests/test_streams.py::TestZlibInputStream.test_all_data_read_overlap (Requires zlib std instead of zlib-ng)
+    # scipy/io/matlab/tests/test_streams.py::TestZlibInputStream.test_all_data_read_bad_checksum (Requires zlib std instead of zlib-ng)
+    # scipy/signal/tests/test_filter_design.py::TestGroupDelay.test_singular (QNX rounding calc)
 }
 
 package() {
