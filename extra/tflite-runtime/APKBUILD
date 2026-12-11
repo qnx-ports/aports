@@ -48,7 +48,6 @@ vendor=(
     "abseil-cpp::abseil-cpp-qnx_20250814.1-r1::https://github.com/qnx-ports/abseil-cpp/archive/refs/tags/qnx_20250814.1-r1.tar.gz"
     "farmhash::farmhash-qnx-tflite-r0::https://github.com/qnx-ports/farmhash/archive/refs/tags/qnx-tflite-r0.tar.gz"
     "fft2d::OouraFFT-1.0::https://github.com/petewarden/OouraFFT/archive/refs/tags/v1.0.tar.gz"
-    "cpuinfo::cpuinfo-8a9210069b5a37dd89ed118a783945502a30a4ae::https://github.com/pytorch/cpuinfo/archive/8a9210069b5a37dd89ed118a783945502a30a4ae.tar.gz"
     "egl_headers::EGL-Registry-649981109e263b737e7735933c90626c29a306f2::https://github.com/KhronosGroup/EGL-Registry/archive/649981109e263b737e7735933c90626c29a306f2.tar.gz"
     "flatbuffers::flatbuffers-25.9.23::https://github.com/google/flatbuffers/archive/refs/tags/v25.9.23.tar.gz"
     "fp16_headers::FP16-0a92994d729ff76a58f692d3028ca1b64b145d91::https://github.com/Maratyszcza/FP16/archive/0a92994d729ff76a58f692d3028ca1b64b145d91.tar.gz"
