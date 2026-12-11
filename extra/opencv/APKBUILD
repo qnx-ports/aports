@@ -233,7 +233,7 @@ prepare() {
     cp -r "$srcdir/opencv_extra-$pkgver/testdata/viz" \
           "$srcdir/opencv_extra-$pkgver/testdata/cv"
 
-    (cd "$srcdir"/opencv_contrib-$pkgver && patch ${patch_args:--p1} -i "$srcdir/0002-opencv_contrib_patch")
+    (cd "$srcdir"/opencv_contrib-$pkgver && patch ${patch_args:--p1} -i "$srcdir/0001-opencv_contrib_patch")
 
     rm -rf "$builddir/modules/ml"
     cd "$srcdir/opencv_contrib-$pkgver"/modules
