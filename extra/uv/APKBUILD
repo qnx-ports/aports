@@ -1,7 +1,7 @@
 # Alpine-Maintainer: Andy Postnikov <apostnikov@gmail.com>
 # Maintainer: Terence Ang <taang@qnx.com>
 pkgname=uv
-pkgver=0.13.7
+pkgver=0.13.13_p0
 pkgrel=0
 pkgdesc="Extremely fast Python package installer and resolver, written in Rust"
 url="https://github.com/astral-sh/uv"
@@ -16,61 +16,27 @@ makedepends="
 	python3-wheel
 	python3-maturin
 	qnx-io-sock-dev
+	qnx-fs-notify-dev
 "
 subpackages="
 	$pkgname-bash-completion
 	$pkgname-zsh-completion
-	$pkgname-fish-completion
 	python3-$pkgname:py3:noarch
 "
-source="
-	$pkgname-$pkgver.tar.gz::https://github.com/astral-sh/uv/archive/refs/tags/$pkgver.tar.gz
-	001-cargo_toml.patch
-	002-uv_cargo_toml.patch
-	003-tikv_jemalloc_sys_c.patch
-	004-aws_lc_bcm_c.patch
-"
-	#003-nix_rs.patch
-builddir="$srcdir/$pkgname-$pkgver"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/uv/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-qnx-$pkgver"
 options="!check net"
 
 prepare() {
-	patch -p1 -i "$srcdir"/001-cargo_toml.patch
-	patch -p1 -i "$srcdir"/002-uv_cargo_toml.patch
+	default_prepare
 
-	cargo update \
-		-p libc \
-		-p signal-hook-registry \
-		-p socket2 \
-		-p rustix \
-		-p cap-primitives \
-		-p getrandom@0.4.3 \
-		-p getrandom@0.2.16 \
-		-p errno \
-		-p tokio \
-		-p memmap2 \
-		-p filetime \
-		-p nix@0.30.1 \
-		-p nix@0.31.3 \
-		-p ctrlc \
-		-p mio 
-
-	mkdir -p .cargo
-	cargo vendor vendor > .cargo/config.toml
-
-	patch -p1 -i "$srcdir"/003-tikv_jemalloc_sys_c.patch -d vendor/tikv-jemalloc-sys
-	patch -p1 -i "$srcdir"/004-aws_lc_bcm_c.patch -d vendor/aws-lc-sys/aws-lc
-
-	list="
-	    vendor/tikv-jemalloc-sys
-	    vendor/aws-lc-sys
-	"
-
-	update_cargo_checksum "$list"
+	CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
 }
 
 build() {
+	export MATURIN_PEP517_ARGS="--no-default-features --features=test-defaults"
 	export CARGO_PROFILE_RELEASE_LTO=off
+
 	gpep517 build-wheel \
 		--wheel-dir .dist \
 		--output-fd 3 3>&1 >&2
@@ -78,7 +44,6 @@ build() {
 	mkdir -p completions
 	local _uv="target/release/uv --generate-shell-completion"
 	$_uv bash > completions/$pkgname
-	$_uv fish > completions/$pkgname.fish
 	$_uv zsh > completions/_$pkgname
 }
 
@@ -90,7 +55,6 @@ package() {
 	python3 -m installer -d "$pkgdir" .dist/*.whl
 
 	install -Dm 644 "completions/$pkgname" -t "$pkgdir/usr/share/bash-completion/completions/"
-	install -Dm 644 "completions/$pkgname.fish" -t "$pkgdir/usr/share/fish/vendor_completions.d/"
 	install -Dm 644 "completions/_$pkgname" -t "$pkgdir/usr/share/zsh/site-functions/"
 
 	install -Dm0644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
@@ -104,37 +68,6 @@ py3() {
 	amove usr/lib/python3*
 }
 
-update_cargo_checksum() {
-	list=$1
-	for root in $list; do
-	    ROOT="$root" python3 - <<'PY'
-import hashlib
-import json
-import os
-from pathlib import Path
-
-root = Path(os.environ["ROOT"])
-checksum_file = root / ".cargo-checksum.json"
-
-data = json.loads(checksum_file.read_text())
-
-for file in data["files"]:
-    path = root / file
-    if path.is_file():
-        data["files"][file] = hashlib.sha256(path.read_bytes()).hexdigest()
-
-checksum_file.write_text(json.dumps(data, separators=(",", ":")) + "\n")
-print(f"Updated: {root}")
-PY
-	done
-
-}
-
-
 sha512sums="
-e2a7ca7f5b5e9a9220f9f248b73b6059c093cf4064144ceed76139750ef6e9cde70f76bad0f9f17015e86c318ae24585b2dfed383f5936a35312ce67ffdd8cb4  uv-0.13.7.tar.gz
-561ab92e01503e3cc24f36b65de12ca630dd8d78b593f7d92f6799a99887ade04b986bba78e7c5467eaed630e575c89b19d1c1efa56af8e117096e464dbf6162  001-cargo_toml.patch
-541d090a9405e7fa6e3a4a54b515d8786cb400e42bef7018f041dc8299f336c36cea8f6f3c8a27dd3315f1d871f7fcc24e16fac45bdff3c8a9a152f8ffcb521c  002-uv_cargo_toml.patch
-c5532bbba36af1d266d4d0be4552eaa7a26969c9c6b8c04109f8dd259ed30e8533e0379b58a52bb478289fd8899638ac820a537b4083e6da3e2f6d3d6fad4b81  003-tikv_jemalloc_sys_c.patch
-10b20973ca16b1e7328c67d14a5eafde5c6be37e246f7015d322f3d7c562901d549bfb2974854a104ff02b7a3db364355cc640b0b9a0072fd920d177b038f732  004-aws_lc_bcm_c.patch
+5170217c4e15d2b59123d355ffb8d5fe84ea42d3bf95fe92996612da4c9ca8c8972833c71d7615ae62b8cdcdf013d843f66a87bc6826fb4c482406b9af57dfdc  uv-0.13.13_p0.tar.gz
 "
