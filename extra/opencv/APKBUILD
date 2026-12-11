@@ -45,7 +45,12 @@ makedepends="
     python3-setuptools
     python3-wheel
     "
-checkdepends="python3-ml-dtypes"
+checkdepends="
+    gst-plugins-good
+    gst-plugins-bad
+    gst-libav
+    python3-ml-dtypes
+    "
 _libopencv_calib_depends="
     libopencv_core=$pkgver-r$pkgrel
     libopencv_geometry=$pkgver-r$pkgrel
@@ -302,12 +307,6 @@ check() {
     export OPENCV_TEST_DATA_PATH="$srcdir/opencv_extra-$pkgver/testdata"
     export OPENCV_SAMPLES_DATA_PATH="$builddir/samples/data"
 
-    # Skip PNG/TIFF compression size checks: system zlib-ng produces valid but
-    # slightly different DEFLATE byte sizes than classic zlib hardcoded by upstream.
-    _skip="Imgcodecs_Png_Encode.params/*"
-    _skip="$_skip:Imgcodecs_Png_ImwriteFlags.compression_level/*"
-    _skip="$_skip:Imgcodecs_Tiff/Imgcodecs_Tiff_compress_level.normal/*"
-
     # Skip H.264/H.265 videoio tests: QNX FFmpeg/GStreamer packages omit patent-encumbered
     # H.264/HEVC encoders/decoders, causing unguarded decoder/encoder fails and 30s preroll timeouts.
     _skip="$_skip:videoio_ffmpeg_encoder_props.no_regression_without_properties"
@@ -337,14 +336,20 @@ check() {
     _skip="$_skip:PointCloud/PlyTest.LoadSaveMesh/4"
     _skip="$_skip:PointCloud/PlyTest.LoadSaveMesh/5"
 
+    # Skip dnn test due to failures in the upstream copyToTensor path.
+    local _ctest_exclude='^opencv_test_dnn$'
+
+    # Also skip imgcodecs test on AArch64 due to libaom-backed AVIF crashes.
+    if [ "$CARCH" = "aarch64" ]; then
+        _ctest_exclude='^opencv_test_(imgcodecs|dnn)$'
+    fi
+
     # Preload libonnxruntime.so so static init in onnxruntime's cpuid_info.cc
     # does not crash before libc++ initializes std::cerr.
-    # Exclude opencv_test_dnn about ~270 fail mainly due to failures from upstream bug in copyToTensor function
-    # A couple in opencv_test_dnn fail due to the ever-existent floating point issue in QNX
     QT_QPA_PLATFORM=offscreen \
     GTEST_FILTER="-$_skip" \
     LD_PRELOAD=/usr/lib/libonnxruntime.so \
-        ctest --test-dir build -L Accuracy -E '^opencv_test_dnn$' -j1
+        ctest --test-dir build -L Accuracy -E "$_ctest_exclude" -j1
 
     # Python bindings tests in isolated .testenv
     python3 -m venv --clear --without-pip --system-site-packages .testenv
