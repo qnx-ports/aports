@@ -13,6 +13,15 @@ source="https://github.com/qnx-ports/libffi/archive/refs/tags/qnx-v$pkgver-r$pkg
 builddir="$srcdir/$pkgname-qnx-v$pkgver-r$pkgrel"
   
 
+unpack() {
+    default_unpack
+    # Extremely hacky and bad way to not break the so version, but libtool got
+    # fixed and now properly generates SO versions, which is breaking our older
+    # so
+    # FIXME 806 PLEASE DEAR GOD
+    sed -i 's/13/14/g' "$builddir/libtool-version"
+}
+
 prepare() {
     cd "$builddir"
     ./autogen.sh
