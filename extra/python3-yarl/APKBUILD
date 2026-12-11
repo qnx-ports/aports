@@ -29,6 +29,7 @@ checkdepends="
 	python3-pytest-cov
 	python3-pytest-xdist
 	python3-pytest-covdefaults
+	python3-pydantic
 "
 source="
 	https://github.com/aio-libs/yarl/releases/download/v$pkgver/yarl-$pkgver.tar.gz
@@ -47,14 +48,9 @@ build() {
 check() {
 	python3 -m venv --clear --without-pip --system-site-packages .testenv
 	.testenv/bin/python3 -m installer .dist/*.whl
-	.testenv/bin/python3 -m pytest -n auto -p no:warnings \
-		--cov-fail-under=0 \
-		--ignore=tests/test_query_to_pairs.py \
-		--ignore=tests/test_quoting.py \
-		--ignore=tests/test_quoting_hypothesis.py
 
-	# Some tests will resume when following packages are available
-	# python3-pydantic
+	cd .testenv
+	bin/python3 -m pytest -n auto -p no:warnings ../tests
 }
 
 package() {
