@@ -3,29 +3,13 @@ pkgname=tflite-runtime
 _pkgname=tensorflow
 pkgver=2.21.0
 _pkgver=${pkgver/_/-}
-pkgrel=1
-_pthreadpool_ver=0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e
-_ruy_ver=master
-_xnnpack_ver=25b42dfddb0ee22170d73ff0d4b333ea1e6edfeb
-_kleidiai_ver=63205aa90afa6803d8f58bc3081b69288e9f1906
-_eigen_ver=5.0.1
-_fxdiv_ver="b408327ac2a15ec3e43352421954f5b1967701d1"
+pkgrel=2
 pkgdesc="TensorFlow Lite - High-performance ML & GenAI deployment on edge platforms"
 url="https://ai.google.dev/edge/litert"
 arch="all"
 license="Apache-2.0"
-depends="
-    abseil-cpp>=20250814.1
-    xnnpack
-    cpuinfo
-    pthreadpool
-    "
-depends_dev="
-    abseil-cpp-dev>=20250814.1
-    xnnpack-dev
-    cpuinfo-dev
-    ruy-dev
-    "
+depends="$pkgname-dev=$pkgver-r$pkgrel"
+# ca-certificates is only because cmake pulls in some sutff at buildtime and there is no easy way to get rid of that
 makedepends="
     clang
     cmake
@@ -43,90 +27,90 @@ subpackages="
     $pkgname-dev
     python3-$pkgname:_py3
     "
-_cpuinfo_git_rev=1
-_ruy_git_rev=0
 source="${pkgname}-${pkgver}.tar.gz::https://github.com/tensorflow/tensorflow/archive/refs/tags/v$_pkgver.tar.gz
-    https://github.com/qnx-ports/cpuinfo/archive/refs/tags/qnx-tflite-r$_cpuinfo_git_rev.tar.gz
-    https://gitlab.com/libeigen/eigen/-/archive/$_eigen_ver/eigen-$_eigen_ver.tar.gz
-    https://github.com/google/pthreadpool/archive/$_pthreadpool_ver.zip
-    https://github.com/qnx-ports/ruy/archive/refs/tags/qnx-$_ruy_ver-r$_ruy_git_rev.tar.gz
-    https://github.com/google/XNNPACK/archive/$_xnnpack_ver.zip
-    https://github.com/ARM-software/kleidiai/archive/$_kleidiai_ver.zip
-    https://github.com/Maratyszcza/FXdiv/archive/$_fxdiv_ver.zip
+    export-targets.patch
     fix-test-paths.patch
-    no-export.patch
+    qnx-python-packaging.patch
     qnx-dirent.patch
-    cpuinfo_patch
-    eigen_patch
     pthreadpool_patch
-    ruy_patch
     XNNPACK_patch
-    kleidiai_patch
-    FXdiv_patch
     "
-builddir="$srcdir/$_pkgname-$_pkgver"
-_cpuinfo_builddir="${srcdir}/cpuinfo-qnx-tflite-r${_cpuinfo_git_rev}"
-_eigen_builddir="${srcdir}/eigen-${_eigen_ver}"
-_pthreadpool_builddir="$srcdir/pthreadpool-$_pthreadpool_ver"
-_ruy_builddir="${srcdir}/ruy-qnx-${_ruy_ver}-r${_ruy_git_rev}"
-_xnnpack_builddir="$srcdir/XNNPACK-$_xnnpack_ver"
-_kleidiai_builddir="$srcdir/kleidiai-$_kleidiai_ver"
-_fxdiv_builddir="${srcdir}/FXdiv-${_fxdiv_ver}"
+# cmake_pkgname::buildir::src_url
+vendor=(
+    "pthreadpool::pthreadpool-0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e::https://github.com/google/pthreadpool/archive/0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e.tar.gz"
+    "cpuinfo::cpuinfo-qnx-tflite-r1::https://github.com/qnx-ports/cpuinfo/archive/refs/tags/qnx-tflite-r1.tar.gz"
+    "eigen::eigen-5.0.1::https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz"
+    "ruy::ruy-qnx-master-r0::https://github.com/qnx-ports/ruy/archive/refs/tags/qnx-master-r0.tar.gz"
+    "xnnpack::XNNPACK-25b42dfddb0ee22170d73ff0d4b333ea1e6edfeb::https://github.com/google/XNNPACK/archive/25b42dfddb0ee22170d73ff0d4b333ea1e6edfeb.tar.gz"
+    "kleidiai::kleidiai-63205aa90afa6803d8f58bc3081b69288e9f1906::https://github.com/ARM-software/kleidiai/archive/63205aa90afa6803d8f58bc3081b69288e9f1906.tar.gz"
+    "fxdiv::FXdiv-b408327ac2a15ec3e43352421954f5b1967701d1::https://github.com/Maratyszcza/FXdiv/archive/b408327ac2a15ec3e43352421954f5b1967701d1.tar.gz"
+    "google_benchmark::benchmark-qnx_v1.8.3-r0::https://github.com/qnx-ports/benchmark/archive/refs/tags/qnx_v1.8.3-r0.tar.gz"
+    "abseil-cpp::abseil-cpp-qnx_20250814.1-r1::https://github.com/qnx-ports/abseil-cpp/archive/refs/tags/qnx_20250814.1-r1.tar.gz"
+    "farmhash::farmhash-qnx-tflite-r0::https://github.com/qnx-ports/farmhash/archive/refs/tags/qnx-tflite-r0.tar.gz"
+    "fft2d::OouraFFT-1.0::https://github.com/petewarden/OouraFFT/archive/refs/tags/v1.0.tar.gz"
+    "egl_headers::EGL-Registry-649981109e263b737e7735933c90626c29a306f2::https://github.com/KhronosGroup/EGL-Registry/archive/649981109e263b737e7735933c90626c29a306f2.tar.gz"
+    "flatbuffers::flatbuffers-25.9.23::https://github.com/google/flatbuffers/archive/refs/tags/v25.9.23.tar.gz"
+    "fp16_headers::FP16-0a92994d729ff76a58f692d3028ca1b64b145d91::https://github.com/Maratyszcza/FP16/archive/0a92994d729ff76a58f692d3028ca1b64b145d91.tar.gz"
+    "gemmlowp::gemmlowp-16e8662c34917be0065110bfcd9cc27d30f52fdf::https://github.com/google/gemmlowp/archive/16e8662c34917be0065110bfcd9cc27d30f52fdf.tar.gz"
+    "ml_dtypes::ml_dtypes-00d98cd92ade342fef589c0470379abb27baebe9::https://github.com/jax-ml/ml_dtypes/archive/00d98cd92ade342fef589c0470379abb27baebe9.tar.gz"
+    "neon2sse::ARM_NEON_2_x86_SSE-a15b489e1222b2087007546b4912e21293ea86ff::https://github.com/intel/ARM_NEON_2_x86_SSE/archive/a15b489e1222b2087007546b4912e21293ea86ff.tar.gz"
+    "opencl_headers::OpenCL-Headers-dcd5bede6859d26833cd85f0d6bbcee7382dc9b3::https://github.com/KhronosGroup/OpenCL-Headers/archive/dcd5bede6859d26833cd85f0d6bbcee7382dc9b3.tar.gz"
+    "opengl_headers::OpenGL-Registry-0cb0880d91581d34f96899c86fc1bf35627b4b81::https://github.com/KhronosGroup/OpenGL-Registry/archive/0cb0880d91581d34f96899c86fc1bf35627b4b81.tar.gz"
+    "protobuf::protobuf-90b73ac3f0b10320315c2ca0d03a5a9b095d2f66::https://github.com/protocolbuffers/protobuf/archive/90b73ac3f0b10320315c2ca0d03a5a9b095d2f66.tar.gz"
+    "vulkan_headers::Vulkan-Headers-32c07c0c5334aea069e518206d75e002ccd85389::https://github.com/KhronosGroup/Vulkan-Headers/archive/32c07c0c5334aea069e518206d75e002ccd85389.tar.gz"
+    "re2::re2-2021-02-02::https://github.com/google/re2/archive/refs/tags/2021-02-02.tar.gz"
+    "googletest::googletest-release-1.12.1::https://github.com/google/googletest/archive/refs/tags/release-1.12.1.tar.gz"
+)
 
+_elem_builddir(){
+    printf '%s\n' "${vendor[@]}" | grep $1 | awk -F'::' '{print $2}' -
+}
+
+builddir="$srcdir/$_pkgname-$_pkgver"
 _patch_dir="$srcdir/patches"
+
+for v in ${vendor[@]}; do
+    source="$source $(echo "$v" | awk -F'::' '{print $3}' -)"
+done
 
 unpack() {
     default_unpack
-
-    # Workaround for busybox bug.
-    cd $srcdir
-    for u in $source; do
-        local s
-        if is_remote "$u"; then
-            s="$SRCDEST/$(filename_from_uri $u)"
-        else
-            s="$startdir/$u"
-        fi
-        case "$s" in
-            *.zip)
-                msg "Unpacking $s..."
-				unzip -n -q "$s";;
-        esac
-    done
 }
 
 prepare() {
     default_prepare
 
-    (cd $_cpuinfo_builddir && patch ${patch_args:--p1} -i "$srcdir/cpuinfo_patch")
-    (cd $_eigen_builddir && patch ${patch_args:--p1} -i "$srcdir/eigen_patch")
-    (cd $_pthreadpool_builddir && patch ${patch_args:--p1} -i "$srcdir/pthreadpool_patch")
-    (cd $_ruy_builddir && patch ${patch_args:--p1} -i "$srcdir/ruy_patch")
-    (cd $_xnnpack_builddir && patch ${patch_args:--p1} -i "$srcdir/XNNPACK_patch")
-    (cd $_kleidiai_builddir && patch ${patch_args:--p1} -i "$srcdir/kleidiai_patch")
-    (cd $_fxdiv_builddir && patch ${patch_args:--p1} -i "$srcdir/FXdiv_patch")
+    (cd "$srcdir"/pthreadpool-0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e && patch ${patch_args:--p1} -i "$srcdir/pthreadpool_patch")
+    (cd "$srcdir"/XNNPACK-25b42dfddb0ee22170d73ff0d4b333ea1e6edfeb && patch ${patch_args:--p1} -i "$srcdir/XNNPACK_patch")
 }
 
 build() {
-    _python_include_dir="/usr/include/python3.14"
+    _python_include_dir=$(python3 -c "import sysconfig; print(sysconfig.get_path('include'))")
     _numpy_include_dir=$(python3 -c "import numpy; print(numpy.get_include())")
     _pybind11_include_dir=$(python3 -c "import pybind11; print (pybind11.get_include())")
 
+    vendor_packages=""
+    for v in ${vendor[@]}; do
+        n="$(echo "$v" | awk -F'::' '{print $1}' -)"
+        p="$(echo "$v" | awk -F'::' '{print $2}' -)"
+        vendor_packages="$vendor_packages -DOVERRIDABLE_FETCH_CONTENT_${n}_URL='$srcdir/${p}'"
+    done
+
     # Reduce size of debug syms
     CFLAGS="$CFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir" \
-    CXXFLAGS="$CXXFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir" \
+    CXXFLAGS="$CXXFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir -Wno-c2y-extensions" \
     CC=clang CXX=clang++ \
     cmake3.5 -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_PREFIX=/usr/lib/tensorflow-lite \
         -DQNX=ON \
         -DTFLITE_ENABLE_INSTALL=ON \
-        -DABSL_ENABLE_INSTALL=OFF \
-        -DRUY_ENABLE_INSTALL=OFF \
+        -DABSL_ENABLE_INSTALL=ON \
+        -DRUY_ENABLE_INSTALL=ON \
         -DRUY_MINIMAL_BUILD=ON \
-        -DCPUINFO_BUILD_PKG_CONFIG=OFF \
-        -DEIGEN_BUILD_CMAKE_PACKAGE=OFF \
-        -DFLATBUFFERS_INSTALL=OFF \
+        -DCPUINFO_BUILD_PKG_CONFIG=ON \
+        -DEIGEN_BUILD_CMAKE_PACKAGE=ON \
+        -DFLATBUFFERS_INSTALL=ON \
         -DTFLITE_ENABLE_XNNPACK=ON \
         -DXNNPACK_ENABLE_ASSEMBLY=ON \
         -DBUILD_SHARED_LIBS=ON \
@@ -134,28 +118,19 @@ build() {
         -DTFLITE_KERNEL_TEST="$(want_check && echo ON || echo OFF)" \
         -DQNX_PATCH_DIR="$_patch_dir" \
         -DTENSORFLOW_SOURCE_DIR="$builddir" \
-        -DPTHREADPOOL_SOURCE_DIR="$_pthreadpool_builddir" \
-        -DKLEIDIAI_SOURCE_DIR="$_kleidiai_builddir" \
-        -DFXDIV_SOURCE_DIR="$_fxdiv_builddir" \
-        -DOVERRIDABLE_FETCH_CONTENT_cpuinfo_URL="$_cpuinfo_builddir" \
-        -DOVERRIDABLE_FETCH_CONTENT_eigen_URL="$_eigen_builddir" \
-        -DOVERRIDABLE_FETCH_CONTENT_pthreadpool_URL="$_pthreadpool_builddir" \
-        -DOVERRIDABLE_FETCH_CONTENT_ruy_URL="$_ruy_builddir" \
-        -DOVERRIDABLE_FETCH_CONTENT_xnnpack_URL="$_xnnpack_builddir" \
-        -DOVERRIDABLE_FETCH_CONTENT_abseil-cpp_GIT_REPOSITORY=https://github.com/qnx-ports/abseil-cpp.git \
-        -DOVERRIDABLE_FETCH_CONTENT_abseil-cpp_GIT_TAG=qnx_20250814.1-r1 \
-        -DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_REPOSITORY=https://github.com/qnx-ports/farmhash.git \
-        -DOVERRIDABLE_FETCH_CONTENT_farmhash_GIT_TAG=qnx-tflite-r0 \
-        -DOVERRIDABLE_FETCH_CONTENT_google_benchmark_GIT_REPOSITORY=https://github.com/qnx-ports/benchmark.git \
-        -DOVERRIDABLE_FETCH_CONTENT_google_benchmark_GIT_TAG=qnx_v1.8.3-r0 \
+        -DPTHREADPOOL_SOURCE_DIR="$srcdir/$(_elem_builddir pthreadpool)" \
+        -DKLEIDIAI_SOURCE_DIR="$srcdir/$(_elem_builddir kleidiai)" \
+        -DFXDIV_SOURCE_DIR="$srcdir/$(_elem_builddir fxdiv)" \
+        -DFP16_SOURCE_DIR="$srcdir/$(_elem_builddir fp16)" \
+        $vendor_packages \
         tensorflow/lite
     cmake3.5 --build build -t all -t _pywrap_tensorflow_interpreter_wrapper
 
     # nto target is a hack to use a previous build of tflite, rather than build
     # everything from scratch. It helps save time on self-hosted too.
-    BUILD_DIR=$builddir/build/python_loader \
-    CMAKE_BUILD_DIR=$builddir/build \
-    $builddir/tensorflow/lite/tools/pip_package/build_pip_package_with_cmake.sh nto
+    BUILD_DIR="$builddir"/build/python_loader \
+    CMAKE_BUILD_DIR="$builddir"/build \
+    "$builddir"/tensorflow/lite/tools/pip_package/build_pip_package_with_cmake.sh nto
 }
 
 check() {
@@ -167,35 +142,55 @@ check() {
 
 package() {
     python3 -m installer -d "$pkgdir" \
-        $builddir/build/python_loader/dist/*.whl
+        "$builddir"/build/python_loader/dist/*.whl
     DESTDIR="$pkgdir" cmake3.5 --install build
     python3 -m compileall -fq "$pkgdir"/usr/lib/python*
+
+    # ruy installs headers to /usr/lib/build for some reason.
+    mv "$pkgdir"/usr/lib/build/ruy "$pkgdir"/usr/lib/tensorflow-lite/include
+    rm -rf "$pkgdir"/usr/lib/build # empty
+}
+
+dev() {
+    amove usr/lib/tensorflow-lite
 }
 
 _py3() {
     pkgdesc="$pkgdesc (python modules)"
-    depends="$pkgname python3-numpy"
+    depends="python3-numpy"
 
     amove usr/lib/python3.*
 }
 
 sha512sums="
 0bf30434cf0aa72f9ceda444e51cae76bd8af9b1cc38538060b5cae9365424e5610ee95a1c7ea225c6db6e461525b800d8302839a31fd034541863603001ffcf  tflite-runtime-2.21.0.tar.gz
+677d06dba352d737133d070a1737d3d79245f9f7848c1528a741bac50453e795ebb9dc076824469c51fe346e991d7aed462511545ad8f9f7a48d829fcbf64c17  export-targets.patch
+3cab47aa7c84923ed263cfc285e7041ef0af6f3e6fd8e778afb4320cd9025453f8c68e0f16e37d36b3a96287a4940cfb8446d2aa7456ebed95c6a325fe72fbc8  fix-test-paths.patch
+ce519cb8a1b71be6b8741da1e0d52f6280e935f2ad562f5fddcfd631445f03f42a60a60827b5ac667c7c88e4248df864ca3f47e7d270a0b9d8551b5e5a8cdf6c  qnx-python-packaging.patch
+2b8401c045cadc1cabc83c07a02d3d070248b60be54cb53c56810d97ce463b225b3d64e57d7985086dc69f5ca8d4b5e6c5e59f757ae59531b183b4d874122f38  qnx-dirent.patch
+af80a6291681047ae44844f9398aadc655f5a1cd0d91fd06691cdebe0216d90bd36b3b4e80de808cb9f1e1d6fc0d2773e419e6ed0c61d8ac5832b193e4a386d9  pthreadpool_patch
+289de1b899028d63d9509f4399bfc82e0fb0feb14399c3f537647da506dfc4095bc9a7d20873297ba4ccae8e7116e6680ac0c3cac118903f65a684ccf48cf86b  XNNPACK_patch
+08ed5b56474c8dd507045dbc9e0139adcbcdd782a4e4948443995fe2d4e0421a1943ed578a1de7d39c958fa87d5d1a2b064a6a0c03a73f50a2401395a2eb9a20  0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e.tar.gz
 0608c6f79c1a0c99e030d51e7d8bacd23cb70a86ffb992931b278751292d6c4dbf9b5c4f132bb5f9f8e7c7da482b6e9680bdf871635dec596dd1d7204af58173  qnx-tflite-r1.tar.gz
 b337d3bc38440db190a8f1fbc4eabc0098e69fcc95bfba195fe039ffb942cae2a7f0153f3094f35fa26325750d1c62e20cccaf916a41f5c7f248ec5e5d30a942  eigen-5.0.1.tar.gz
-db93e3fb726a2fe7a50e3f019e432c317958c9ccc0ef4a5cfdccd412e6ea6433b73cae3c0a511007524533f0ff795f84812fc86648957770c4d33fd77f378e0a  0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e.zip
 0fbc0d837e86ecad89b093622bfd0199df97e1ab482c27a9dab69e2579130d63066829c785272173e5f97d722fa6e8f8fc613f8b67b30aba798cd2fd1d5a1387  qnx-master-r0.tar.gz
-ad7bad6bcae85e9772ebbc1b6d0ba0bf56064419ffca026ac3af736ab3a2d2191d455cb90f974931cec3ed6e189168a0af79454a340df8bc00a15d92c235a3dd  25b42dfddb0ee22170d73ff0d4b333ea1e6edfeb.zip
-e7405c32051aa7ebe0366216e2d85018a19f6781412177479203a316348aabc9bfdc189af30bb7cc94ce6d7fbf8efc6e9900c8365190919028b67fb145c75ff4  63205aa90afa6803d8f58bc3081b69288e9f1906.zip
-8a2ef9b5c3353bbb53be3584bccf5bf0ebda99ff903b55d34a966768e3acfead08d1d981e7428697166e028067c90f31cbcf793a39d07d76c31b2fb51787f74e  b408327ac2a15ec3e43352421954f5b1967701d1.zip
-3cab47aa7c84923ed263cfc285e7041ef0af6f3e6fd8e778afb4320cd9025453f8c68e0f16e37d36b3a96287a4940cfb8446d2aa7456ebed95c6a325fe72fbc8  fix-test-paths.patch
-ff685a04c1e9724caa4722e27f626af8d08a7552054651cfa12432b52668d029943f8774a31f73451fc6f002853f245a209e2a2b693cb6a9663750351d6f11c3  no-export.patch
-2b8401c045cadc1cabc83c07a02d3d070248b60be54cb53c56810d97ce463b225b3d64e57d7985086dc69f5ca8d4b5e6c5e59f757ae59531b183b4d874122f38  qnx-dirent.patch
-8bf1a384d89dbdd1de5aa672c57395044e0391015267146d5cb9dede4601ae4550baba4c66f509ee632dcfd717401993a4fbd2b9c40f40d5e46e51b8e10276ae  cpuinfo_patch
-df31ed689ffb5dad1920ce5841b178f616920b631dde60e3b7d727290c828187da191b18d1ca8999fb5a07f39cdb5589e4910aa8dbed3e323eec29e5c8ac5e5f  eigen_patch
-9e9d146e3c5787cdd97cdaed1246b13ccae7b1479794ba21e6a24c05d8227ecaa0ff9d228a33afe009e48ab96af88996f9b56ea147807aeae65bbc3b5715ec96  pthreadpool_patch
-c304a15f6c765e488382d76e5949cb4fc096a5397f9417d4e68afa5bc636f90bd82f78a4909bd9100488744dbeaba684251701272331a3283454d41861a5aa6c  ruy_patch
-1366ce4acad98adeaaaff998fce5e0913ae2abb44c96e4973e2fad97f17609c7f6209a266966a3f5c36fbcacb4447e7a6ae23ca202bd9d9b9c83a4a4bcf89ba7  XNNPACK_patch
-0dd0cdc2736c557f1c5b3e575bbceedf5b5b8e0ab59e54ed249b7769725c152a1d3d31ba5d4ab54aa105066a2ccc362644f21f03e3e1f5ec833c98d0743d7d4c  kleidiai_patch
-c1fdb43cd730bcf241a5c7e3ebb8601220c2aff930cb7540a023e9ab90879b54a131123b351d836c60ab08fd1d3f4fd8db04b40ba7dfa9ad750c9131721c372e  FXdiv_patch
+f3eb44dff4e6235116a2d8ec32e6ddf24417763fc7cfac9dbf3e4f58f90f6cf5c2b50fb9ec42df707cb22f63cf99ee7c9b53d8a8c68ecadca1fef8681bfd79e0  25b42dfddb0ee22170d73ff0d4b333ea1e6edfeb.tar.gz
+0aadcfbe9bd174fd4420a64a121d0bca86b6684b42ac810ac8a561d351bb13a2b24e601c822fcd9b814c3334c1e80c33cc222b717be8466013caf9f1d2906129  63205aa90afa6803d8f58bc3081b69288e9f1906.tar.gz
+d46d7c1437eccf8dc5ab5e51b0641d190839451ab059c8a24a220a9cf05a84a66b5d08c3ff730622efe491152a8378a2c726fd9abad19a3df98db40d6a13e4b9  b408327ac2a15ec3e43352421954f5b1967701d1.tar.gz
+e921d46f51f0cd8c851be114de4386b764fa146eab578dcaa820dd341eb56a7bb8572561b68ae9960b10289401e350339bb6d60e32df847a9bbde612f0a20e89  qnx_v1.8.3-r0.tar.gz
+e3dd72eeaa9bef1ace20e2a22d9eb10effcd2948e69f3f366bf85ac5914c5e6a3b4101a0aeaf31f1d42813e8c429952c5ede9454ffc5acc0e29506867fdd9817  qnx_20250814.1-r1.tar.gz
+d82cebc05226a0e0b066584e2c1cae560b5f28dbcf59706a7f04dfc257937e0ad325dc235f9bc950ac346296280d938dbe6f3df419bb9ec80edbc6116b152755  qnx-tflite-r0.tar.gz
+89c6e8fd57abf26351b3efb792008a1bbe62d404a4225dcae8aa666b3782a421be071bdc9760ebb0c95b5336ee5ea517d2fa43ab915045f7cf6fd76e73578079  v1.0.tar.gz
+16b02e9bd067d5b3126eebaf0a6afafb441eac7769a72970ef4cff59b81eca7958fe2f749daa138df092695cbd11ca564001fad6369cea4cf234105925886d96  649981109e263b737e7735933c90626c29a306f2.tar.gz
+259ae6c0b024c19c882d87c93d6ba156c15f14a61b11846170ac1b9e9c051cd3e80ae93cfe20ccb1aa30f2085cdbd4127ffa229b42cabbfed6b035ca4851c127  v25.9.23.tar.gz
+3f094f242425ea37de274eb8539dc5f8ab0c13fd5325d14180ef12e9c04e6002a110d086c4c667f7c8054af337deab096d59482eb95cc8a632c3c412b48e89d1  0a92994d729ff76a58f692d3028ca1b64b145d91.tar.gz
+d020c49c830f35e2568c3829d9b746285c835d3688fa77a7f08faa1bbe51e2e0fad34d5f4336f7c3fb86bc8a0afc869f34ced5464f7b3a120f3d0d34eb485ba1  16e8662c34917be0065110bfcd9cc27d30f52fdf.tar.gz
+de81cef9ec016fb46193314b292c0c19a2bf371b4de16ec9ca7355a5f9b2b8801a02ba53adb9048b8d4c45ce25004a71cf343074d92fbedb9fed74c9b263477d  00d98cd92ade342fef589c0470379abb27baebe9.tar.gz
+1d9a4192baf05be8cd36ffa55b9bf97e09ab6f714b303bd2ca7b16bbffbb661475c11b130437cafe234fce66d046d7b041f7daf9c25263c5921584412a5c1c12  a15b489e1222b2087007546b4912e21293ea86ff.tar.gz
+b781347eafbfeca35aef2a65a7906355365d3438a5712587dd82e5e9776852c51ad474a48eb69834d24b1c438def7c5ed1b3b28591604c908969699abaa0cb46  dcd5bede6859d26833cd85f0d6bbcee7382dc9b3.tar.gz
+0a953cc6f1e79008de603e27b986c9c8744e4e8c60e3b5ae7f11ff129de1f86a036a9111b7ec536de1b4b261e9027834c83b988e248b89d04d8d138fabbe0f7c  0cb0880d91581d34f96899c86fc1bf35627b4b81.tar.gz
+bc129461c567a110f46ce6076edb1f9d1d8fe2a2f01aed8df8a0e6db293569c39f0802db7bc3051cec4876e8fe95f5eea495620e017a80f737f8caacd58b9947  90b73ac3f0b10320315c2ca0d03a5a9b095d2f66.tar.gz
+62c72c6f1afcc121873598068814b3faadcc09dcec027188c72f0bc37113faf6fcb23309398615e149a8f0e7c987df9a10d10277427c4c4586978e3a46afd341  32c07c0c5334aea069e518206d75e002ccd85389.tar.gz
+643ebbd998ae4089f1cda259df98f7c973df716f2959c3c01dc0c9ebdad685a5392d26e2149a1f865a93334dfec42d2e133776a39a4bf6a36053829958fa86db  2021-02-02.tar.gz
+a9104dc6c53747e36e7dd7bb93dfce51a558bd31b487a9ef08def095518e1296da140e0db263e0644d9055dbd903c0cb69380cb2322941dbfb04780ef247df9c  release-1.12.1.tar.gz
 "
