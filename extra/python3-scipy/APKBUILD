@@ -34,6 +34,7 @@ checkdepends="
     python3-pytest
     python3-pytest-xdist
     python3-pytorch
+    python3-hypothesis
 "
 subpackages="$pkgname-tests"
 source="https://pypi.io/packages/source/s/scipy/scipy-$pkgver.tar.gz
@@ -56,47 +57,37 @@ check() {
     python3 -m venv --clear --without-pip --system-site-packages .testenv
     .testenv/bin/python3 -m installer .dist/*.whl
 
+    export PY3_VER=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+    export PY3_PATH="lib/python$PY3_VER/site-packages"
+
     cd .testenv
+    PYTHONPATH="$builddir/.testenv/${PY3_PATH}${PYTHONPATH:+:$PYTHONPATH}" \
     bin/python -c "
 from scipy import test
 import sys
 sys.exit(not test('full', extra_argv=[
+    '--rootdir=$PY3_PATH',
     '--ignore-glob=*/scipy/_lib/tests/test_import_cycles.py',
     '--ignore-glob=*/scipy/datasets/tests/test_data.py',
-    '--ignore-glob=*/scipy/integrate/tests/test_quadrature.py',
-    '--ignore-glob=*/scipy/ndimage/tests/test_filters.py',
-    '--ignore-glob=*/scipy/special/tests/test_support_alternative_backends.py',
-    '--ignore-glob=*/scipy/stats/tests/test_stats.py',
     '--ignore-glob=*/scipy/stats/tests/test_continuous.py',
     '--deselect=scipy/io/matlab/tests/test_streams.py::TestZlibInputStream::test_all_data_read_overlap',
     '--deselect=scipy/io/matlab/tests/test_streams.py::TestZlibInputStream::test_all_data_read_bad_checksum',
     '--deselect=scipy/optimize/tests/test_zeros.py::TestGroupDelay::test_singular[numpy]',
     '--deselect=scipy/optimize/tests/test_zeros.py::TestNewton::test_halley_collections',
     '--deselect=scipy/signal/tests/test_filter_design.py::TestGroupDelay::test_singular',
-    '--deselect=scipy/linalg/tests/test_extending.py::test_cython',
-    '--deselect=scipy/optimize/tests/test_extending.py::test_cython',
-    '--deselect=scipy/special/tests/test_extending.py::test_cython',
 ]))
 "
-    # Some tests required python3-pooch and python3-hypothess
-    # test cases, ".../test_cython" will pass when adding .testenv/.../site-packages to PYTHONPATH
-
-    # Hang up without reasons
-    # - scipy/_libs/tests/test_import_cycles.py
-
-    # Floating point calculation is different in QNX
-    # - scipy/stats/tests/test_continuous.py
-    # - scipy/optimize/tests/test_zeros.py::TestGroupDelay.test_singular[numpy]
-    # - scipy/optimize/tests/test_zeros.py::TestNewton.test_halley_collections
-
-    # zlib standard instead of zlib-ng is expected
-    # - scipy/io/matlab/tests/test_streams.py::TestZlibInputStream.test_all_data_read_overlap
-    # - scipy/io/matlab/tests/test_streams.py::TestZlibInputStream.test_all_data_read_bad_checksum
-
-    # QNX rounding is different, exception thrown
-    # - scipy/signal/tests/test_filter_design.py::TestGroupDelay.test_singular
+    # Following tests are skipped
+    # scipy/datasets/tests/test_data.py (Require python3-pooch)
+    # scipy/_libs/tests/test_import_cycles.py (Hang up without reasons)
+    # scipy/stats/tests/test_continuous.py (QNX floating point calc)
+    # scipy/optimize/tests/test_zeros.py::TestGroupDelay.test_singular[numpy] (QNX floating point calc)
+    # scipy/optimize/tests/test_zeros.py::TestNewton.test_halley_collections (QNX floating point calc)
+    # scipy/io/matlab/tests/test_streams.py::TestZlibInputStream.test_all_data_read_overlap (Requires zlib std instead of zlib-ng)
+    # scipy/io/matlab/tests/test_streams.py::TestZlibInputStream.test_all_data_read_bad_checksum (Requires zlib std instead of zlib-ng)
+    # scipy/signal/tests/test_filter_design.py::TestGroupDelay.test_singular (QNX rounding calc)
 }
- 
+
 package() {
     python3 -m installer -d "$pkgdir" \
         .dist/*.whl
