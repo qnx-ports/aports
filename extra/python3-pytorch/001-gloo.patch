@@ -1,0 +1,125 @@
+--- a/gloo/CMakeLists.txt
++++ b/gloo/CMakeLists.txt
+@@ -73,8 +73,8 @@
+     )
+ endif()
+ 
+-# Compile TCP transport only on Linux (it uses epoll(2))
+-if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
++# Compile TCP transport only on Linux and QNX (it uses epoll(2))
++if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux" OR ${CMAKE_SYSTEM_NAME} STREQUAL "QNX")
+   set(GLOO_HAVE_TRANSPORT_TCP 1)
+   if(${USE_TCP_OPENSSL_LINK} OR ${USE_TCP_OPENSSL_LOAD})
+     find_package(OpenSSL 1.1 REQUIRED EXACT)
+@@ -139,6 +139,9 @@
+ configure_file(config.h.in config.h)
+ 
+ add_library(gloo ${GLOO_STATIC_OR_SHARED} ${GLOO_SRCS})
++if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
++    target_link_libraries(gloo PRIVATE epoll)
++endif()
+ if(USE_CUDA)
+   if(GLOO_USE_CUDA_TOOLKIT)
+     enable_language(CUDA)
+--- a/gloo/transport/tcp/CMakeLists.txt
++++ b/gloo/transport/tcp/CMakeLists.txt
+@@ -1,5 +1,5 @@
+-if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
+-    message(WARNING "Gloo TCP transport is supported only on Linux(uses epoll API)")
++if(NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Linux" AND NOT ${CMAKE_SYSTEM_NAME} STREQUAL "QNX")
++    message(WARNING "Gloo TCP transport is supported only on Linux and QNX (uses epoll API)")
+ else()
+     list(APPEND GLOO_TRANSPORT_SRCS
+       "${CMAKE_CURRENT_SOURCE_DIR}/address.cc"
+--- a/gloo/transport/tcp/tls/CMakeLists.txt
++++ b/gloo/transport/tcp/tls/CMakeLists.txt
+@@ -1,5 +1,5 @@
+-if (NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
+-  message(WARNING "Gloo TCP-TLS transport is supported only on Linux(uses epoll API)")
++if (NOT ${CMAKE_SYSTEM_NAME} STREQUAL "Linux" AND NOT ${CMAKE_SYSTEM_NAME} STREQUAL "QNX")
++  message(WARNING "Gloo TCP-TLS transport is supported only on Linux and QNX (uses epoll API)")
+ else ()
+   list(APPEND GLOO_TRANSPORT_SRCS
+     "${CMAKE_CURRENT_SOURCE_DIR}/context.cc"
+--- a/gloo/transport/tcp/helpers.h
++++ b/gloo/transport/tcp/helpers.h
+@@ -22,6 +22,9 @@
+ namespace transport {
+ namespace tcp {
+ 
++#if defined(__QNX__)
++#define EPOLLONESHOT 0
++#endif
+ // ReadValueOperation asynchronously reads a value of type T from the
+ // socket specified at construction. Upon completion or error, the
+ // callback is called. Its lifetime is coupled with completion of the
+--- a/gloo/transport/tcp/buffer.cc
++++ b/gloo/transport/tcp/buffer.cc
+@@ -9,7 +9,14 @@
+ #include "gloo/transport/tcp/buffer.h"
+ 
+ #include <string.h>
+-#include <sys/syscall.h>
++#if !defined(__QNX__)
++# include <sys/syscall.h>
++#endif
++
++#if defined(__QNX__)
++# include <process.h>
++#endif
++
+ #include <unistd.h>
+ 
+ #include <iostream>
+@@ -127,7 +134,11 @@
+   GLOO_ENFORCE_LE(offset + length, size_);
+ 
+   if (debug_) {
++#if defined(__QNX__)
++    std::cout << "[" << getpid() << ": " << gettid() << "] ";
++#else
+     std::cout << "[" << getpid() << ": " << syscall(SYS_gettid) << "] ";
++#endif
+     std::cout << "send " << length << " bytes";
+     std::cout << " to " << pair_->peer().str();
+     std::cout << std::endl;
+--- a/gloo/transport/tcp/socket.cc
++++ b/gloo/transport/tcp/socket.cc
+@@ -62,7 +62,11 @@
+ void Socket::configureTimeout(int opt, std::chrono::milliseconds timeout) {
+   struct timeval tv = {
+       .tv_sec = timeout.count() / 1000,
++#if defined(__QNX__)
++      .tv_usec = static_cast<decltype(timeval{}.tv_usec)>((timeout.count() % 1000) * 1000),
++#else
+       .tv_usec = (timeout.count() % 1000) * 1000,
++#endif
+   };
+   auto rv = setsockopt(fd_, SOL_SOCKET, opt, &tv, sizeof(tv));
+   GLOO_ENFORCE_NE(rv, -1, "setsockopt: ", strerror(errno));
+--- a/gloo/transport/tcp/device.cc
++++ b/gloo/transport/tcp/device.cc
+@@ -23,6 +23,9 @@
+ #include "gloo/transport/tcp/helpers.h"
+ #include "gloo/transport/tcp/pair.h"
+ 
++#if defined(__QNX__)
++#define HOST_NAME_MAX _POSIX_HOST_NAME_MAX
++#endif
+ namespace gloo {
+ namespace transport {
+ namespace tcp {
+@@ -223,8 +226,13 @@
+       loop_(std::make_shared<Loop>()),
+       listener_(std::make_shared<Listener>(loop_, attr)),
+       interfaceName_(sockaddrToInterfaceName(attr_)),
++#ifdef __QNX__
++      interfaceSpeedMbps_(0),  /* SPEED_UNKNOWN */
++      pciBusID_() {}
++#else
+       interfaceSpeedMbps_(getInterfaceSpeedByName(interfaceName_)),
+       pciBusID_(interfaceToBusID(interfaceName_)) {}
++#endif
+ 
+ void Device::shutdown() {
+   loop_->shutdown();
