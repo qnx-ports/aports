@@ -1,3 +1,10 @@
+asyncio: fall back to _XOPEN_IOV_MAX (16) when sysconf('SC_IOV_MAX') returns -1.
+
+QNX returns -1 (POSIX "indeterminate"), which breaks SelectorSocketTransport's
+islice() over queued buffers. Reported upstream as
+https://github.com/python/cpython/issues/163474 ; drop this patch once that is fixed
+in the CPython version packaged here.
+
 --- a/Lib/asyncio/selector_events.py
 +++ b/Lib/asyncio/selector_events.py
 @@ -38,6 +38,11 @@
