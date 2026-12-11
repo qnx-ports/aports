@@ -339,7 +339,8 @@ check() {
 
     # Preload libonnxruntime.so so static init in onnxruntime's cpuid_info.cc
     # does not crash before libc++ initializes std::cerr.
-    # Exclude opencv_test_dnn majority due to failures from upstream bug in copyToTensor function
+    # Exclude opencv_test_dnn about ~270 fail mainly due to failures from upstream bug in copyToTensor function
+    # A couple in opencv_test_dnn fail due to the ever-existent floating point issue in QNX
     QT_QPA_PLATFORM=offscreen \
     GTEST_FILTER="-$_skip" \
     LD_PRELOAD=/usr/lib/libonnxruntime.so \
