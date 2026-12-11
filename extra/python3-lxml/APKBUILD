@@ -1,0 +1,53 @@
+# Alpine-Contributor: Francesco Colista <fcolista@alpinelinux.org>
+# Alpine-Contributor: Jakub Jirutka <jakub@jirutka.cz>
+# Alpine-Maintainer: Francesco Colista <fcolista@alpinelinux.org>
+# Maintainer: Jemima Manwana <172027668+jemimamanwana@users.noreply.github.com>
+pkgname=python3-lxml
+_pkgname=lxml
+pkgver=6.2.1
+pkgrel=0
+pkgdesc="Pythonic binding for the libxml2 and libxslt libraries"
+url="https://lxml.de/"
+arch="all"
+license="BSD-3-Clause AND ZPL-2.0 AND ElementTree"
+depends="python3 libxml2 libxslt"
+makedepends="
+	cython
+	libxml2-dev
+	libxslt-dev
+	python3-dev
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+	"
+source="https://files.pythonhosted.org/packages/source/${_pkgname:0:1}/$_pkgname/$_pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-$pkgver"
+
+build() {
+	# -fPIC: the extension's compile step gets no -fPIC on QNX, and linking etree.so fails with
+	# "relocation R_X86_64_PC32 ... recompile with -fPIC" (same flags as extra/cython).
+	CPPFLAGS="${CPPFLAGS} -D_QNX_SOURCE -fPIC" \
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--config-json '{"--build-option": ["--with-cython"]}' \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	local testpy3="$builddir"/.testenv/bin/python3
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	# Skip lxml/tests/test_schematron.py: the deprecated (non-ISO) Schematron API segfaults on an
+	# empty schema with libxml2 2.15.3 (test_schematron_invalid_schema_empty). lxml.isoschematron
+	# is unaffected and still tested.
+	make PYTHON="$testpy3" PYTHON3="$testpy3" TESTOPTS="'!test_schematron'" test
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+
+sha512sums="
+c924b0991c7938517cd9b01d8471241c6859531990205bcae8bfd600a5ed2c3dff57bfa7f7435801964678955293dc8ae8ab5c4b0c9a67cd999821828f02dd6c  lxml-6.2.1.tar.gz
+"
