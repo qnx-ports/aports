@@ -1,0 +1,28 @@
+--- a/safetensors/Cargo.toml
++++ b/safetensors/Cargo.toml
+@@ -1,3 +1,11 @@
++[patch.crates-io]
++libc = { path = "/usr/local/lib/rustlib/src/rust/library/vendor/libc-0.2.189" }
++memmap2 = { git = "https://github.com/qnx-ports/memmap2-rs.git", branch = "qnx-v0.9.12" }
++target-lexicon = { git = "https://github.com/qnx-ports/target-lexicon.git", branch = "qnx-0.13.5" }
++errno = { git = "https://github.com/qnx-ports/rust-errno.git", branch = "qnx-0.3.13" }
++getrandom = { git = "https://github.com/qnx-ports/getrandom-rs.git", branch = "qnx-0.4.3" }
++rustix = { git = "https://github.com/qnx-ports/rustix.git", branch = "qnx-1.1.5" }
++
+ [package]
+ name = "safetensors"
+ version = "0.8.0"
+--- a/bindings/python/Cargo.toml
++++ b/bindings/python/Cargo.toml
+@@ -1,3 +1,11 @@
++[patch.crates-io]
++libc = { path = "/usr/local/lib/rustlib/src/rust/library/vendor/libc-0.2.189" }
++memmap2 = { git = "https://github.com/qnx-ports/memmap2-rs.git", branch = "qnx-v0.9.12" }
++target-lexicon = { git = "https://github.com/qnx-ports/target-lexicon.git", branch = "qnx-0.13.5" }
++errno = { git = "https://github.com/qnx-ports/rust-errno.git", branch = "qnx-0.3.13" }
++getrandom = { git = "https://github.com/qnx-ports/getrandom-rs.git", branch = "qnx-0.4.3" }
++rustix = { git = "https://github.com/qnx-ports/rustix.git", branch = "qnx-1.1.5" }
++
+ [package]
+ name = "safetensors-python"
+ version = "0.8.0"
