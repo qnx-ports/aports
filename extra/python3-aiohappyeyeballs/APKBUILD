@@ -1,0 +1,45 @@
+# Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-aiohappyeyeballs
+_pkgname=aiohappyeyeballs
+pkgver=2.7.1
+pkgrel=0
+pkgdesc="Happy Eyeballs for asyncio"
+url="https://pypi.org/project/aiohappyeyeballs"
+arch="noarch"
+license="Apache-2.0"
+depends="python3"
+makedepends="
+	python3-poetry-core
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-asyncio
+	python3-pytest-cov
+	python3-pytest-codspeed
+"
+source="$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/${_pkgname:0:1}/$_pkgname/$_pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest -v
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+72ef40a0c7f6a365f4245f7a879cffabc502b9d24739984c7f4865434621ceba6df0511ece2eb278a5c40db678bb66cd7bba3f821d7089ca12ebb9588e2c7c99  python3-aiohappyeyeballs-2.7.1.tar.gz
+"
