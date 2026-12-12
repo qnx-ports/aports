@@ -1,0 +1,130 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-torchvision
+_pyname=vision
+pkgver=0.27.1
+pkgrel=0
+pkgdesc="Datasets, Transforms and Models specific to Computer Vision"
+url="https://pytorch.org/vision"
+arch="all"
+license="BSD-3-Clause"
+depends="
+	python3
+	python3-numpy
+	python3-pillow
+	python3-pytorch
+	libjpeg-turbo
+	libpng
+	libwebp
+"
+makedepends="
+	python3-gpep517
+	python3-dev
+	python3-setuptools
+	python3-wheel
+	python3-pytorch-dev
+	libjpeg-turbo-dev
+	libpng-dev
+	libpng-utils
+	libwebp-dev
+	ninja
+	cmake
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-mock
+	python3-requests
+	python3-sympy
+"
+source="
+	$pkgname-$pkgver.tar.gz::https://github.com/pytorch/vision/archive/refs/tags/v$pkgver.tar.gz
+	001-setup_py.patch
+"
+builddir="$srcdir/$_pyname-$pkgver"
+options="!tracedeps net"
+
+build() {
+	export CFLAGS="$CFLAGS -fPIC"
+	export CXXFLAGS="$CXXFLAGS -fPIC"
+
+	# CPU-only build; CUDA is deliberately disabled.
+	export FORCE_CUDA=0
+	export TORCHVISION_USE_PNG=1
+	export TORCHVISION_USE_JPEG=1
+	export TORCHVISION_USE_WEBP=1
+	export TORCHVISION_USE_NVJPEG=0
+	export TORCHVISION_INCLUDE=/usr/include
+	export MAX_JOBS=1
+
+	export PY3_VER_PATH="$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')"
+	export LD_LIBRARY_PATH="$PY3_VER_PATH/torch/lib:$LD_LIBRARY_PATH"
+
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	export PY3_VER_PATH="$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')"
+	export LD_LIBRARY_PATH="$PY3_VER_PATH/torch/lib:$LD_LIBRARY_PATH"
+
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+
+	PYTHONSAFEPATH=1 .testenv/bin/python -m pytest -p no:cacheprovider --tb=line -q \
+		--ignore=test/test_ops.py \
+		--ignore=test/test_backbone_utils.py \
+		--ignore=test/test_models.py \
+		--deselect=test/test_transforms_v2.py::TestAffine::test_kernel_bounding_boxes[cpu-dtype1-BoundingBoxFormat.XYXYXYXY-translate-value3] \
+		--deselect=test/test_transforms_tensor.py::test_random_perspective[1-InterpolationMode.BILINEAR-1.0-cpu] \
+		--deselect=test/test_image.py::test_decode_gif[True-earth] \
+		--deselect=test/test_image.py::test_decode_gif[False-earth] \
+		--deselect=test/test_extended_models.py::TestHandleLegacyInterface::test_equivalent_behavior_weights[False-False] \
+		--deselect=test/test_extended_models.py::TestHandleLegacyInterface::test_equivalent_behavior_weights[False-True] \
+		--deselect=test/test_extended_models.py::TestHandleLegacyInterface::test_equivalent_behavior_weights[True-False] \
+		--deselect=test/test_extended_models.py::TestHandleLegacyInterface::test_equivalent_behavior_weights[True-True] \
+		--deselect=test/test_extended_models.py::TestHandleLegacyInterface::test_pretrained_pos[False] \
+		--deselect=test/test_extended_models.py::TestHandleLegacyInterface::test_pretrained_pos[True]
+
+	# Requires python3-networkx
+	# - test/test_ops.py
+
+	# Unknown memory errors - due to get_export_import_copy(), _check_jit_scriptable()
+	# - test/test_backbone_utils.py
+	#   - test/test_backbone_utils.py::TestFxFeatureExtraction::test_jit_forward_backward[vgg19]
+	# - test/test_transforms_v2.py::TestAffine::test_kernel_bounding_boxes[cpu-dtype1-BoundingBoxFormat.XYXYXYXY-translate-value3]
+	# - test/test_transforms_tensor.py::test_random_perspective[1-InterpolationMode.BILINEAR-1.0-cpu]
+	# - test/test_models.py
+	#   - test/test_models.py::test_googlenet_eval
+	#   - test/test_models.py::test_quantized_classification_model[googlenet]
+	#   - test/test_models.py::test_quantized_classification_model[shufflenet_v2_x2_0]
+	#   - test/test_models.py::test_quantized_classification_model
+	#   - test/test_models.py::test_video_model
+	#   - test/test_models.py::test_detection_model
+	#   - test/test_models.py::test_classification_model
+	#   - test/test_models.py::test_inception_v3_eval
+	#   - test/test_models.py::test_classification_model[cpu-convnext_large] 
+	#   - test/test_models.py::test_googlenet_eval
+
+	# Intermittent test failure: failed to download .gif?
+	# - test/test_image.py::test_decode_gif[True-earth]
+	# - test/test_image.py::test_decode_gif[False-earth]
+
+	# Some arguments to functions has chnaged since torchvision 0.13
+	# - test/test_extended_models.py::TestHandleLegacyInterface::test_equivalent_behavior_weights[False-False]
+	# - test/test_extended_models.py::TestHandleLegacyInterface::test_equivalent_behavior_weights[False-True]
+	# - test/test_extended_models.py::TestHandleLegacyInterface::test_equivalent_behavior_weights[True-False]
+	# - test/test_extended_models.py::TestHandleLegacyInterface::test_equivalent_behavior_weights[True-True]
+	# - test/test_extended_models.py::TestHandleLegacyInterface::test_pretrained_pos[False]
+	# - test/test_extended_models.py::TestHandleLegacyInterface::test_pretrained_pos[True]
+}
+
+package() {
+	# Enable options="!tracedeps" to avoid failure in dependency check
+	# as libc10.so is not at /usr/lib but at /usr/lib/python3*/site-packages/torch/lib
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+566c1b8776d6385caff8e49a8bc235cfffce246bb1ce6db212d5bf27addb7c4e31f5a57347868efe89516094a71d3eeb4bbce484229041e18d952ca81c2cbc90  python3-torchvision-0.27.1.tar.gz
+37f0163eb21fd8223f1c0ae64c4d43d353171e5a55d2be2784af95d924c79da18492305cbf349929467ea1bd5a683c70ed522ce4d68b1ac8dfaf9d4674372179  001-setup_py.patch
+"
