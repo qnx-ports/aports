@@ -4,7 +4,7 @@
 pkgname=aws-c-io
 _patch_rev=0
 pkgver=0.26.1_p$_patch_rev
-pkgrel=1
+pkgrel=0
 pkgdesc="Module for the AWS SDK for C handling all IO and TLS work for application protocols"
 url="https://github.com/awslabs/aws-c-io"
 arch="all"
