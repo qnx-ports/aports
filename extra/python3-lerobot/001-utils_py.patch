@@ -1,0 +1,11 @@
+--- a/src/lerobot/utils/utils.py
++++ b/src/lerobot/utils/utils.py
+@@ -119,7 +119,7 @@
+     if system == "Darwin":
+         cmd = ["say", text]
+ 
+-    elif system == "Linux":
++    elif system in ["Linux", "QNX"]:
+         cmd = ["spd-say", text]
+         if blocking:
+             cmd.append("--wait")
