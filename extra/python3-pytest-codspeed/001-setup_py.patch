@@ -1,0 +1,11 @@
+--- a/setup.py
++++ b/setup.py
+@@ -9,7 +9,7 @@
+ print(f"System: {system} ({current_arch})")
+ 
+ IS_EXTENSION_BUILDABLE = (
+-    system == "Linux" and current_arch in ["x86_64", "aarch64"]
++    system in ("Linux", "QNX") and current_arch in ["x86_64", "x86pc", "aarch64"]
+ ) or (system == "Darwin" and current_arch == "arm64")
+ 
+ IS_EXTENSION_REQUIRED = (
