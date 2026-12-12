@@ -309,7 +309,7 @@ check() {
 
     # Skip OBJ/PLY ASCII float round-trip checks: QNX libc strtof/strtod has a
     # 1-ULP rounding drift that fails strict NORM_INF <= 0 comparisons.
-    _skip="$_skip:PointCloud.LoadPointCloudObj"
+    _skip="PointCloud.LoadPointCloudObj"
     _skip="$_skip:PointCloud.LoadObjNoNormals"
     _skip="$_skip:PointCloud.LoadSaveMeshObj"
     _skip="$_skip:PointCloud/PlyTest.LoadSaveMesh/2"
@@ -329,7 +329,7 @@ check() {
 
         # Skip PNG/TIFF compression size checks on x86_64: system zlib-ng produces valid but
         # slightly different DEFLATE byte sizes than classic zlib hardcoded by upstream.
-        _skip="Imgcodecs_Png_Encode.params/*"
+        _skip="$_skip:Imgcodecs_Png_Encode.params/*"
         _skip="$_skip:Imgcodecs_Png_ImwriteFlags.compression_level/*"
         _skip="$_skip:Imgcodecs_Tiff/Imgcodecs_Tiff_compress_level.normal/*"
 
