@@ -1,0 +1,37 @@
+# Maintainer: Jemima Manwana <172027668+jemimamanwana@users.noreply.github.com>
+pkgname=python3-ifaddr
+pkgver=0.2.0
+pkgrel=0
+pkgdesc="Cross-platform network interface and IP address enumeration library"
+url="https://github.com/ifaddr/ifaddr"
+arch="noarch"
+license="MIT"
+depends="python3"
+makedepends="python3-gpep517 python3-setuptools python3-wheel"
+checkdepends="python3-pytest"
+source="https://files.pythonhosted.org/packages/source/i/ifaddr/ifaddr-$pkgver.tar.gz
+	qnx-sockaddr-layout.patch
+	"
+builddir="$srcdir/ifaddr-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	# Run the installed copy's tests from outside the source tree.
+	cd .testenv && bin/python3 -m pytest --pyargs ifaddr
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+	rm -f "$pkgdir"/usr/lib/python3*/site-packages/ifaddr/test_ifaddr.py
+}
+sha512sums="
+02597c0fda81addebbc52893d2f1f5a5f1e99820360202652c433b4869f751901c0931a9fcf8cf0b1b4f1a95c438f238e5b1cfc84511785e7a2a42d5f81bb0d6  ifaddr-0.2.0.tar.gz
+1f7f9df397e5dee1a085f90913cd0753e99205f64b47f158b1b344954381d0a717992c1adc363c1f02e6c85b631f17a491e0a5591a02a6e507f0f26515e4df2f  qnx-sockaddr-layout.patch
+"
