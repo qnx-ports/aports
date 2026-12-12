@@ -1,0 +1,81 @@
+# Alpine-Contributor: August Klein <amatcoder@gmail.com>
+# Alpine-Maintainer: Duncan Bellamy <dunk@denkimushi.com>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-cryptography
+_pkgname=cryptography
+pkgver=50.0.0_p0
+pkgrel=0
+pkgdesc="Cryptographic recipes and primitives for Python"
+url="https://cryptography.io/"
+arch="all"
+license="Apache-2.0 OR BSD-3-Clause"
+depends="
+	python3
+	python3-cffi
+	libcrypto3
+	libssl3
+"
+makedepends="
+	rust
+	libffi-dev
+	openssl-dev
+	python3-gpep517
+	python3-maturin
+	python3-setuptools
+	python3-wheel
+	python3-dev
+	qnx-fs-notify-dev
+"
+checkdepends="
+	python3-certifi
+	python3-pretend
+	python3-pytest
+	python3-pytest-benchmark
+	python3-pytest-xdist
+	python3-flit-core
+"
+source="
+	$_pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/cryptography/archive/refs/tags/qnx-$pkgver.tar.gz
+	001-vectors-build-backend-flit_core.patch
+"
+builddir="$srcdir/$_pkgname-qnx-$pkgver"
+options="net"
+
+prepare() {
+	default_prepare
+
+	CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
+}
+
+build() {
+	export CARGO_PROFILE_RELEASE_LTO=off
+	export AR=/usr/bin/ar
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+
+	# prepare cryptography vectors for testing
+	cd "$builddir/vectors"
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages test-env
+	test-env/bin/python3 -m installer .dist/cryptography*.whl
+	test-env/bin/python3 -m installer vectors/.dist/cryptography*.whl
+	test-env/bin/python3 -m pytest -n $JOBS
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/cryptography-*.whl
+}
+
+
+
+sha512sums="
+928f0eb2ba2ab524085e73468431cb8c891697b981409682c44ad56da240f1d86a96ee4b1a92ae9d96304829bf80416767954b522b862143e127ff9ef18a072e  cryptography-50.0.0_p0.tar.gz
+8fe84a7dc9e0470c8af25a4e5982b65af13ebc90482f1dbddf010eebf0ebec64508ac1b683201196419e807aac9a813fad313760976fb5ab1d4712024abc09f5  001-vectors-build-backend-flit_core.patch
+"

@@ -1,0 +1,13 @@
+--- a/vectors/pyproject.toml
++++ b/vectors/pyproject.toml
+@@ -1,8 +1,8 @@
+ [build-system]
+ # These requirements must be kept sync with the requirements in
+ # ./.github/requirements/build-requirements.{in,txt}
+-requires = ["uv_build>=0.7.19,<0.13.0"]
+-build-backend = "uv_build"
++requires = ["flit_core >=3.12,<5"]
++build-backend = "flit_core.buildapi"
+ 
+ [project]
+ name = "cryptography_vectors"
