@@ -1,0 +1,44 @@
+# Maintainer:
+pkgname=python3-pymodbus
+_pyname=pymodbus
+pkgver=3.16.3
+pkgrel=0
+pkgdesc="A fully featured Modbus protocol stack in Python"
+url="https://github.com/pymodbus-dev/pymodbus"
+arch="noarch"
+license="BSD-3-Clause"
+depends="python3"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+	"
+# The upstream suite needs pytest-asyncio and pytest-timeout (pyproject.toml
+# "development" extra). pytest-timeout is in extra; pytest-asyncio is not merged
+# yet (qnx-ports/aports#819), so the suite cannot be collected here. On the target the package was checked with a Modbus TCP
+# client/server round trip, and the release's test/ directory was run against
+# the installed package in a venv that adds only those two tools.
+options="!check"
+checkdepends="python3-pytest python3-pytest-asyncio python3-pytest-timeout python3-pyserial"
+source="$_pyname-$pkgver.tar.gz::https://github.com/pymodbus-dev/pymodbus/archive/v$pkgver.tar.gz"
+builddir="$srcdir/$_pyname-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest test
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+e6240ddc7913941e544a89dfbd292a1a094400191680f42169754099806f2a23475e61fa9a0294fa01014c94b7502dd4d83f3ed0462cf1c23f042529458c9965  pymodbus-3.16.3.tar.gz
+"
