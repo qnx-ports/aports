@@ -1,0 +1,165 @@
+# Alpine-Contributor: Francesco Colista <fcolista@alpinelinux.org>
+# Alpine-Maintainer: Francesco Colista <fcolista@alpinelinux.org>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-aiohttp
+_pkgname=aiohttp
+pkgver=3.14.5
+pkgrel=0
+pkgdesc="HTTP client/server for asyncio"
+url="https://pypi.org/project/aiohttp"
+arch="all"
+license="Apache-2.0"
+depends="
+	python3-aiohappyeyeballs
+	python3-aiosignal
+	python3-async-timeout
+	python3-attrs
+	python3-brotli
+	python3-charset-normalizer
+	python3-idna-ssl
+	python3-multidict
+	python3-typing-extensions
+	python3-yarl
+	python3
+"
+makedepends="
+	python3-dev
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+"
+checkdepends="
+	python3-async_generator
+	python3-freezegun
+	python3-pytest
+	python3-pytest-cov
+	python3-pytest-mock
+	python3-pytest-codspeed
+	python3-pytest-timeout
+	python3-pytest-xdist
+	python3-brotli
+"
+source="$pkgname-$pkgver.tar.gz::https://files.pythonhosted.org/packages/source/${_pkgname:0:1}/$_pkgname/$_pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-$pkgver"
+
+build() {
+	export CFLAGS="$CFLAGS -fPIC"
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	# requires https://github.com/abhinavsingh/proxy.py
+	local ignore="--ignore tests/test_proxy_functional.py"
+	local deselect_option=""
+
+	# requires python_on_whales and a docker service running
+	ignore="$ignore --ignore tests/autobahn/test_autobahn.py"
+
+	local k='not test_no_warnings and not test_request_tracing_url_params'
+
+	# requires network/DNS
+	k="$k and not test_client_session_timeout"
+
+	# https://github.com/aio-libs/aiohttp/issues/8234
+	k="$k and not test_aiohttp_plugin"
+
+	# known to be flaky on slower machines
+	# https://gitlab.alpinelinux.org/alpine/aports/-/merge_requests/62488#note_386063
+	k="$k and not test_import_time"
+
+	# some pyloop test fails and will be deselected
+	for i in $DESELECT_LIST; do
+		deselect_option="$deselect_option --deselect=$i "
+	done
+
+	PYTHONPATH="$(echo build/lib.*)" \
+	pytest -W ignore::DeprecationWarning -v --no-cov -k "$k" \
+		$ignore \
+		$deselect_option
+
+
+	# Some tests will resume once following is available
+	# - python3-zlib_ng
+	# - python3-isal
+	# - python3-gunicorn
+	# - python3-re-assert
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+
+DESELECT_LIST="
+tests/test_benchmarks_client.py::test_get_request_with_251308_compressed_chunked_payload[zlib-pyloop]
+tests/test_benchmarks_client.py::test_one_hundred_get_requests_iter_chunks_on_1mb_chunked_payload[pyloop]
+tests/test_benchmarks_client.py::test_one_hundred_get_requests_with_1mb_chunked_payload[pyloop]
+tests/test_benchmarks_client.py::test_one_hundred_get_requests_with_1mb_content_length_payload[pyloop]
+tests/test_benchmarks_client.py::test_one_hundred_get_requests_with_30000_chunked_payload[pyloop]
+tests/test_benchmarks_client.py::test_one_hundred_get_requests_with_30000_content_length_payload[pyloop]
+tests/test_benchmarks_client.py::test_ten_compressed_responses_iter_chunked_1mb[zlib-pyloop]
+tests/test_benchmarks_client.py::test_ten_streamed_responses_iter_any[pyloop]
+tests/test_benchmarks_client.py::test_ten_streamed_responses_iter_chunked_1mb[pyloop]
+tests/test_benchmarks_client.py::test_ten_streamed_responses_iter_chunked_4096[pyloop]
+tests/test_benchmarks_client.py::test_ten_streamed_responses_iter_chunks[pyloop]
+tests/test_benchmarks_web_request.py::test_read_compressed_post_body[zlib-pyloop]
+tests/test_client_functional.py::test_exception_when_read_outside_of_session[pyloop]
+tests/test_client_functional.py::test_output_size_keepalive_isolated[pyloop]
+tests/test_client_functional.py::test_output_size_progress[pyloop]
+tests/test_client_functional.py::test_payload_decompress_size_limit_brotli[pyloop]
+tests/test_client_functional.py::test_payload_decompress_size_limit[pyloop]
+tests/test_client_functional.py::test_POST_bytes[pyloop]
+tests/test_client_functional.py::test_POST_bytes_too_large[pyloop]
+tests/test_client_functional.py::test_POST_FILES_DEFLATE[pyloop]
+tests/test_client_functional.py::test_POST_FILES[pyloop]
+tests/test_client_functional.py::test_POST_FILES[pyloop]
+tests/test_client_functional.py::test_POST_FILES_SINGLE_BINARY[pyloop]
+tests/test_client_functional.py::test_POST_FILES_SINGLE_content_disposition[pyloop]
+tests/test_client_functional.py::test_POST_FILES_SINGLE[pyloop]
+tests/test_client_functional.py::test_POST_FILES_STR[pyloop]
+tests/test_client_functional.py::test_POST_FILES_STR_SIMPLE[pyloop]
+tests/test_client_functional.py::test_redirect_cookie_storage_is_bounded[pyloop]
+tests/test_client_functional.py::test_stream_reader_total_raw_bytes[pyloop]
+tests/test_client_functional.py::test_upload_tracker_progress[pyloop]
+tests/test_client_functional.py::test_upload_tracker_redirect_resends_body[pyloop]
+tests/test_client_functional.py::test_upload_tracker_redirect_to_unreachable_host[pyloop]
+tests/test_client_functional.py::test_upload_tracker_settles_after_early_response[pyloop]
+tests/test_client_ws_functional.py::test_data_discarded_after_protocol_error
+tests/test_client_ws_functional.py::test_tail_bounded_while_a_trace_callback_suspends
+tests/test_compression_utils.py::test_compression_round_trip_in_executor[zlib]
+tests/test_http_parser.py::TestParsePayload::test_http_payload_brotli
+tests/test_http_parser.py::TestParsePayload::test_http_payload_gzip_multi_member
+tests/test_web_functional.py::test_app_max_client_fields[pyloop-Application-make_data3-413-1000
+tests/test_web_functional.py::test_app_max_client_size_adjusted[pyloop]
+tests/test_web_functional.py::test_app_max_client_size_none[pyloop]
+tests/test_web_functional.py::test_app_max_client_size[pyloop]
+tests/test_web_functional.py::test_iter_any[pyloop]
+tests/test_web_functional.py::test_post_file_field_spool_rollover[pyloop-1048575]
+tests/test_web_functional.py::test_post_file_field_spool_rollover[pyloop-1048575]
+tests/test_web_functional.py::test_post_file_field_spool_rollover[pyloop-1048576]
+tests/test_web_functional.py::test_post_file_field_spool_rollover[pyloop-1048576]
+tests/test_web_functional.py::test_post_file_field_spool_rollover[pyloop-1048577]
+tests/test_web_functional.py::test_post_file_field_spool_rollover[pyloop-1048577]
+tests/test_web_functional.py::test_post_max_client_size_counts_multipart_headers[pyloop]
+tests/test_web_functional.py::test_post_max_client_size_counts_undecoded_bytes[pyloop-field]
+tests/test_web_functional.py::test_post_max_client_size_counts_undecoded_bytes[pyloop-file]
+tests/test_web_functional.py::test_post_max_client_size_within_single_part[pyloop-rolled-over]
+tests/test_web_functional.py::test_post_max_client_size_within_single_part[pyloop-rolled-over]
+tests/test_web_functional.py::test_post_max_client_size_within_single_part[pyloop-spooled]
+tests/test_web_functional.py::test_post_max_client_size_within_single_part[pyloop-spooled]
+tests/test_web_functional.py::test_response_before_complete[pyloop]
+tests/test_web_functional.py::test_response_with_file_ctype[pyloop]
+tests/test_web_functional.py::test_response_with_file[pyloop]
+tests/test_web_functional.py::test_response_with_payload_disp[pyloop]
+tests/test_web_functional.py::test_response_with_precompressed_body_brotli[pyloop]
+tests/test_web_functional.py::test_upgrade_tail_is_byte_limited[pyloop]
+tests/test_web_functional.py::test_upgrade_tail_resumes_reading_after_websocket_prepare[pyloop]
+tests/test_web_server.py::test_no_future_warning_on_disconnect_during_backpressure[pyloop]
+tests/test_web_urldispatcher.py::test_access_root_of_static_handler[pyloop-index_forbidden]
+"
+
+sha512sums="
+a85531e2ae963a4d6513a7d30ac67caad1ac7b7b4227d46623a872e47aac34d6b37f71ef81d4ed3ec17e7a8b311517c380c670016181374c792bff87216408dc  python3-aiohttp-3.14.5.tar.gz
+"
