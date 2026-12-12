@@ -1,0 +1,61 @@
+# Alpine-Contributor: Michał Polański <michal@polanski.me>
+# Alpine-Maintainer: Michał Polański <michal@polanski.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-httpcore
+pkgver=1.0.9
+pkgrel=0
+pkgdesc="Minimal HTTP client"
+url="https://www.encode.io/httpcore/"
+license="BSD-3-Clause"
+arch="noarch"
+depends="
+	python3
+	python3-anyio
+	python3-certifi
+	python3-h11
+	python3-sniffio
+	"
+makedepends="
+	python3-gpep517
+	python3-hatchling
+"
+checkdepends="
+	python3-h2
+	python3-hpack
+	python3-hyperframe
+	python3-pytest
+	python3-pytest-httpbin
+	python3-pytest-trio
+	python3-socksio
+"
+source="https://github.com/encode/httpcore/archive/$pkgver/python3-httpcore-$pkgver.tar.gz
+	remove-fancy-pypi-readme.patch
+	"
+builddir="$srcdir/httpcore-$pkgver"
+options="!check"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	PYTHONPATH="$PYTHONPATH:$builddir/build/lib" 
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+
+	.testenv/bin/python3 -m pytest -vv -rs
+
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/httpcore-$pkgver-py3-none-any.whl
+}
+
+
+sha512sums="
+0a1300d9c887dda66b4ac0739406daacd274c1137163b79dd8997a5928438c5b4b130a347e08016a2554bef73aad14225cd5786ff13e932e8d2fb48a4e7245ae  python3-httpcore-1.0.9.tar.gz
+ed30ba9568defdf3c9f5e821c576b1f1b088b3819d9f430049af68cace0e874278c7f75cafc446a7e9c0e39f7a9fbe12de11bce022b06ce2bce67e51952c3f8e  remove-fancy-pypi-readme.patch
+"
