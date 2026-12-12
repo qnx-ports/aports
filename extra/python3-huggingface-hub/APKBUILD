@@ -1,0 +1,111 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-huggingface-hub
+_pyname=huggingface_hub
+pkgver=2.4.0
+pkgrel=0
+pkgdesc="Client library to interact with Hugging Face Hub"
+url="https://github.com/huggingface/huggingface_hub"
+arch="noarch"
+license="Apache-2.0"
+depends="
+	python3
+	python3-filelock
+	python3-hf-xet
+	python3-httpx
+	python3-packaging
+	python3-requests
+	python3-tqdm
+	python3-typing-extensions
+	python3-yaml
+	python3-httpcore2
+"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-hatchling
+"
+checkdepends="
+	python3-pytest
+	python3-click
+	python3-tests
+	python3-pytest-mock
+	python3-pytest-asyncio
+	python3-httpx2
+	python3-numpy
+	python3-fsspec
+	python3-pillow
+	python3-pytorch
+	python3-pytest-env
+"
+source="https://files.pythonhosted.org/packages/source/h/huggingface_hub/huggingface_hub-$pkgver.tar.gz"
+builddir="$srcdir/huggingface_hub-$pkgver"
+
+ignore_tests="
+tests/test_auth.py
+tests/test_buckets.py
+tests/test_buckets_cli.py
+tests/test_cache_layout.py
+tests/test_cache_no_symlinks.py
+tests/test_cli_output.py
+tests/test_kernels.py
+tests/test_serialization.py
+tests/test_xet_download.py
+tests/test_commit_scheduler.py
+tests/test_copy_files.py
+tests/test_snapshot_download.py
+tests/test_utils_cache.py
+tests/test_xet_upload.py
+tests/test_inference_providers.py
+tests/test_buckets_hf_file_system.py
+tests/test_cli.py
+tests/test_file_download.py
+tests/test_generate_cli_reference.py
+tests/test_hf_api.py
+tests/test_hf_file_system.py
+tests/test_hub_mixin.py
+tests/test_hub_mixin_pytorch.py
+tests/test_init_lazy_loading.py
+tests/test_oauth.py
+tests/test_repocard.py
+tests/test_utils_strict_dataclass.py
+tests/test_webhooks_server.py
+"
+
+ignore_options=""
+for i in $ignore_tests; do
+	ignore_options="$ignore_options --ignore=$i"
+done
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+
+	export PY3_VER=$(python3 -c 'import sysconfig; print(sysconfig.get_config_var("VERSION"))')
+	export LD_LIBRARY_PATH="/usr/lib/python$PY3_VER/site-packages/torch/lib:$LD_LIBRARY_PATH"
+
+	.testenv/bin/python -m pytest -v --import-mode=importlib \
+		$ignore_options
+
+	# Some tests require HF login and HF_TOKEN
+	# They are put in $ignore_options
+
+	# Skipped tests will resume when followings are available
+	# - python3-jedi
+	# - python3-starlette
+	# - python3-fastapi
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+
+sha512sums="
+ccd3e681faa1276c78c31472248eff66ef425cc3adaf838c19bd7ae81800d73b73f62e70185340eb22c4a0e97dd93416fcc73a58687f2778e237c8d692de3d6e  huggingface_hub-2.4.0.tar.gz
+"
