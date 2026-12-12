@@ -1,0 +1,56 @@
+# Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+pkgname=gegl
+pkgver=0.4.70
+pkgrel=0
+pkgdesc="Graph based image processing framework"
+url="https://www.gegl.org/"
+arch="all"
+license="GPL-3.0-or-later AND LGPL-3.0-or-later"
+makedepends="
+	babl-dev
+	ffmpeg-dev
+	gdk-pixbuf-dev
+	gobject-introspection-dev
+	json-glib-dev
+	libjpeg-turbo-dev
+	libpng-dev
+	librsvg-dev
+	libwebp-dev
+	meson
+	pango-dev
+	vala
+	lcms2-dev
+	"
+checkdepends="bash diffutils"
+subpackages="$pkgname-dev $pkgname-lang"
+source="https://download.gimp.org/pub/gegl/${pkgver%.*}/gegl-$pkgver.tar.xz
+0001-fix-malloc_trim-check.patch	
+"
+
+# secfixes:
+#   0.4.34-r0:
+#     - CVE-2021-45463
+
+build() {
+	CFLAGS="$CFLAGS -O2" \
+	abuild-meson \
+		-Db_lto=false \
+		. output
+	meson compile -C output
+}
+
+check() {
+	meson test --print-errorlogs -C output \
+		--num-processes 1 \
+		--timeout-multiplier 3
+}
+
+package() {
+	DESTDIR="$pkgdir" meson install --no-rebuild -C output
+}
+
+
+sha512sums="
+9f47480dc2fad58c052aa3df3ac914d500614e7acb0dc46677bea4228350a00a0fe38b5b0572303251210e3e544b5b7cb51415476586630df4da8f4b7c6486d8  gegl-0.4.70.tar.xz
+cbb2aca099e4e05908e4b3e669b063a22395ee007175e883b0aed5094b58634b6a7bd51f78522a123d4f84ae3f4c8d2ad03f5c8e125bbffc7a4702640ada0567  0001-fix-malloc_trim-check.patch
+"
