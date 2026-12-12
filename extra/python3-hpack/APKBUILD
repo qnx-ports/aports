@@ -1,0 +1,42 @@
+# Alpine-Contributor: Antoine Fontaine <antoine.fontaine@epfl.ch>
+# Alpine-Maintainer: Patrycja Rosa <alpine@ptrcnull.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-hpack
+pkgver=4.2.0
+pkgrel=0
+pkgdesc="HTTP/2 framing layer for Python"
+url="https://python-hyper.org/projects/hpack/en/latest/"
+arch="noarch"
+license="MIT"
+makedepends="
+	python3-setuptools
+	python3-gpep517
+	python3-wheel
+"
+checkdepends="
+	python3-pytest
+	python3-hypothesis
+"
+source="https://files.pythonhosted.org/packages/source/h/hpack/hpack-$pkgver.tar.gz"
+builddir="$srcdir/hpack-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	gpep517 install-wheel --destdir .testenv --prefix '' .dist/*.whl
+	.testenv/bin/python3 -m pytest tests
+}
+
+package() {
+	gpep517 install-wheel --destdir "$pkgdir" \
+		.dist/*.whl
+}
+
+sha512sums="
+fb801284b26343e56a93c1570ff990c6f6c5cc59458b180fd62dd9ba6c0c64a4576cdfba596fa206a1e750c6bf52d397346418f5d16edd664d21d28bb08f13e2  hpack-4.2.0.tar.gz
+"
