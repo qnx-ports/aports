@@ -1,209 +1,211 @@
 # Alpine-Contributor: Marian Buschsieweke <marian.buschsieweke@posteo.net>
-# Alpine-Maintainer: Meng Zhuo <mengzhuo@iscas.ac.cn>
-# Maintainer: Ethan Leir <eleir@qnx.com>
+# Alpine-Contributor: Meng Zhuo <mengzhuo@iscas.ac.cn>
+# Alpine-Maintainer: Lindsay Zhou <i@lin.moe>
+# Maintainer: Deep Chordia <dchordia@qnx.com>
 pkgname=opencv
-pkgver=4.12.0
-pkgrel=1
-pkgdesc="Open source computer vision and machine learning library"
-url="https://opencv.org/"
+pkgver=5.1.0
+_pkgver=${pkgver}_p0
+pkgrel=0
+pkgdesc="Open source Computer Vision and Machine Learning library"
+url="https://docs.opencv.org/5.x/"
 arch="all"
 license="Apache-2.0"
 depends_dev="
-    zlib-dev
-    eigen-dev
-    ffmpeg-dev
-    freetype-dev
-    gst-plugins-base-dev
-    gstreamer-dev
-    harfbuzz-dev
-    egl-headers
-    gles-headers
-    opencl-headers
-    qnx-screen-dev
-    qnx-opencl
-    onetbb-dev
-    openexr-dev
-    openjpeg-dev
-    openjpeg-tools
-    openblas-dev
-    python3-setuptools
     libc++-dev
+    onnxruntime-dev
     "
 makedepends="
     $depends_dev
-    clang
+    zlib-dev
+    eigen-dev
+    ffmpeg-dev
+    gst-plugins-base-dev
+    opencl-headers
+    vulkan-headers
+    onetbb-dev
+    openexr-dev
+    imath-dev
+    libdeflate-dev
+    openjpeg-dev
+    openblas-dev
+    libavif-dev
+    qt6-base-dev
+    protobuf-dev
+    libjpeg-turbo-dev
+    libwebp-dev
+    libpng-dev
+    tiff-dev
+    gstreamer-dev
     cmake
+    ninja
     python3-dev
+    python3-installer
     python3-gpep517
     python3-numpy-dev
     python3-setuptools
     python3-wheel
     "
-_libopencv_aruco_depends="
-    libopencv_objdetect=$pkgver-r$pkgrel
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_core=$pkgver-r$pkgrel
-    libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
+checkdepends="
+    gst-plugins-good
+    gst-plugins-bad
+    gst-libav
+    python3-ml-dtypes
     "
-_libopencv_calib3d_depends="
+_libopencv_calib_depends="
     libopencv_core=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    "
+_libopencv_core_depends="
+    zlib-ng
+    openblas
+    onetbb
     "
 _libopencv_dnn_depends="
     libopencv_core=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
     libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_imgcodecs=$pkgver-r$pkgrel
+    onnxruntime
+    libprotobuf
     "
-_libopencv_face_depends="
-    libopencv_objdetect=$pkgver-r$pkgrel
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
+_libopencv_features_depends="
     libopencv_core=$pkgver-r$pkgrel
+    libopencv_flann=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
-    "
-_libopencv_features2d_depends="
-    libopencv_imgproc=$pkgver-r$pkgrel
-    libopencv_core=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
     "
 _libopencv_flann_depends="
     libopencv_core=$pkgver-r$pkgrel
     "
-_libopencv_highgui_depends="
-    libopencv_imgproc=$pkgver-r$pkgrel
+_libopencv_geometry_depends="
     libopencv_core=$pkgver-r$pkgrel
+    libopencv_flann=$pkgver-r$pkgrel
+    "
+_libopencv_highgui_depends="
+    libopencv_core=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    qt6-base
     "
 _libopencv_imgcodecs_depends="
-    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    libavif
+    libjpeg-turbo
+    libwebp
+    libwebpmux
+    libwebpdemux
+    libpng
+    zlib-ng
+    tiff
     openjpeg
+    openexr-libopenexr
     "
 _libopencv_imgproc_depends="
     libopencv_core=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    zlib-ng
     "
 _libopencv_ml_depends="
     libopencv_core=$pkgver-r$pkgrel
     "
 _libopencv_objdetect_depends="
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
-    libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
     libopencv_flann=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_dnn=$pkgver-r$pkgrel
+    libopencv_features=$pkgver-r$pkgrel
     "
 _libopencv_optflow_depends="
-    libopencv_ximgproc=$pkgver-r$pkgrel
-    libopencv_imgcodecs=$pkgver-r$pkgrel
-    libopencv_video=$pkgver-r$pkgrel
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
-    libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
+    libopencv_flann=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_imgcodecs=$pkgver-r$pkgrel
+    libopencv_features=$pkgver-r$pkgrel
+    libopencv_video=$pkgver-r$pkgrel
+    libopencv_ximgproc=$pkgver-r$pkgrel
     "
 _libopencv_photo_depends="
-    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
     "
 _libopencv_plot_depends="
-    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
     "
-_libopencv_shape_depends="
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
+_libopencv_ptcloud_depends="
     libopencv_core=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
+    libopencv_flann=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_features=$pkgver-r$pkgrel
+    libopencv_video=$pkgver-r$pkgrel
+    "
+_libopencv_stereo_depends="
+    libopencv_core=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
     "
 _libopencv_stitching_depends="
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
-    "
-_libopencv_superres_depends="
-    libopencv_videoio=$pkgver-r$pkgrel
-    libopencv_optflow=$pkgver-r$pkgrel
-    libopencv_video=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
-    libopencv_core=$pkgver-r$pkgrel
-    libopencv_imgcodecs=$pkgver-r$pkgrel
-    libopencv_ximgproc=$pkgver-r$pkgrel
-    libopencv_calib3d=$pkgver-r$pkgrel
     libopencv_flann=$pkgver-r$pkgrel
-    libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_features=$pkgver-r$pkgrel
     "
 _libopencv_tracking_depends="
-    libopencv_video=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
-    libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_video=$pkgver-r$pkgrel
     "
 _libopencv_video_depends="
-    libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_dnn=$pkgver-r$pkgrel
     "
 _libopencv_videoio_depends="
-    libopencv_imgcodecs=$pkgver-r$pkgrel
     libopencv_core=$pkgver-r$pkgrel
-    gst-plugins-base
+    libopencv_imgcodecs=$pkgver-r$pkgrel
+    glib
     gstreamer
-    ffmpeg
-    "
-_libopencv_videostab_depends="
-    libopencv_photo=$pkgver-r$pkgrel
-    libopencv_videoio=$pkgver-r$pkgrel
-    libopencv_video=$pkgver-r$pkgrel
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
-    libopencv_core=$pkgver-r$pkgrel
-    libopencv_imgcodecs=$pkgver-r$pkgrel
-    libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
+    gst-plugins-base
+    ffmpeg-libavcodec
+    ffmpeg-libavformat
+    ffmpeg-libavutil
+    ffmpeg-libswscale
+    ffmpeg-libavdevice
     "
 _libopencv_ximgproc_depends="
+    libopencv_core=$pkgver-r$pkgrel
+    libopencv_geometry=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
     libopencv_imgcodecs=$pkgver-r$pkgrel
     libopencv_video=$pkgver-r$pkgrel
-    libopencv_calib3d=$pkgver-r$pkgrel
-    libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_stereo=$pkgver-r$pkgrel
+    "
+_libopencv_xobjdetect_depends="
     libopencv_core=$pkgver-r$pkgrel
-    libopencv_dnn=$pkgver-r$pkgrel
-    libopencv_features2d=$pkgver-r$pkgrel
-    libopencv_flann=$pkgver-r$pkgrel
+    libopencv_imgproc=$pkgver-r$pkgrel
+    libopencv_imgcodecs=$pkgver-r$pkgrel
     "
 subpackages="
     $pkgname-dbg
     $pkgname-dev
     $pkgname-doc
+    $pkgname-data::noarch
     python3-$pkgname:_py3
     "
 _libs="
-    aruco
-    calib3d
+    calib
     core
     dnn
-    face
-    features2d
+    features
     flann
+    geometry
     highgui
     imgcodecs
     imgproc
@@ -212,49 +214,41 @@ _libs="
     optflow
     photo
     plot
-    shape
+    ptcloud
+    stereo
     stitching
-    superres
     tracking
     video
     videoio
-    videostab
     ximgproc
+    xobjdetect
     "
-
 for _lib in $_libs; do
     subpackages="$subpackages lib${pkgname}_${_lib}:_lib"
     depends="$depends lib${pkgname}_${_lib}=$pkgver-r$pkgrel"
 done
-
-_git_rev=1
-source="${pkgname}-${pkgver}-r${_git_rev}.tar.gz::https://github.com/qnx-ports/opencv/archive/refs/tags/qnx-$pkgver-r$_git_rev.tar.gz
-    https://github.com/opencv/opencv_contrib/archive/$pkgver/opencv_contrib-$pkgver.tar.gz
-    "
-builddir="$srcdir/$pkgname-qnx-$pkgver-r${_git_rev}"
-# Tests require human interaction
-# net required to download a data file (face_landmark_model.dat)
-#
-# There are also a number of known strtod conversion issues,
-# issues due to an unsupported highgui module and a few issues
-# that may have been solved with the switch to clang.
-options="net !check"
+source="https://github.com/qnx-ports/opencv/archive/refs/tags/qnx-$_pkgver.tar.gz
+        https://github.com/opencv/opencv_contrib/archive/$pkgver/opencv_contrib-$pkgver.tar.gz
+        https://github.com/opencv/opencv_extra/archive/$pkgver/opencv_extra-$pkgver.tar.gz
+        0001-opencv_contrib_patch
+        "
+builddir="$srcdir/$pkgname-qnx-$_pkgver"
 
 prepare() {
-    default_prepare
+    cp -r "$srcdir/opencv_extra-$pkgver/testdata/viz" \
+          "$srcdir/opencv_extra-$pkgver/testdata/cv"
 
+    (cd "$srcdir"/opencv_contrib-$pkgver && patch ${patch_args:--p1} -i "$srcdir/0001-opencv_contrib_patch")
+
+    rm -rf "$builddir/modules/ml"
     cd "$srcdir/opencv_contrib-$pkgver"/modules
-    # Only use modules that we care about
     mv \
-        aruco \
-        face \
-        tracking \
+        ml \
         optflow \
         plot \
-        shape \
-        superres \
-        videostab \
+        tracking \
         ximgproc \
+        xobjdetect \
         "$builddir"/modules/
 }
 
@@ -265,47 +259,40 @@ build() {
         ;;
     esac
 
-    # reduce size of debug syms
+    # -g1 keeps opencv-dbg small while preserving stack-trace line info;
+    # abuild strips symbols out of the main runtime packages automatically.
     CFLAGS="$CFLAGS -g1" CXXFLAGS="$CXXFLAGS -g1" \
     LDFLAGS="$LDFLAGS -lz" \
     CC=clang CXX=clang++ \
-    cmake3.5 -B build \
+    cmake -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_INSTALL_LIBDIR=lib \
-        -DENABLE_BUILD_HARDENING=OFF \
-        -DENABLE_THIN_LTO=$lto \
-        -DWITH_OPENCL=ON \
-        -DWITH_OPENGL=ON \
-        -DWITH_TBB=ON \
-        -DWITH_VULKAN=OFF \
-        -DWITH_QT=OFF \
-        -DWITH_ADE=OFF \
-        -DWITH_opencv_gapi=OFF \
-        -DWITH_IPP=OFF \
-        -DBUILD_WITH_DEBUG_INFO=ON \
-        -DBUILD_TESTS=OFF \
-        -DBUILD_PERF_TESTS=OFF \
-        -DBUILD_EXAMPLES=OFF \
-        -DINSTALL_C_EXAMPLES=OFF \
-        -DINSTALL_PYTHON_EXAMPLES=OFF \
-        -DOPENCV_SKIP_PYTHON_LOADER=OFF \
-        -DOPENCV_GENERATE_PKGCONFIG=ON \
-        -DOPENCV_ENABLE_NONFREE=OFF \
-        -DOPENCV_GENERATE_SETUPVARS=OFF \
-        -DEIGEN_INCLUDE_PATH=/usr/include/eigen3 \
-        -DEIGEN_WORLD_VERSION=3 \
-        -DEIGEN_MAJOR_VERSION=5 \
-        -DEIGEN_MINOR_VERSION=0 \
-        -DEIGEN_PATCH_VERSION=1 \
         -DCMAKE_SKIP_INSTALL_RPATH=ON \
-        -DPYTHON3_INCLUDE_PATH=/usr/include/python3.14 \
-        -DOPENCV_PYTHON3_INSTALL_PATH=lib/python3.14/site-packages \
-        -DOPENCV_PYTHON3_VERSION=3.14 \
-        -DOPENBLAS_LIBRARIES=/usr/lib/libopenblas.so \
-        -DLAPACK_LIBRARIES=/usr/lib/libopenblas.so \
+        -DOPENCL_INCLUDE_DIR=/usr/include \
+        -DWITH_VULKAN=ON \
+        -DWITH_QT=ON \
+        -DWITH_TBB=ON \
+        -DWITH_IPP=OFF \
+        -DWITH_KLEIDICV=OFF \
+        -DBUILD_TESTS=ON \
+        -DBUILD_PERF_TESTS=OFF \
+        -DOPENCV_GENERATE_PKGCONFIG=ON \
+        -DOPENCV_GENERATE_SETUPVARS=OFF \
+        -DPYTHON3_EXECUTABLE=/usr/bin/python3 \
+        -DSKIP_OPENBLAS_PACKAGE=ON \
+        -DWITH_VA=OFF \
+        -DWITH_VA_INTEL=OFF \
+        -DWITH_VTK=OFF \
+        -DWITH_V4L=OFF \
+        -DWITH_OBSENSOR=OFF \
+        -DWITH_ONNXRUNTIME=ON \
+        -DDOWNLOAD_ONNXRUNTIME=OFF \
+        -DONNXRUNTIME_PREFER_STATIC=OFF \
+        -DBUILD_PROTOBUF=OFF \
+        -DPROTOBUF_UPDATE_FILES=ON \
         $extra_cmake_flags
-    cmake3.5 --build build
+    cmake --build build
 
     cd modules/python/package
     gpep517 build-wheel \
@@ -314,84 +301,127 @@ build() {
 }
 
 check() {
-    cd build
-    ctest3.5
+    # -L Accuracy: run unit tests only (skip Performance/Sanity labels).
+
+    # Supply data and samples directory path via environment variables
+    export OPENCV_TEST_DATA_PATH="$srcdir/opencv_extra-$pkgver/testdata"
+    export OPENCV_SAMPLES_DATA_PATH="$builddir/samples/data"
+
+    # Skip OBJ/PLY ASCII float round-trip checks: QNX libc strtof/strtod has a
+    # 1-ULP rounding drift that fails strict NORM_INF <= 0 comparisons.
+    _skip="PointCloud.LoadPointCloudObj"
+    _skip="$_skip:PointCloud.LoadObjNoNormals"
+    _skip="$_skip:PointCloud.LoadSaveMeshObj"
+    _skip="$_skip:PointCloud/PlyTest.LoadSaveMesh/2"
+    _skip="$_skip:PointCloud/PlyTest.LoadSaveMesh/4"
+    _skip="$_skip:PointCloud/PlyTest.LoadSaveMesh/5"
+
+    # Skip dnn test due to failures in the upstream copyToTensor path.
+    local _ctest_exclude='^opencv_test_dnn$'
+
+    # Skip dnn test due to failures in the upstream copyToTensor path.
+    # Skip imgcodecs and videoio test on aarch64 due to libaom-backed AVIF crashes.
+    if [ "$CARCH" = "aarch64" ]; then
+        _ctest_exclude='^opencv_test_(imgcodecs|dnn|videoio)$'
+    else
+        # Note: Failures in this block are observed in aarch64 as well but we are skipping entire tests
+        # for imgcodecs and videoio hence keep specific skips here
+
+        # Skip PNG/TIFF compression size checks on x86_64: system zlib-ng produces valid but
+        # slightly different DEFLATE byte sizes than classic zlib hardcoded by upstream.
+        _skip="$_skip:Imgcodecs_Png_Encode.params/*"
+        _skip="$_skip:Imgcodecs_Png_ImwriteFlags.compression_level/*"
+        _skip="$_skip:Imgcodecs_Tiff/Imgcodecs_Tiff_compress_level.normal/*"
+
+        # Skip H.264/H.265 videoio tests on x86_64: QNX FFmpeg/GStreamer packages omit patent-encumbered
+        # H.264/HEVC encoders/decoders, causing unguarded decoder/encoder fails and 30s preroll timeouts.
+        _skip="$_skip:videoio_ffmpeg_encoder_props.no_regression_without_properties"
+        _skip="$_skip:videoio_gstreamer_encoder_props.fourcc_path_encodes"
+        _skip="$_skip:Media.audio/mp4_1CN_GSTREAMER"
+        _skip="$_skip:videoio_encapsulate.write/0"
+        _skip="$_skip:videoio_encapsulate.write/1"
+        _skip="$_skip:videoio_encapsulate.write/16"
+        _skip="$_skip:videoio_encapsulate.write/19"
+        _skip="$_skip:videoio/VideoCaptureAPITests.mp4_orientation_default_auto/FFMPEG"
+        _skip="$_skip:videoio/VideoCaptureAPITests.mp4_orientation_forced/FFMPEG"
+        _skip="$_skip:videoio/VideoCaptureAPITests.mp4_orientation_switch/FFMPEG"
+        _skip="$_skip:videoio/videowriter_acceleration.write/mkv_H264_GSTREAMER_NONE_MAT"
+        _skip="$_skip:videoio/videowriter_acceleration.write/mkv_H264_GSTREAMER_ANY_MAT"
+        _skip="$_skip:videoio/stream_capture.read/h264_FFMPEG"
+        _skip="$_skip:videoio/stream_capture.read/h265_FFMPEG"
+        _skip="$_skip:videoio/stream_capture_ffmpeg.raw/h264"
+        _skip="$_skip:videoio/stream_capture_ffmpeg.raw/h265"
+        _skip="$_skip:videoio/PreciseSeekingTest.seek_nonInteger_fps_frame_accurate/FFMPEG"
+    fi
+
+    # Preload libonnxruntime.so so static init in onnxruntime's cpuid_info.cc
+    # does not crash before libc++ initializes std::cerr.
+    QT_QPA_PLATFORM=offscreen \
+    GTEST_FILTER="-$_skip" \
+    LD_PRELOAD=/usr/lib/libonnxruntime.so \
+        ctest --test-dir build -L Accuracy -E "$_ctest_exclude" -j1
+
+    # Python bindings tests in isolated .testenv
+    python3 -m venv --clear --without-pip --system-site-packages .testenv
+    .testenv/bin/python3 -m installer .dist/*.whl
+
+    QT_QPA_PLATFORM=offscreen \
+    LD_PRELOAD=/usr/lib/libonnxruntime.so \
+    LD_LIBRARY_PATH="$builddir/build/lib:${LD_LIBRARY_PATH}" \
+    PYTHONPATH="$builddir"/build/python_loader \
+        .testenv/bin/python3 modules/python/test/test.py --repo "$builddir"
 }
 
 package() {
     python3 -m installer -d "$pkgdir" \
         .dist/*.whl
-    DESTDIR="$pkgdir" cmake3.5 --install build
-    python3 -m compileall -fq "$pkgdir"/usr/lib/python*
-
-    # opencv's python metainfo names it "opencv", as expected.
-    # however, people usually don't use this, they use
-    # https://github.com/opencv/opencv-python
-    # which is installed with "pip install opencv-python", is
-    # exactly the same thing, and is named differently.
-    # so, to be satisfied with a system dependency, it has to follow
-    # that same name.
-    # we can trick pip into thinking both are installed by just copying the
-    # dist-info and changing the name.
-    # the name of the .dist-info must be normalized according to the python packaging spec:
-    # https://packaging.python.org/en/latest/specifications/recording-installed-packages/#the-dist-info-directory
+    DESTDIR="$pkgdir" cmake --install build
+    rm -f "$pkgdir"/usr/lib/libonnxruntime.so*
+    python3 -m compileall -fq -s "$pkgdir" "$pkgdir"/usr/lib/python*
+    # Alias "opencv" dist-info as "opencv-python" so pip / importlib.metadata
+    # satisfy dependencies on "opencv-python" using the system package.
     cd "$pkgdir"/usr/lib/python*/site-packages
-    cp -r opencv-*.dist-info opencv_python-$pkgver.dist-info
+    cp -r opencv-*.dist-info opencv_python-"$pkgver".dist-info
     sed -i \
         -e "s|Name: opencv|Name: opencv-python|" \
-        opencv_python-$pkgver.dist-info/METADATA
+        opencv_python-"$pkgver".dist-info/METADATA
 }
 
-samples() {
-    pkgdesc="OpenCV Samples"
-    depends="$pkgname=$pkgver-r$pkgrel"
-    amove usr/share/opencv4/samples
+dev() {
+	default_dev
+	amove usr/share/opencv5/valgrind*.supp
+}
+
+data() {
+	pkgdesc="$pkgdesc (cascade classifier data)"
+	amove usr/share/opencv5/haarcascades \
+		usr/share/opencv5/lbpcascades
 }
 
 _py3() {
     pkgdesc="$pkgdesc (python modules)"
     depends="
+        $pkgname=$pkgver-r$pkgrel
         python3-numpy
-        libopencv_aruco=$pkgver-r$pkgrel
-        libopencv_calib3d=$pkgver-r$pkgrel
-        libopencv_core=$pkgver-r$pkgrel
-        libopencv_dnn=$pkgver-r$pkgrel
-        libopencv_face=$pkgver-r$pkgrel
-        libopencv_features2d=$pkgver-r$pkgrel
-        libopencv_flann=$pkgver-r$pkgrel
-        libopencv_highgui=$pkgver-r$pkgrel
-        libopencv_imgcodecs=$pkgver-r$pkgrel
-        libopencv_imgproc=$pkgver-r$pkgrel
-        libopencv_ml=$pkgver-r$pkgrel
-        libopencv_objdetect=$pkgver-r$pkgrel
-        libopencv_optflow=$pkgver-r$pkgrel
-        libopencv_photo=$pkgver-r$pkgrel
-        libopencv_plot=$pkgver-r$pkgrel
-        libopencv_shape=$pkgver-r$pkgrel
-        libopencv_stitching=$pkgver-r$pkgrel
-        libopencv_tracking=$pkgver-r$pkgrel
-        libopencv_video=$pkgver-r$pkgrel
-        libopencv_videoio=$pkgver-r$pkgrel
-        libopencv_ximgproc=$pkgver-r$pkgrel
         "
-
     amove usr/lib/python3.*
 }
 
 _lib() {
     pkgdesc="$pkgdesc ($subpkgname library)"
-    depends="libc++ zlib onetbb $(getvar "_${subpkgname}_depends")"
-
+    depends="libc++ $(getvar "_${subpkgname}_depends")"
     amove usr/lib/$subpkgname.so.*
 }
 
 # Print value of the specified variable, or the default if empty or not defined.
 # From https://github.com/alpinelinux/aports/blob/3d4f2edabc7cca3a16b88a2d3795f584ae40aff5/main/nginx/APKBUILD
 getvar() {
-	eval "printf '%s\n' \"\${$1:-$2}\""
+    eval "printf '%s\n' \"\${$1:-$2}\""
 }
 
 sha512sums="
-17103ce884b562c1d46796b3e45a41b506c676398e3c57091ce0e102de19432f60b4a6092dfebccad10198c097c773c0d765be63ae61087a27be7ec7ba2cad51  opencv-4.12.0-r1.tar.gz
-574121ca57328671741413df91fbf600cc04bb9a9beeacfb7bc20c15b2b4e8c9e031df30aafbcc34f82d85edfb098e5d008a744f4e6d833d6e47537a042045c6  opencv_contrib-4.12.0.tar.gz
+05ff7a303ece0ee661ae84438c74f8b1d89f59abc76de6595d823b43d0395f6da895046cd665501992b1ada18b40c6ff0066add1735a1a80b7113d919e602c90  qnx-5.1.0_p0.tar.gz
+f9d7327fdb17ff86243c2942c6365c27a6672218a8c8e7520ea1a9b6a47633f5d5fe6ab479ea8e6ec126cec981fc5725f77b9712f9f8ebc066f296b3d9f6f147  opencv_contrib-5.1.0.tar.gz
+87d8b84f44d82132264a06b577532edfa3a1e5627617993f47fbe8e5705e316d617957cad6da24f8f26fc1b9a933e0540174286133cf265deaf193c67357ca05  opencv_extra-5.1.0.tar.gz
+bbd1fd80ae6d1f426bb2c54905061996814c599e848a147d0492b0fb24a18be66ab25d59987422dbb4d3094af5a4729a6c504d92d3d3839aaafc3bda7d0055b1  0001-opencv_contrib_patch
 "
