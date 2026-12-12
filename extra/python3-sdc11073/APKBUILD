@@ -1,0 +1,36 @@
+# Maintainer: Jemima Manwana <172027668+jemimamanwana@users.noreply.github.com>
+pkgname=python3-sdc11073
+pkgver=3.0.0
+pkgrel=0
+pkgdesc="Pure Python implementation of IEEE 11073 SDC (service-oriented device connectivity)"
+url="https://github.com/Draegerwerk/sdc11073"
+arch="noarch"
+license="MIT"
+depends="python3 python3-aiohttp python3-ifaddr python3-lxml"
+makedepends="python3-gpep517 python3-hatchling"
+source="https://files.pythonhosted.org/packages/source/s/sdc11073/sdc11073-$pkgver.tar.gz
+	hatchling-build.patch
+	"
+builddir="$srcdir/sdc11073-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	# The sdist ships no tests (they are in the git repo and need a network); check that
+	# the installed package and its dependencies import.
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -c 'import sdc11073.provider, sdc11073.consumer, sdc11073.wsdiscovery; print("import OK")'
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+sha512sums="
+88d94d771fa7853d4e1f340999e32c91b220118b6c877bf796ebe13ef060fd0bfaf6b90656d84c03095d23dedf71f945d812250fdf9dfb4f2a075f80a9ec5139  sdc11073-3.0.0.tar.gz
+600ca19c67cae1706bbef4a6efcac7dc8ef531537e8d62b38f21b173002708b91235b2de9a755ea3f0a4b82b233bf7f55da2276533778938242fa7cf1d54bfdb  hatchling-build.patch
+"

@@ -1,0 +1,16 @@
+Build with hatchling instead of uv_build.
+
+uv_build (Rust) isn't packaged for QNX; hatchling is (extra/python3-hatchling)
+and finds the src/sdc11073 package by itself.
+
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,6 +1,6 @@
+ [build-system]
+-requires = ["uv_build>=0.11.0,<0.12"]
+-build-backend = "uv_build"
++requires = ["hatchling"]
++build-backend = "hatchling.build"
+ 
+ [project]
+ name = "sdc11073"
