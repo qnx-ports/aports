@@ -1,0 +1,54 @@
+# Alpine-Contributor: Justin Berthault <justin.berthault@zaclys.net>
+# Alpine-Maintainer:
+# Maintainer:
+pkgname=python3-pyserial
+pkgver=3.5
+pkgrel=0
+pkgdesc="Multiplatform Serial Port Module for Python"
+url="https://github.com/pyserial/pyserial"
+arch="noarch"
+license="BSD-3-Clause"
+depends="python3"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	"
+checkdepends="python3-pytest"
+source="https://files.pythonhosted.org/packages/source/p/pyserial/pyserial-$pkgver.tar.gz
+	0001-Replace-deprecated-unittest.findTestCases-function.patch
+	0002-list_ports_posix-add-QNX.patch
+	"
+builddir="$srcdir/pyserial-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest
+}
+
+package() {
+	local pyver
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+
+	# provide access to tools
+	mkdir -p "$pkgdir"/usr/bin
+	pyver="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
+	for app in miniterm.py list_ports.py; do
+		chmod +x "$pkgdir"/usr/lib/python$pyver/site-packages/serial/tools/$app
+		ln -s \
+		    /usr/lib/python$pyver/site-packages/serial/tools/$app \
+		    "$pkgdir"/usr/bin/$app
+	done
+}
+
+sha512sums="
+c8df5e50d952d5a6dcf1d9253a6ba953e9763c545a867da66c22c90dfa015aba0194f2a8f29a229d0a5f4dc8bfeeaaab8bcfda4066ed78a18b151bc05e6ae327  pyserial-3.5.tar.gz
+d590a7367bd478a67e6bcaf9346e5c9d332a3c77c260b69e322b66227c76448721baaf7e229c7fdc098155f488dc671b77a65cceb66fbe16d94e003385f110d5  0001-Replace-deprecated-unittest.findTestCases-function.patch
+96853769150d81ceaf2eb0a3e1df3be15b05dabfb17c676fa82b43d652142bd10b207132884e73e5971f9ba1409f30d72db46eeaeacec89a1f019a094aa1949e  0002-list_ports_posix-add-QNX.patch
+"
