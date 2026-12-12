@@ -1,0 +1,53 @@
+# Contributor: Rasmus Thomsen <oss@cogitri.dev>
+# Contributor: Patrycja Rosa <alpine@ptrcnull.me>
+pkgname=libcroco
+pkgver=0.6.13
+pkgrel=0
+pkgdesc="CSS2 parsing and manipulation library"
+url="https://gitlab.gnome.org/GNOME/libcroco"
+arch="all"
+license="LGPL-2.1-or-later"
+depends="glib libxml2"
+makedepends="
+	autoconf
+	automake
+	gettext-dev
+	glib-dev
+	libtool
+	libxml2-dev
+	"
+subpackages="
+	$pkgname-dbg
+	$pkgname-dev
+	$pkgname-doc
+	"
+source="https://download.gnome.org/sources/libcroco/${pkgver%.*}/libcroco-$pkgver.tar.xz
+	"
+builddir="$srcdir/libcroco-$pkgver"
+
+build() {
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--prefix=/usr \
+		--sysconfdir=/etc \
+		--mandir=/usr/share/man \
+		--infodir=/usr/share/info \
+		--localstatedir=/var \
+		--disable-static \
+		--disable-gtk-doc
+	make
+}
+
+check() {
+	make check
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
+
+
+sha512sums="
+038a3ac9d160a8cf86a8a88c34367e154ef26ede289c93349332b7bc449a5199b51ea3611cebf3a2416ae23b9e45ecf8f9c6b24ea6d16a5519b796d3c7e272d4  libcroco-0.6.13.tar.xz
+"
