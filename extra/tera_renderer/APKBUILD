@@ -1,0 +1,35 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgver=0.2.1_p0
+pkgname=tera_renderer
+pkgrel=0
+pkgdesc="Tera-based renderer for acados templated code"
+url="https://github.com/acados/tera_renderer"
+arch="all"
+license="NOASSERTION"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/tera_renderer/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-qnx-$pkgver"
+makedepends="
+    qnx-fs-notify-dev
+    qnx-io-sock-dev
+    rust
+"
+
+prepare() {
+    default_prepare
+
+    CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
+}
+
+build() {
+    CARGO_PROFILE_RELEASE_LTO=false \
+    CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 \
+    cargo build --verbose --release --locked
+}
+
+package() {
+    install -Dm755 target/release/t_renderer "$pkgdir"/usr/bin/t_renderer
+}
+
+sha512sums="
+1a3f2852bd8cc543538eab55137ce8abaa819e1986b172518cd92f2c74e045b57f71945317712fc8212773a3e2e5657c2e7776713b772c98e08a3196beca8fb1  tera_renderer-0.2.1_p0.tar.gz
+"
