@@ -8,6 +8,8 @@ url="https://github.com/pantor/ruckig"
 arch="all"
 license="MIT"
 
+# qnx-build-and-tests.patch is upstream commit 4b30fdc (pantor/ruckig#274).
+# Drop it once a ruckig release after 0.19.4 includes 4b30fdc.
 source="$pkgname-$pkgver.tar.gz::https://github.com/pantor/ruckig/archive/refs/tags/v$pkgver.tar.gz
 	qnx-build-and-tests.patch
 "
