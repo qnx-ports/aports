@@ -1,27 +1,24 @@
 # Alpine-Contributor: prspkt <prspkt@protonmail.com>
 # Alpine-Maintainer: prspkt <prspkt@protonmail.com>
-# Maintainer: Ethan Leir <eleir@qnx.com>
+# Maintainer: Deep Chordia <dchordia@qnx.com>
 pkgname=brotli
-pkgver=1.1.0
-pkgrel=1
+pkgver=1.2.1
+pkgrel=0
 pkgdesc="Brotli compression format"
 arch="all"
 license="MIT"
 url="https://github.com/google/brotli"
 makedepends_build="cmake ninja"
 depends=""
-subpackages="${pkgname}-static ${pkgname}-dev"
+subpackages="${pkgname}-static ${pkgname}-dev ${pkgname}-doc"
 if [ -z "$BOOTSTRAP" ]; then
     makedepends_host="python3-dev python3-gpep517 python3-setuptools python3-wheel"
     subpackages="$subpackages python3-$pkgname:py3"
 fi
 source="${pkgname}-${pkgver}.tar.gz::https://github.com/google/brotli/archive/refs/tags/v${pkgver}.tar.gz"
-sha512sums="
-6eb280d10d8e1b43d22d00fa535435923c22ce8448709419d676ff47d4a644102ea04f488fc65a179c6c09fee12380992e9335bad8dfebd5d1f20908d10849d9  brotli-1.1.0.tar.gz
-"
 
 build() {
-    mkdir build
+    mkdir -p build
     cmake_shared_args="-DCMAKE_INSTALL_PREFIX=/usr \
                     -DCMAKE_STAGING_PREFIX=/usr \
                     -DCMAKE_BUILD_TYPE=Release \
@@ -58,6 +55,17 @@ build() {
     fi
 }
 
+check() {
+	ctest --test-dir build/shared
+
+	if [ -z "$BOOTSTRAP" ]; then
+		python3 -m venv --clear --without-pip --system-site-packages .testenv
+		.testenv/bin/python3 -m installer .dist/*.whl
+		cd python
+		../.testenv/bin/python3 -m unittest discover -v -p '*_test.py'
+	fi
+}
+
 package() {
     DESTDIR=${pkgdir} ninja -C build/static install
     DESTDIR=${pkgdir} ninja -C build/shared install
@@ -72,3 +80,7 @@ py3() {
 
     amove usr/lib/python3*
 }
+
+sha512sums="
+460591287d428c8b5a8a2766b5b424d14501fcda12c7118b8f3cc4bfae44b90ac75ca156557f07b6e22542612724d904533e5f70019be07dbbb604c46f03ab69  brotli-1.2.1.tar.gz
+"
