@@ -22,6 +22,7 @@ makedepends="
 checkdepends="python3-pytest"
 source="$_pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/uv/archive/refs/tags/qnx-$pkgver.tar.gz"
 builddir="$srcdir/$_pkgname-qnx-$pkgver"
+options="net"
 
 prepare() {
 	default_prepare
