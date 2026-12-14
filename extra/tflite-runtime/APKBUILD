@@ -97,8 +97,9 @@ build() {
     done
 
     # Reduce size of debug syms
-    CFLAGS="$CFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir" \
-    CXXFLAGS="$CXXFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir -Wno-c2y-extensions" \
+    # -fclang-abi-compat=17 because of https://github.com/abseil/abseil-cpp/issues/1747
+    CFLAGS="$CFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir -fclang-abi-compat=17" \
+    CXXFLAGS="$CXXFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir -Wno-c2y-extensions -fclang-abi-compat=17" \
     CC=clang CXX=clang++ \
     cmake3.5 -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
