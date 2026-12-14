@@ -3,8 +3,8 @@
 # Alpine-Maintainer: Lindsay Zhou <i@lin.moe>
 # Maintainer: Deep Chordia <dchordia@qnx.com>
 pkgname=opencv
-pkgver=5.1.0
-_pkgver=${pkgver}_p0
+pkgver=5.1.0_p0
+_pkgver="${pkgver%_p*}"
 pkgrel=0
 pkgdesc="Open source Computer Vision and Machine Learning library"
 url="https://docs.opencv.org/5.x/"
@@ -227,21 +227,21 @@ for _lib in $_libs; do
     subpackages="$subpackages lib${pkgname}_${_lib}:_lib"
     depends="$depends lib${pkgname}_${_lib}=$pkgver-r$pkgrel"
 done
-source="https://github.com/qnx-ports/opencv/archive/refs/tags/qnx-$_pkgver.tar.gz
-        https://github.com/opencv/opencv_contrib/archive/$pkgver/opencv_contrib-$pkgver.tar.gz
-        https://github.com/opencv/opencv_extra/archive/$pkgver/opencv_extra-$pkgver.tar.gz
+source="https://github.com/qnx-ports/opencv/archive/refs/tags/qnx-$pkgver.tar.gz
+        https://github.com/opencv/opencv_contrib/archive/$_pkgver/opencv_contrib-$_pkgver.tar.gz
+        https://github.com/opencv/opencv_extra/archive/$_pkgver/opencv_extra-$_pkgver.tar.gz
         0001-opencv_contrib_patch
         "
-builddir="$srcdir/$pkgname-qnx-$_pkgver"
+builddir="$srcdir/$pkgname-qnx-$pkgver"
 
 prepare() {
-    cp -r "$srcdir/opencv_extra-$pkgver/testdata/viz" \
-          "$srcdir/opencv_extra-$pkgver/testdata/cv"
+    cp -r "$srcdir/opencv_extra-$_pkgver/testdata/viz" \
+          "$srcdir/opencv_extra-$_pkgver/testdata/cv"
 
-    (cd "$srcdir"/opencv_contrib-$pkgver && patch ${patch_args:--p1} -i "$srcdir/0001-opencv_contrib_patch")
+    (cd "$srcdir"/opencv_contrib-$_pkgver && patch ${patch_args:--p1} -i "$srcdir/0001-opencv_contrib_patch")
 
     rm -rf "$builddir/modules/ml"
-    cd "$srcdir/opencv_contrib-$pkgver"/modules
+    cd "$srcdir/opencv_contrib-$_pkgver"/modules
     mv \
         ml \
         optflow \
