@@ -32,7 +32,7 @@ build() {
 
 check() {
 	cd build
-	ctest -j4 --output-on-failure
+	ctest -j"$JOBS" --output-on-failure
 }
 
 package() {
