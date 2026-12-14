@@ -18,11 +18,8 @@ depends="
 	pango
 	"
 depends_dev="fribidi-dev glib-dev gtk4-dev"
-makedepends="
-	fribidi-dev
-	glib-dev
+makedepends="$depends_dev
 	gobject-introspection-dev
-	gtk4-dev
 	meson
 	ninja
 	sassc
