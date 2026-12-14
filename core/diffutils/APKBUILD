@@ -12,8 +12,8 @@ source="https://mirror.csclub.uwaterloo.ca/gnu/diffutils/diffutils-$pkgver.tar.x
         fix-qnx.patch"
 
 build() {
-        CFLAGS="$CFLAGS -DSA_RESTART=0" \
-        CXXFLAGS="$CXXFLAGS -DSA_RESTART=0" \
+        CFLAGS="$CFLAGS -DSA_RESTART=0 -D_FORTIFY_SOURCE=0" \
+        CXXFLAGS="$CXXFLAGS -DSA_RESTART=0 -D_FORTIFY_SOURCE=0" \
         ./configure \
                 --build=$CBUILD \
                 --host=$CHOST \

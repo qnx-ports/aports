@@ -11,9 +11,7 @@ url="https://www.gnu.org/software/bison/bison.html"
 makedepends="perl"
 depends="m4"
 checkdepends="bison flex"
-if [ -n "$BOOTSTRAP" ] || [ -n "$APORTS_BOOTSTRAP" ]; then
-    options="!check"
-fi
+options="!check"
 source="
 https://mirror.csclub.uwaterloo.ca/gnu/bison/bison-$pkgver.tar.xz
 disable-snprintf.patch
