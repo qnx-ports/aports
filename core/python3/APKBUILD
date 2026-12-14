@@ -1,7 +1,8 @@
 # Maintainer: Leo Shen <yishen@qnx.com>
 pkgname=python3
-pkgver=3.14.7
+pkgver=3.14.11
 _basever=${pkgver%.*}
+_patchlevel=0
 pkgrel=0
 pkgdesc="High-level scripting language"
 url="https://www.python.org/"
@@ -12,12 +13,11 @@ makedepends="$depends_dev make pkgconf pkgconf-dev"
 license="PSF-2.0"
 provides="python"
 subpackages="$pkgname-doc $pkgname-dev $pkgname-tests::noarch"
-source="https://www.python.org/ftp/python/$pkgver/Python-$pkgver.tar.xz
-fix-qnx-python.patch
-fix-locale.patch
-EXTERNALLY-MANAGED
+source="https://github.com/qnx-ports/cpython/archive/refs/tags/qnx-v${pkgver}_p$_patchlevel.tar.gz
+    0001-SC_IOV.patch
+    EXTERNALLY-MANAGED
 "
-builddir="$srcdir/Python-$pkgver"
+builddir="$srcdir/cpython-qnx-v${pkgver}_p$_patchlevel"
 
 build() {
     if [[ $CBUILD = $CHOST ]]; then
@@ -32,8 +32,6 @@ build() {
     # Searches for timerfd_gettime() which we don't support.
     ./configure \
         ac_cv_header_sys_timerfd_h=no \
-        --build=$CBUILD \
-        --host=$CHOST \
         --prefix=/usr \
         --enable-loadable-sqlite-extensions \
         --without-ensurepip \
@@ -60,8 +58,7 @@ tests() {
 }
 
 sha512sums="
-3d4e2e2f983b320dec47005c408d7178d3656a6de0c4430ce21514797174b972f461200898b25d3dfac2a455019ef87e45d0fb2bb6ec2ca887124d10037a2a07  Python-3.14.7.tar.xz
-b35bc220614914ac25044d24b24c403277d1b6468c7a2a77f24ecf489aedad56b43d90739fc94ef150778447befd3e92aa056e325e35e9a5a806a2664e438995  fix-qnx-python.patch
-34bbe68d8ada58e8feb58e9a246ce6a778a8ee230806c595ede914c2dc8a9a714328a158325b19b2b56e406d575b712ceb46e7acb5fdd2466933011b76acc29d  fix-locale.patch
+c2a4f7192bb72c6d8983df498be994e8398dbe02f7ca26c47f9935e52fef1a5d2bddd541052611e846ec5ffdd009cc0fb535759a3b291eb4f8f35261b4a339ca  qnx-v3.14.11_p0.tar.gz
+87ffd7a3f77d240dd7508953134f9bb327d21750eccf2bb36b0d8bdc54d95a0a20d1a13acaa256d4f7942908c4aafcf7295e3b0669d2a5f6c21a4ec8a585c4ee  0001-SC_IOV.patch
 48c2b2c42c8cd8f1071f75149556648a6bdf756a9946a6760de0eadeee9ae53c08b5a2dc9d131a8f7b734128386fd4ae7d71cdbdb53dadbd00443bfafd33639b  EXTERNALLY-MANAGED
 "
