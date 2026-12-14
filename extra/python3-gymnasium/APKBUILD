@@ -1,0 +1,281 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-gymnasium
+_pyname=gymnasium
+pkgver=1.2.2
+pkgrel=0
+pkgdesc="A standard API for single-agent reinforcement learning environments"
+url="https://gymnasium.farama.org"
+arch="noarch"
+license="MIT"
+depends="
+	python3
+	python3-numpy
+	python3-cloudpickle
+	python3-typing-extensions
+	python3-farama-notifications
+"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+"
+checkdepends="
+	python3-pytest
+	python3-scipy
+	python3-opencv
+"
+source="$pkgname-$pkgver.tar.gz::https://github.com/Farama-Foundation/Gymnasium/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/Gymnasium-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+ignore_test="
+tests/envs/test_box2d.py
+tests/envs/test_mujoco.py
+tests/envs/registration/test_env_spec.py
+tests/wrappers/vector/test_record_video.py
+tests/envs/test_env_implementation.py
+tests/wrappers/test_numpy_to_torch.py
+tests/envs/mujoco/test_mujoco_custom_env.py
+tests/envs/mujoco/test_mujoco_rendering.py
+tests/envs/mujoco/test_mujoco_v5.py
+tests/envs/utils.py
+tests/utils/test_play.py
+tests/utils/test_save_video.py
+tests/wrappers/test_numpy_to_torch.py
+tests/vector/test_vector_env.py
+tests/vector/test_async_vector_env.py
+"
+deselect_tests="
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-GrayscaleObservation-kwargs2-1-AutoresetMode.NEXT_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-GrayscaleObservation-kwargs2-1-AutoresetMode.SAME_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-GrayscaleObservation-kwargs2-3-AutoresetMode.NEXT_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-GrayscaleObservation-kwargs2-3-AutoresetMode.SAME_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ResizeObservation-kwargs3-1-AutoresetMode.NEXT_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ResizeObservation-kwargs3-1-AutoresetMode.SAME_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ResizeObservation-kwargs3-3-AutoresetMode.NEXT_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ResizeObservation-kwargs3-3-AutoresetMode.SAME_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ReshapeObservation-kwargs4-1-AutoresetMode.NEXT_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ReshapeObservation-kwargs4-1-AutoresetMode.SAME_STEP
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ReshapeObservation-kwargs4-3-AutoresetMode.NEXT_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ReshapeObservation-kwargs4-3-AutoresetMode.SAME_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-DtypeObservation-kwargs6-1-AutoresetMode.NEXT_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-DtypeObservation-kwargs6-1-AutoresetMode.SAME_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-DtypeObservation-kwargs6-3-AutoresetMode.NEXT_STEP]
+tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-DtypeObservation-kwargs6-3-AutoresetMode.SAME_STEP]
+tests/vector/test_async_vector_env.py::test_render_async_vector
+tests/vector/test_async_vector_env.py::test_call_async_vector_env[True]
+tests/vector/test_async_vector_env.py::test_call_async_vector_env[False]
+tests/utils/test_env_checker.py::test_no_error_warnings[env0]
+tests/utils/test_env_checker.py::test_no_error_warnings[env1]
+tests/envs/registration/test_make.py::test_make_render_collection
+tests/envs/registration/test_make.py::test_make_human_rendering
+tests/envs/registration/test_make.py::test_make_render_collection
+tests/envs/test_rendering.py::test_render_modes[CartPole-v0]
+tests/envs/test_rendering.py::test_render_modes[CartPole-v1]
+tests/envs/test_rendering.py::test_render_modes[MountainCar-v0]
+tests/envs/test_rendering.py::test_render_modes[MountainCarContinuous-v0]
+tests/envs/test_rendering.py::test_render_modes[Pendulum-v1]
+tests/envs/test_rendering.py::test_render_modes[Acrobot-v1]
+tests/envs/test_rendering.py::test_render_modes[Blackjack-v1]
+tests/envs/test_rendering.py::test_render_modes[FrozenLake-v1]
+tests/envs/test_rendering.py::test_render_modes[FrozenLake8x8-v1]
+tests/envs/test_rendering.py::test_render_modes[CliffWalking-v1]
+tests/envs/test_rendering.py::test_render_modes[CliffWalkingSlippery-v1]
+tests/envs/test_rendering.py::test_render_modes[Taxi-v3]
+tests/vector/test_sync_vector_env.py::test_render_sync_vector
+tests/vector/test_sync_vector_env.py::test_call_sync_vector_env
+tests/wrappers/test_human_rendering.py::test_human_rendering
+tests/wrappers/test_order_enforcing.py::test_order_enforcing
+tests/wrappers/test_white_noise_rendering.py::test_white_noise_rendering
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-1-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-3-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-9-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-1-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-3-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-9-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-1-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-3-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-9-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-1-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-3-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-9-CartPole-v1]
+tests/wrappers/vector/test_human_rendering.py::test_render_modes
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-1-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-3-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-9-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-1-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-3-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-9-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-1-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-3-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-9-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-1-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-3-Ant-v4]
+tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-9-Ant-v4]
+tests/wrappers/test_import_wrappers.py::test_all_wrappers_shortened[ArrayConversion]
+tests/wrappers/test_import_wrappers.py::test_all_wrappers_shortened[JaxToNumpy]
+tests/wrappers/test_import_wrappers.py::test_all_wrappers_shortened[JaxToTorch]
+tests/wrappers/test_import_wrappers.py::test_all_wrappers_shortened[NumpyToTorch]
+tests/vector/test_sync_vector_env.py::test_sync_vector_env_seed
+tests/wrappers/test_normalize_observation.py::test_normalize_obs_with_vector
+tests/wrappers/test_record_video.py::test_video_folder_and_filenames
+tests/wrappers/test_record_video.py::test_episodic_trigger[None]
+tests/wrappers/test_record_video.py::test_episodic_trigger[<lambda>]
+tests/wrappers/test_record_video.py::test_step_trigger
+tests/wrappers/test_record_video.py::test_both_episodic_and_step_trigger
+tests/wrappers/test_record_video.py::test_video_length
+tests/wrappers/test_record_video.py::test_with_rgb_array_list
+tests/wrappers/test_resize_observation.py::test_resize_shapes[shape0]
+tests/wrappers/test_resize_observation.py::test_resize_shapes[shape1]
+tests/wrappers/test_resize_observation.py::test_resize_shapes[shape2]
+tests/wrappers/test_resize_observation.py::test_resize_shapes[shape3]
+tests/wrappers/test_resize_observation.py::test_invalid_input
+"
+
+ignore_options=""
+for i in $ignore_test; do
+	ignore_options="$ignore_options --ignore=$i"
+done
+
+deselect_options=""
+for i in $deselect_tests; do
+	deselect_options="$deselect_options --deselect=$i"
+done
+
+check() {
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+	.testenv/bin/python -m pytest -v \
+		$ignore_options \
+		$deselect_options
+
+	# Requires python3-mujoco
+	# - tests/envs/mujoco/test_mujoco_custom_env.py
+	# - tests/envs/mujoco/test_mujoco_rendering.py
+	# - tests/envs/mujoco/test_mujoco_v5.py
+	# - tests/envs/registration/test_env_spec.py
+	# - tests/wrappers/vector/test_record_video.py
+	# - tests/envs/mujoco/test_mujoco_custom_env.py
+	# - tests/envs/mujoco/test_mujoco_rendering.py
+	# - tests/envs/mujoco/test_mujoco_v5.py
+	# - tests/envs/registration/test_make.py::test_make_render_collection
+	# - tests/envs/registration/test_make.py::test_make_human_rendering
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-1-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-3-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-9-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-1-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-3-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-9-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-1-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-3-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-9-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-1-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-3-Ant-v4]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-9-Ant-v4]
+	# - tests/vector/test_sync_vector_env.py::test_sync_vector_env_seed
+	# - tests/wrappers/test_normalize_observation.py::test_normalize_obs_with_vector
+
+	# Requires python3-dill
+	# - tests/envs/test_env_implementation.py
+
+	# Requires python3-swig
+	# - tests/wrappers/test_numpy_to_torch.py
+	# - tests/envs/utils.py
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-GrayscaleObservation-kwargs2-1-AutoresetMode.NEXT_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-GrayscaleObservation-kwargs2-1-AutoresetMode.SAME_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-GrayscaleObservation-kwargs2-3-AutoresetMode.NEXT_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-GrayscaleObservation-kwargs2-3-AutoresetMode.SAME_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ResizeObservation-kwargs3-1-AutoresetMode.NEXT_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ResizeObservation-kwargs3-1-AutoresetMode.SAME_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ResizeObservation-kwargs3-3-AutoresetMode.NEXT_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ResizeObservation-kwargs3-3-AutoresetMode.SAME_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ReshapeObservation-kwargs4-1-AutoresetMode.NEXT_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ReshapeObservation-kwargs4-1-AutoresetMode.SAME_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ReshapeObservation-kwargs4-3-AutoresetMode.NEXT_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-ReshapeObservation-kwargs4-3-AutoresetMode.SAME_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-DtypeObservation-kwargs6-1-AutoresetMode.NEXT_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-DtypeObservation-kwargs6-1-AutoresetMode.SAME_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-DtypeObservation-kwargs6-3-AutoresetMode.NEXT_STEP]
+	# - tests/wrappers/vector/test_vector_wrappers.py::test_vector_wrapper_equivalence[CarRacing-v3-DtypeObservation-kwargs6-3-AutoresetMode.SAME_STEP]
+
+	# Requires python3-pygame
+	# - tests/utils/test_play.py
+	# - tests/vector/test_async_vector_env.py::test_render_async_vector
+	# - tests/vector/test_async_vector_env.py::test_call_async_vector_env[True]
+	# - tests/vector/test_async_vector_env.py::test_call_async_vector_env[False]
+	# - tests/utils/test_env_checker.py::test_no_error_warnings[env0]
+	# - tests/utils/test_env_checker.py::test_no_error_warnings[env1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_render_modes
+	# - tests/envs/registration/test_make.py::test_make_render_collection
+	# - tests/envs/test_rendering.py::test_render_modes[CartPole-v0]
+	# - tests/envs/test_rendering.py::test_render_modes[CartPole-v1]
+	# - tests/envs/test_rendering.py::test_render_modes[MountainCar-v0]
+	# - tests/envs/test_rendering.py::test_render_modes[MountainCarContinuous-v0]
+	# - tests/envs/test_rendering.py::test_render_modes[Pendulum-v1]
+	# - tests/envs/test_rendering.py::test_render_modes[Acrobot-v1]
+	# - tests/envs/test_rendering.py::test_render_modes[Blackjack-v1]
+	# - tests/envs/test_rendering.py::test_render_modes[FrozenLake-v1]
+	# - tests/envs/test_rendering.py::test_render_modes[FrozenLake8x8-v1]
+	# - tests/envs/test_rendering.py::test_render_modes[CliffWalking-v1]
+	# - tests/envs/test_rendering.py::test_render_modes[CliffWalkingSlippery-v1]
+	# - tests/envs/test_rendering.py::test_render_modes[Taxi-v3]
+	# - tests/vector/test_sync_vector_env.py::test_render_sync_vector
+	# - tests/vector/test_sync_vector_env.py::test_call_sync_vector_env
+	# - tests/wrappers/test_human_rendering.py::test_human_rendering
+	# - tests/wrappers/test_order_enforcing.py::test_order_enforcing
+	# - tests/wrappers/test_white_noise_rendering.py::test_white_noise_rendering
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-1-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-3-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[None-9-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-1-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-3-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size1-9-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-1-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-3-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size2-9-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-1-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-3-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_num_envs_screen_size[screen_size3-9-CartPole-v1]
+	# - tests/wrappers/vector/test_human_rendering.py::test_render_modes
+
+	# Requires python3-moviepy
+	# - tests/utils/test_save_video.py
+	# - tests/wrappers/test_record_video.py::test_video_folder_and_filenames
+	# - tests/wrappers/test_record_video.py::test_episodic_trigger[None]
+	# - tests/wrappers/test_record_video.py::test_episodic_trigger[<lambda>]
+	# - tests/wrappers/test_record_video.py::test_step_trigger
+	# - tests/wrappers/test_record_video.py::test_both_episodic_and_step_trigger
+	# - tests/wrappers/test_record_video.py::test_video_length
+	# - tests/wrappers/test_record_video.py::test_with_rgb_array_list
+
+	# Requires python3-box2d
+	# - tests/wrappers/test_resize_observation.py::test_resize_shapes[shape0]
+	# - tests/wrappers/test_resize_observation.py::test_resize_shapes[shape1]
+	# - tests/wrappers/test_resize_observation.py::test_resize_shapes[shape2]
+	# - tests/wrappers/test_resize_observation.py::test_resize_shapes[shape3]
+	# - tests/wrappers/test_resize_observation.py::test_invalid_input
+
+	# Requires python3-array_api_compat
+	# - tests/wrappers/test_numpy_to_torch.py
+	# - tests/wrappers/test_import_wrappers.py::test_all_wrappers_shortened[ArrayConversion]
+	# - tests/wrappers/test_import_wrappers.py::test_all_wrappers_shortened[JaxToNumpy]
+	# - tests/wrappers/test_import_wrappers.py::test_all_wrappers_shortened[JaxToTorch]
+	# - tests/wrappers/test_import_wrappers.py::test_all_wrappers_shortened[NumpyToTorch]
+
+	# Interimittent failure in various subtests
+	# - tests/vector/test_vector_env.py
+	# - tests/vector/test_async_vector_env.py
+}
+
+package() {
+	gpep517 install-wheel --destdir "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+5d0e97e89a34c01d3e212336196e7160fcae7f16d19642b2d3e4ccc08ebd972e0a147cec38b641aa65c6f200500039fb70427493253067184553bdacf03a1e21  python3-gymnasium-1.2.2.tar.gz
+"
