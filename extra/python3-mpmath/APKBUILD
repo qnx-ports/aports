@@ -37,14 +37,12 @@ check() {
 	.testenv/bin/python3 -m installer "$builddir"/.dist/*.whl
 	.testenv/bin/python3 -m pytest -v build/lib/mpmath/tests \
 		--deselect=build/lib/mpmath/tests/test_cli.py::test_ipython_console_wrap_float \
-		--deselect=build/lib/mpmath/tests/test_format.py::test_hexadecimal_with_libc_bulk
+		--deselect=build/lib/mpmath/tests/test_format.py::test_hexadecimal_with_libc_bulk \
+		--deselect=build/lib/mpmath/tests/test_convert.py::test_compatibility
 
-	# QNX numpy precision is 18 while precision >= 33 is expected
-	# - test_cli.py::test_ipython_console_wrap_float
-
-	# QNX libc produces 0xcp-2 while test expect it to produce 0x2p1 like linux
-	# for integer 3 with precision '.0a'
-	# - test_format.py::test_hexadecimal_with_libc_bulk
+	# - test_cli.py::test_ipython_console_wrap_float (# QNX numpy precision is 18, >= 33 is expected)
+	# - test_convert.py::test_compatibility (# QNX numpy precision is 18, >= 33 is expected)
+	# - test_format.py::test_hexadecimal_with_libc_bulk (QNX libc gets 0xcp-2 instead of 0x2p1 like linux for integer 3 with precision '.0a'
 
 	# More tests will resume when following packages are available
 	# - python3-ipython
