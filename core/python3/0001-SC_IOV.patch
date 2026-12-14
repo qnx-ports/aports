@@ -1,0 +1,109 @@
+From 3ab03a3abc538809573cb83912d1985b3a0c154b Mon Sep 17 00:00:00 2001
+From: Thanh Nguyen <thanhnguyxn07@gmail.com>
+Date: Sat, 12 Dec 2026 11:26:15 -0500
+Subject: [PATCH] gh-163474: Handle an indeterminate SC_IOV_MAX in asyncio
+ (GH-163487)
+
+* gh-163474: Handle an indeterminate SC_IOV_MAX in asyncio
+
+Co-authored-by: RealThanhNguyxn <274720769+RealThanhNguyxn@users.noreply.github.com>
+
+* Test writelines() with more buffers than SC_IOV_MAX
+
+Co-authored-by: RealThanhNguyxn <274720769+RealThanhNguyxn@users.noreply.github.com>
+
+---------
+(cherry picked from commit a9b5de416677952acc3539808c727c40569fd02c)
+
+Co-authored-by: Thanh Nguyen <thanhnguyxn07@gmail.com>
+Co-authored-by: RealThanhNguyxn <274720769+RealThanhNguyxn@users.noreply.github.com>
+Co-authored-by: Andrew Svetlov <andrew.svetlov@gmail.com>
+---
+ Lib/asyncio/selector_events.py                |  4 +++
+ Lib/test/test_asyncio/test_selector_events.py | 34 +++++++++++++++++++
+ ...-12-11-16-05-00.gh-issue-163474.Iov16m.rst |  2 ++
+ 3 files changed, 40 insertions(+)
+ create mode 100644 Misc/NEWS.d/next/Library/2026-12-11-16-05-00.gh-issue-163474.Iov16m.rst
+
+diff --git a/Lib/asyncio/selector_events.py b/Lib/asyncio/selector_events.py
+index ecc2260c82066de..d21dd14e9484f34 100644
+--- a/Lib/asyncio/selector_events.py
++++ b/Lib/asyncio/selector_events.py
+@@ -38,6 +38,10 @@
+     except OSError:
+         # Fallback to send
+         _HAS_SENDMSG = False
++    else:
++        if SC_IOV_MAX <= 0:
++            # sysconf() returns -1 when the limit is indeterminate.
++            SC_IOV_MAX = 16  # _XOPEN_IOV_MAX, the POSIX minimum
+ 
+ def _test_selector_event(selector, fd, event):
+     # Test if the selector is monitoring 'event' events
+diff --git a/Lib/test/test_asyncio/test_selector_events.py b/Lib/test/test_asyncio/test_selector_events.py
+index d31678bc67ce03c..b0750faff2b08bb 100644
+--- a/Lib/test/test_asyncio/test_selector_events.py
++++ b/Lib/test/test_asyncio/test_selector_events.py
+@@ -4,6 +4,7 @@
+ import selectors
+ import socket
+ import sys
++import textwrap
+ import unittest
+ from asyncio import selector_events
+ from unittest import mock
+@@ -18,6 +19,7 @@
+                                      _SelectorDatagramTransport,
+                                      _SelectorSocketTransport,
+                                      _SelectorTransport)
++from test.support.script_helper import assert_python_ok
+ from test.test_asyncio import utils as test_utils
+ 
+ MOCK_ANY = mock.ANY
+@@ -1175,6 +1177,38 @@ def _resume_writing():
+         self.assertEqual(self.protocol.connection_lost.call_count, 1)
+         self.loop.call_exception_handler.assert_not_called()
+ 
++    @unittest.skipUnless(selector_events._HAS_SENDMSG, 'no sendmsg')
++    def test_sendmsg_indeterminate_iov_max(self):
++        # gh-163474: sysconf() may return -1 for SC_IOV_MAX.
++        code = textwrap.dedent("""
++            import os
++            sysconf = os.sysconf
++            os.sysconf = lambda name: -1 if name == 'SC_IOV_MAX' else sysconf(name)
++            from asyncio import selector_events
++            assert selector_events.SC_IOV_MAX == 16, selector_events.SC_IOV_MAX
++        """)
++        assert_python_ok('-c', code)
++
++    @unittest.skipUnless(selector_events._HAS_SENDMSG, 'no sendmsg')
++    @mock.patch.object(selector_events, 'SC_IOV_MAX', 16)
++    def test_writelines_sendmsg_more_buffers_than_iov_max(self):
++        data = [b'%02d' % i for i in range(17)]
++        sent = []
++        def sendmsg(buffers):
++            buffers = list(buffers)
++            sent.append(buffers)
++            return sum(map(len, buffers))
++        self.sock.sendmsg = mock.Mock(side_effect=sendmsg)
++
++        transport = self.socket_transport(sendmsg=True)
++        transport.writelines(data)
++        self.assertEqual(len(sent[0]), 16)
++        self.assertTrue(self.loop.writers)
++
++        transport._write_ready()
++        self.assertFalse(self.loop.writers)
++        self.assertEqual(b''.join(b''.join(call) for call in sent), b''.join(data))
++
+ 
+ class SelectorSocketTransportBufferedProtocolTests(test_utils.TestCase):
+ 
+diff --git a/Misc/NEWS.d/next/Library/2026-12-11-16-05-00.gh-issue-163474.Iov16m.rst b/Misc/NEWS.d/next/Library/2026-12-11-16-05-00.gh-issue-163474.Iov16m.rst
+new file mode 100644
+index 000000000000000..4d0433d409381f9
+--- /dev/null
++++ b/Misc/NEWS.d/next/Library/2026-12-11-16-05-00.gh-issue-163474.Iov16m.rst
+@@ -0,0 +1,2 @@
++:mod:`asyncio` no longer fails to write with :exc:`ValueError` when
++``os.sysconf("SC_IOV_MAX")`` returns -1. It falls back to the POSIX minimum of 16.
