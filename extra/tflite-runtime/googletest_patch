@@ -1,0 +1,17 @@
+--- a/BUILD.bazel	2024-07-31 13:34:46.000000000 +0000
++++ b/BUILD.bazel	2026-12-14 18:28:47.000000000 +0000
+@@ -70,10 +70,10 @@
+     visibility = [":__subpackages__"],
+ )
+ 
+-config_setting(
+-    name = "has_absl",
+-    values = {"define": "absl=1"},
+-)
++# config_setting(
++#     name = "has_absl",
++#     values = {"define": "absl=1"},
++# )
+ 
+ # Library that defines the FRIEND_TEST macro.
+ cc_library(

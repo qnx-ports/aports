@@ -34,6 +34,7 @@ source="${pkgname}-${pkgver}.tar.gz::https://github.com/tensorflow/tensorflow/ar
     qnx-dirent.patch
     pthreadpool_patch
     XNNPACK_patch
+    googletest_patch
     "
 # cmake_pkgname::buildir::src_url
 vendor=(
@@ -80,8 +81,9 @@ unpack() {
 prepare() {
     default_prepare
 
-    (cd "$srcdir"/pthreadpool-0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e && patch ${patch_args:--p1} -i "$srcdir/pthreadpool_patch")
-    (cd "$srcdir"/XNNPACK-25b42dfddb0ee22170d73ff0d4b333ea1e6edfeb && patch ${patch_args:--p1} -i "$srcdir/XNNPACK_patch")
+    (cd "$srcdir/$(_elem_builddir pthreadpool)" && patch ${patch_args:--p1} -i "$srcdir/pthreadpool_patch")
+    (cd "$srcdir/$(_elem_builddir XNNPACK)" && patch ${patch_args:--p1} -i "$srcdir/XNNPACK_patch")
+    (cd "$srcdir/$(_elem_builddir googletest)" && patch ${patch_args:--p1} -i "$srcdir/googletest_patch")
 }
 
 build() {
@@ -171,6 +173,7 @@ ce519cb8a1b71be6b8741da1e0d52f6280e935f2ad562f5fddcfd631445f03f42a60a60827b5ac66
 2b8401c045cadc1cabc83c07a02d3d070248b60be54cb53c56810d97ce463b225b3d64e57d7985086dc69f5ca8d4b5e6c5e59f757ae59531b183b4d874122f38  qnx-dirent.patch
 af80a6291681047ae44844f9398aadc655f5a1cd0d91fd06691cdebe0216d90bd36b3b4e80de808cb9f1e1d6fc0d2773e419e6ed0c61d8ac5832b193e4a386d9  pthreadpool_patch
 289de1b899028d63d9509f4399bfc82e0fb0feb14399c3f537647da506dfc4095bc9a7d20873297ba4ccae8e7116e6680ac0c3cac118903f65a684ccf48cf86b  XNNPACK_patch
+a55afc4a09490e6a8bbbe4d8e308ebe00a0a748b7c4b0c678894eb71b76a2af8c147a5716e0b7f345b7772a78f5169aa64b1def1f6c2bed3db36fe71973f4219  googletest_patch
 08ed5b56474c8dd507045dbc9e0139adcbcdd782a4e4948443995fe2d4e0421a1943ed578a1de7d39c958fa87d5d1a2b064a6a0c03a73f50a2401395a2eb9a20  0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e.tar.gz
 0608c6f79c1a0c99e030d51e7d8bacd23cb70a86ffb992931b278751292d6c4dbf9b5c4f132bb5f9f8e7c7da482b6e9680bdf871635dec596dd1d7204af58173  qnx-tflite-r1.tar.gz
 b337d3bc38440db190a8f1fbc4eabc0098e69fcc95bfba195fe039ffb942cae2a7f0153f3094f35fa26325750d1c62e20cccaf916a41f5c7f248ec5e5d30a942  eigen-5.0.1.tar.gz
