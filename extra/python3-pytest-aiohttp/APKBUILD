@@ -1,0 +1,35 @@
+# Alpine-Contributor: Antoine Fontaine <antoine.fontaine@epfl.ch>
+# Alpine-Maintainer: Patrycja Rosa <alpine@ptrcnull.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-pytest-aiohttp
+pkgver=1.1.1
+pkgrel=0
+pkgdesc="pytest plugin for aiohttp support"
+url="https://github.com/aio-libs/pytest-aiohttp/"
+arch="noarch"
+license="Apache-2.0"
+depends="python3-aiohttp python3-pytest-asyncio"
+makedepends="python3-setuptools python3-setuptools_scm python3-wheel python3-gpep517"
+source="$pkgname-$pkgver.tar.gz::https://github.com/aio-libs/pytest-aiohttp/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/pytest-aiohttp-$pkgver"
+
+build() {
+	export SETUPTOOLS_SCM_PRETEND_VERSION=$pkgver
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	gpep517 install-wheel --destdir .testenv --prefix '' .dist/*.whl
+	.testenv/bin/python3 -m pytest
+}
+
+package() {
+	gpep517 install-wheel --destdir "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+5afb49583d2f0e30569b5fd1e04a2cbfd45e32481adff2fd3c8de82852ef0e5a1b96130ecf6c904fe35b70e8c1699f20536da752c1126f0bc53e3d553dd330ba  python3-pytest-aiohttp-1.1.1.tar.gz
+"
