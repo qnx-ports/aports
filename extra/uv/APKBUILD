@@ -36,6 +36,7 @@ prepare() {
 build() {
 	export MATURIN_PEP517_ARGS="--no-default-features --features=test-defaults"
 	export CARGO_PROFILE_RELEASE_LTO=off
+	export CARGO_BUILD_JOBS=1
 
 	gpep517 build-wheel \
 		--wheel-dir .dist \
