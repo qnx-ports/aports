@@ -1,7 +1,7 @@
 # This can only be compiled natively on QNX
 pkgname=help2man
 pkgver=1.49.3
-pkgrel=0
+pkgrel=1
 pkgdesc="Create simple man pages from --help output"
 url="https://www.gnu.org/software/help2man"
 arch="all"
@@ -10,7 +10,7 @@ makedepends="qnx-io-sock-dev"
 options="!check"
 license="GPL-3.0-or-later"
 subpackages="$pkgname-doc"
-source="${pkgname}-${pkgver}.tar.xz::https://ftp.gnu.org/gnu/help2man/help2man-$pkgver.tar.xz"
+source="${pkgname}-${pkgver}.tar.xz::https://mirror.csclub.uwaterloo.ca/gnu/help2man/help2man-$pkgver.tar.xz"
 builddir="${srcdir}/${pkgname}-${pkgver}"
 
 build() {

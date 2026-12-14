@@ -1,10 +1,9 @@
-# Contributor: Michael Mason <ms13sp@gmail.com>
-# Maintainer: Celeste <cielesti@protonmail.com>
-# QNX Maintainer: Felix Xing <fxing@qnx.com>
-
+# Alpine-Contributor: Michael Mason <ms13sp@gmail.com>
+# Alpine-Maintainer: Celeste <cielesti@protonmail.com>
+# Maintainer: Felix Xing <fxing@qnx.com>
 pkgname=bc
 pkgver=1.08.2
-pkgrel=0
+pkgrel=1
 pkgdesc="Arbitrary precision numeric processing language (calculator)"
 url="https://www.gnu.org/software/bc/bc.html"
 arch="all"
@@ -17,7 +16,7 @@ makedepends="
     texinfo
     "
 subpackages="$pkgname-doc"
-source="https://ftp.gnu.org/gnu/bc/bc-$pkgver.tar.gz"
+source="https://mirror.csclub.uwaterloo.ca/gnu/bc/bc-$pkgver.tar.gz"
 
 build() {
     ./configure \
