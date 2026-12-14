@@ -59,7 +59,7 @@ vendor=(
     "protobuf::protobuf-90b73ac3f0b10320315c2ca0d03a5a9b095d2f66::https://github.com/protocolbuffers/protobuf/archive/90b73ac3f0b10320315c2ca0d03a5a9b095d2f66.tar.gz"
     "vulkan_headers::Vulkan-Headers-32c07c0c5334aea069e518206d75e002ccd85389::https://github.com/KhronosGroup/Vulkan-Headers/archive/32c07c0c5334aea069e518206d75e002ccd85389.tar.gz"
     "re2::re2-2021-02-02::https://github.com/google/re2/archive/refs/tags/2021-02-02.tar.gz"
-    "googletest::googletest-release-1.12.1::https://github.com/google/googletest/archive/refs/tags/release-1.12.1.tar.gz"
+    "googletest::googletest-1.15.2::https://github.com/google/googletest/archive/refs/tags/v1.15.2.tar.gz"
 )
 
 _elem_builddir(){
@@ -192,5 +192,5 @@ b781347eafbfeca35aef2a65a7906355365d3438a5712587dd82e5e9776852c51ad474a48eb69834
 bc129461c567a110f46ce6076edb1f9d1d8fe2a2f01aed8df8a0e6db293569c39f0802db7bc3051cec4876e8fe95f5eea495620e017a80f737f8caacd58b9947  90b73ac3f0b10320315c2ca0d03a5a9b095d2f66.tar.gz
 62c72c6f1afcc121873598068814b3faadcc09dcec027188c72f0bc37113faf6fcb23309398615e149a8f0e7c987df9a10d10277427c4c4586978e3a46afd341  32c07c0c5334aea069e518206d75e002ccd85389.tar.gz
 643ebbd998ae4089f1cda259df98f7c973df716f2959c3c01dc0c9ebdad685a5392d26e2149a1f865a93334dfec42d2e133776a39a4bf6a36053829958fa86db  2021-02-02.tar.gz
-a9104dc6c53747e36e7dd7bb93dfce51a558bd31b487a9ef08def095518e1296da140e0db263e0644d9055dbd903c0cb69380cb2322941dbfb04780ef247df9c  release-1.12.1.tar.gz
+9046841044a2bf7edfd96854ad9c44ffae4fcb9fb59a075b367507c0762a98eb32cb6968d46663228272e26321e96f4dd287c95baa22c6af9bad902b8b6ede4e  v1.15.2.tar.gz
 "
