@@ -1,0 +1,11 @@
+--- a/sympy/testing/runtests.py
++++ b/sympy/testing/runtests.py
+@@ -280,7 +280,7 @@
+             del os.environ["PYTHONHASHSEED"]
+         else:
+             os.environ["PYTHONHASHSEED"] = hash_seed
+-        return p.returncode
++    return p.returncode
+ 
+ 
+ def run_all_tests(test_args=(), test_kwargs=None,
