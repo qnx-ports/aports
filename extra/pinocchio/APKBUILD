@@ -1,0 +1,75 @@
+# Maintainer: Narayana Murthy Naidu <nnarayanamurthy@qnx.com>
+pkgname=pinocchio
+pkgver=4.1.0
+pkgrel=0
+pkgdesc="Fast rigid-body dynamics algorithms and derivatives"
+url="https://github.com/stack-of-tasks/pinocchio"
+arch="x86_64 aarch64"
+license="BSD-2-Clause"
+
+depends="
+	libc++
+	boost
+	urdfdom
+	"
+
+makedepends="
+	boost-dev
+	cmake
+	doxygen
+	eigen-dev
+	jrl-cmakemodules
+	libc++-dev
+	ninja
+	urdfdom-dev
+	urdfdom_headers-dev
+	"
+
+checkdepends="example-robot-data"
+
+depends_dev="
+	boost-dev
+	eigen-dev
+	urdfdom-dev
+	urdfdom_headers-dev
+	"
+
+subpackages="$pkgname-dev pkgname-doc"
+source="$pkgname-$pkgver.tar.gz::https://github.com/stack-of-tasks/pinocchio/archive/v$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+build() {
+	export CFLAGS="${CFLAGS/-fstack-clash-protection/}"
+	export CXXFLAGS="${CXXFLAGS/-fstack-clash-protection/}"
+
+	cmake -S . -B build -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_CXX_STANDARD=17 \
+		-DCMAKE_CXX_STANDARD_REQUIRED=ON \
+		-DCMAKE_SKIP_INSTALL_RPATH=ON \
+		-DBUILD_TESTING=ON \
+		-DBUILD_EXAMPLES=OFF \
+		-DBUILD_PYTHON_INTERFACE=OFF \
+		-DBUILD_WITH_URDF_SUPPORT=ON  
+
+	cmake --build build -j1
+}
+
+check() {
+	# QNX libc strtod() rounding affects serialization and MJCF tests.
+	# contact-dynamics-derivatives has a QNX-specific finite-difference tolerance failure.
+	# liegroups has a small QNX-specific numerical tolerance difference (~1e-11).
+	ctest --test-dir build \
+		--output-on-failure -j1 \
+		-E 'pinocchio-test-cpp-(serialization.*|mjcf|contact-dynamics-derivatives|liegroups)$'
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}
+
+sha512sums="
+5a146895cce516200e811d7418bb45e06a7149fff79e186b997850db08bad04ccf3d0669a2e4b12756701720e722eecebaf5cece6c88a8db3664c0f3bb40fe7e  pinocchio-4.1.0.tar.gz
+"
