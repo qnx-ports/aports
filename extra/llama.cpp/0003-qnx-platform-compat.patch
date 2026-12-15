@@ -65,6 +65,23 @@ index cb66388..77ecc51 100644
      elseif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "ppc|power")
          set(GGML_SYSTEM_ARCH "PowerPC" PARENT_SCOPE)
      elseif (${CMAKE_SYSTEM_PROCESSOR} MATCHES "loongarch64")
+diff --git a/ggml/src/CMakeLists.txt b/ggml/src/CMakeLists.txt
+index 3e48860..ba621eb 100644
+--- a/ggml/src/CMakeLists.txt
++++ b/ggml/src/CMakeLists.txt
+@@ -179,6 +179,12 @@ if (CMAKE_SYSTEM_NAME MATCHES "OpenBSD")
+     add_compile_definitions(_BSD_SOURCE)
+ endif()
+ 
++# QNX hides its extensions (mem_info_t, NOFD, MsgSend) once _XOPEN_SOURCE is set,
++# and ggml-cpu.cpp uses them to query physical memory
++if (CMAKE_SYSTEM_NAME MATCHES "QNX")
++    add_compile_definitions(_QNX_SOURCE)
++endif()
++
+ if (WIN32)
+     add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+ endif()
 diff --git a/ggml/src/ggml-cpu/ggml-cpu.cpp b/ggml/src/ggml-cpu/ggml-cpu.cpp
 index 128883b..d46b8b3 100644
 --- a/ggml/src/ggml-cpu/ggml-cpu.cpp
