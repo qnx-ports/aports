@@ -1,0 +1,46 @@
+# Alpine-Maintainer: Patrycja Rosa <alpine@ptrcnull.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-dunamai
+pkgver=1.26.5
+pkgrel=0
+pkgdesc="Dynamic versioning library and CLI"
+url="https://github.com/mtkennerly/dunamai"
+arch="noarch"
+license="MIT"
+depends="python3-packaging"
+makedepends="
+	python3-gpep517
+	python3-poetry-core
+	python3-wheel
+	python3-installer
+"
+checkdepends="
+	python3-pytest
+	git
+"
+source="https://github.com/mtkennerly/dunamai/releases/download/v$pkgver/dunamai-$pkgver.tar.gz"
+builddir="$srcdir/dunamai-$pkgver"
+options="net"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+
+	export PATH="$builddir/.testenv/bin:$PATH"
+	.testenv/bin/python3 -m pytest
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+
+sha512sums="
+9da5dd146dbe0717467ec67b77c2b3ba981e4f64574b0851af45cd0db82b5e664358ccb42426f78aa3f0651c616d96bddb25ca1b95a2f580123ee3805fa76f3d  dunamai-1.26.5.tar.gz
+"
