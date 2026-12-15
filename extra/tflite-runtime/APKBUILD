@@ -114,7 +114,7 @@ build() {
         -DFLATBUFFERS_INSTALL=ON \
         -DTFLITE_ENABLE_XNNPACK=ON \
         -DXNNPACK_ENABLE_ASSEMBLY=ON \
-        # `I can't get the tests to run in sharedsince they're not resolviing the absl SOs` \
+        `I can't get the tests to run in sharedsince they're not resolviing the absl SOs` \
         -DBUILD_SHARED_LIBS=OFF \
         -DCMAKE_VERBOSE_MAKEFILE=ON \
         -DTFLITE_KERNEL_TEST="$(want_check && echo ON || echo OFF)" \
