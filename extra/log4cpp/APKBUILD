@@ -16,11 +16,15 @@ builddir="$srcdir/$pkgname"
 
 prepare() {
     default_prepare
-    cp $sharedir/config.sub "$builddir"/config/config.sub
+
+    update_config_guess
+    update_config_sub
 }
 
 build() {
     ./configure \
+        --host=$CHOST \
+        --build=$CBUILD \
         --prefix=/usr \
         --sysconfdir=/etc \
         --mandir=/usr/share/man \
