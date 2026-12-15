@@ -4,7 +4,7 @@
 # Maintainer: Felix Xing <fxing@qnx.com>
 pkgname=zimg
 pkgver=3.0.6
-pkgrel=0
+pkgrel=1
 pkgdesc="Scaling, colorspace conversion and dithering library"
 url="https://github.com/sekrit-twc/zimg"
 arch="all"
