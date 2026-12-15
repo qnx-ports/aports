@@ -32,7 +32,7 @@ build() {
 
 check() {
 	cd build
-	ctest -j"$JOBS" --output-on-failure
+	ctest -j"$JOBS" --timeout 600 --output-on-failure
 }
 
 package() {
