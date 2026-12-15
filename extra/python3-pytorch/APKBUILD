@@ -39,6 +39,86 @@ _python3_depends="
     python3-jinja2
     python3-typing-extensions
 "
+_abseil_cpp_depends="
+    abseil-cpp-base
+    abseil-cpp-city
+    abseil-cpp-civil-time
+    abseil-cpp-cord
+    abseil-cpp-cord-internal
+    abseil-cpp-cordz-functions
+    abseil-cpp-cordz-handle
+    abseil-cpp-cordz-info
+    abseil-cpp-crc-cord-state
+    abseil-cpp-crc-cpu-detect
+    abseil-cpp-crc-internal
+    abseil-cpp-crc32c
+    abseil-cpp-debugging-internal
+    abseil-cpp-decode-rust-punycode
+    abseil-cpp-demangle-internal
+    abseil-cpp-demangle-rust
+    abseil-cpp-die-if-null
+    abseil-cpp-examine-stack
+    abseil-cpp-exponential-biased
+    abseil-cpp-flags-commandlineflag
+    abseil-cpp-flags-commandlineflag-internal
+    abseil-cpp-flags-config
+    abseil-cpp-flags-internal
+    abseil-cpp-flags-marshalling
+    abseil-cpp-flags-private-handle-accessor
+    abseil-cpp-flags-program-name
+    abseil-cpp-flags-reflection
+    abseil-cpp-graphcycles-internal
+    abseil-cpp-hash
+    abseil-cpp-hashtablez-sampler
+    abseil-cpp-int128
+    abseil-cpp-kernel-timeout-internal
+    abseil-cpp-leak-check
+    abseil-cpp-log-entry
+    abseil-cpp-log-globals
+    abseil-cpp-log-initialize
+    abseil-cpp-log-internal-check-op
+    abseil-cpp-log-internal-conditions
+    abseil-cpp-log-internal-fnmatch
+    abseil-cpp-log-internal-format
+    abseil-cpp-log-internal-globals
+    abseil-cpp-log-internal-log-sink-set
+    abseil-cpp-log-internal-message
+    abseil-cpp-log-internal-nullguard
+    abseil-cpp-log-internal-proto
+    abseil-cpp-log-internal-structured-proto
+    abseil-cpp-log-severity
+    abseil-cpp-log-sink
+    abseil-cpp-malloc-internal
+    abseil-cpp-random-distributions
+    abseil-cpp-random-internal-entropy-pool
+    abseil-cpp-random-internal-platform
+    abseil-cpp-random-internal-randen
+    abseil-cpp-random-internal-randen-hwaes
+    abseil-cpp-random-internal-randen-hwaes-impl
+    abseil-cpp-random-internal-randen-slow
+    abseil-cpp-random-internal-seed-material
+    abseil-cpp-random-seed-gen-exception
+    abseil-cpp-random-seed-sequences
+    abseil-cpp-raw-hash-set
+    abseil-cpp-raw-logging-internal
+    abseil-cpp-spinlock-wait
+    abseil-cpp-stacktrace
+    abseil-cpp-status
+    abseil-cpp-statusor
+    abseil-cpp-str-format-internal
+    abseil-cpp-strerror
+    abseil-cpp-string-view
+    abseil-cpp-strings
+    abseil-cpp-strings-internal
+    abseil-cpp-symbolize
+    abseil-cpp-synchronization
+    abseil-cpp-throw-delegate
+    abseil-cpp-time
+    abseil-cpp-time-zone
+    abseil-cpp-tracing-internal
+    abseil-cpp-utf8-for-code-point
+    abseil-cpp-vlog-config-internal
+"
 depends="
     libc++
     cpuinfo
@@ -47,7 +127,14 @@ depends="
     gflags
     openblas
     onnx
+    benchmark
+    libprotobuf
+    libunwind
+    openmp
+    qnx-fd-notify
+    qnx-io-sock
     $_python3_depends
+    $_abseil_cpp_depends
     "
 depends_dev="
     libc++-dev
