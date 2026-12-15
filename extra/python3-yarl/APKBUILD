@@ -1,0 +1,64 @@
+# Alpine-Contributor: Fabian Affolter <fabian@affolter-engineering.ch>
+# Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-yarl
+pkgver=1.25.1
+pkgrel=0
+pkgdesc="Yet another URL library"
+url="https://yarl.aio-libs.org/"
+license="Apache-2.0"
+arch="all"
+depends="
+	python3
+	python3-idna
+	python3-multidict
+	python3-propcache
+"
+makedepends="
+	cython
+	python3-expandvars
+	python3-gpep517
+	python3-propcache
+	python3-setuptools
+	python3-wheel
+	python3-dev
+"
+checkdepends="
+	python3-hypothesis
+	python3-pytest-codspeed
+	python3-pytest-cov
+	python3-pytest-xdist
+	python3-pytest-covdefaults
+	python3-pydantic
+"
+source="
+	https://github.com/aio-libs/yarl/releases/download/v$pkgver/yarl-$pkgver.tar.gz
+	001-test_url_py.patch
+	002-tox_ini.patch
+"
+builddir="$srcdir/yarl-$pkgver"
+
+build() {
+	export CFLAGS="$CFLAGS -fPIC"
+	gpep517 build-wheel \
+		--wheel-dir "$builddir"/.dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+
+	cd .testenv
+	bin/python3 -m pytest -n auto -p no:warnings ../tests
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+d7a8ecaeaef036c622b97d610a607ad55481e427957e9291a3e2035f3df0552024f1d57cb97465d7bb62faf2a2ae13661912325f77af99c80830280658988f52  yarl-1.25.1.tar.gz
+228f51be47a4b999a9607caac0edddc8c17e393cb0c6d030b5005cc4e2e98d4af64e9675e24f1c9b70d0954264b7ad716d2ea6627621a3deac3204ed45bef2c2  001-test_url_py.patch
+1361fb7fbcf25520f147ef5c09de4d447a4f7f05205d19f0fc0d0a0cdcebb4c8b332943aeb7af18ee472734743ac178a3abbea84000c62755db6a361aa2471c5  002-tox_ini.patch
+"

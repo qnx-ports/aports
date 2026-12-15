@@ -1,0 +1,11 @@
+--- a/tox.ini
++++ b/tox.ini
+@@ -164,7 +164,7 @@
+ [testenv:spellcheck-docs]
+ description =
+   Spell-check the documentation
+-platform = darwin|linux
++platform = darwin|linux|qnx
+ package = skip
+ deps =
+   -r requirements/doc-spelling.txt

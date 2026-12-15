@@ -1,0 +1,11 @@
+--- a/tests/test_url.py
++++ b/tests/test_url.py
+@@ -2801,7 +2801,7 @@
+ 
+ 
+ @pytest.mark.skipif(
+-    sys.platform != "linux" or platform.machine() != "x86_64",
++    sys.platform not in ("linux", "qnx") or platform.machine() not in ("x86_64", "x86pc"),
+     reason=(
+         "Exhaustive IDNA sweep iterates ~140k code points; its result does not "
+         "depend on the architecture, so it only runs on a native Linux x86_64 "
