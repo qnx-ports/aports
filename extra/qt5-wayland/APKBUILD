@@ -8,7 +8,7 @@ pkgrel=0
 _module="${_pkgname#qt5-}"
 _pkgver=3a8613b91d2239aebc73b43562f929aa71af0de5
 _fullname=$_module-$_pkgver
-arch="all !armhf" # armhf blocked by qt5-qtdeclarative
+arch="all"
 url="https://www.qt.io/developers/"
 license="LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only WITH Qt-GPL-exception-1.0"
 pkgdesc="Provides APIs for Wayland"
@@ -28,20 +28,9 @@ subpackages="$pkgname-dev"
 source="https://dev.alpinelinux.org/archive/qt/$_fullname.tar.xz"
 builddir="$srcdir/$_fullname"
 
-_disturl="dev.alpinelinux.org:/archive/qt/"
-snapshot() {
-	clean
-	makedepends="git xz rsync tar" deps
-	mkdir -p "$srcdir" && cd "$srcdir"
-	git clone --filter=tree:0 https://invent.kde.org/qt/qt/$_module.git .
-	git archive --format tar --prefix=$_fullname/ $_pkgver > "$SRCDEST"/$_fullname.tar
-	xz -vv -T0 -9 -e "$SRCDEST"/$_fullname.tar
-	rsync --progress -La "$SRCDEST"/$_fullname.tar.xz $_disturl
-}
-
 # Make sure this package is installed when a Qt application is installed and a
 # Wayland session is available on the system
-install_if="wayland-libs-server qt5-qtbase-x11"
+install_if="wayland qt5-base"
 
 prepare() {
 	default_prepare
