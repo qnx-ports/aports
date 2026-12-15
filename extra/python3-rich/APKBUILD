@@ -34,16 +34,7 @@ build() {
 check() {
 	python3 -m venv --clear --without-pip --system-site-packages .testenv
 	.testenv/bin/python3 -m installer .dist/*.whl
-	.testenv/bin/python3 -m pytest -k 'not test_python_render_simple_indent_guides and not test_python_render_line_range_indent_guides' \
-		--deselect=tests/test_console.py::test_brokenpipeerror \
-		--deselect=tests/test_card.py::test_card_render \
-		--deselect=tests/test_markdown.py::test_inline_code_in_table_cells \
-		--deselect=tests/test_syntax.py::test_python_render \
-		--deselect=tests/test_syntax.py::test_python_render_simple \
-		--deselect=tests/test_syntax.py::test_python_render_simple_passing_lexer_instance \
-		--deselect=tests/test_syntax.py::test_python_render_indent_guides \
-		--deselect=tests/test_syntax.py::test_option_no_wrap \
-		--deselect=tests/test_syntax.py::test_syntax_highlight_ranges
+	.testenv/bin/python3 -m pytest
 }
 
 package() {
