@@ -60,8 +60,8 @@ check() {
     export PY3_VER=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
     export PY3_PATH="lib/python$PY3_VER/site-packages"
 
-    source .testenv/bin/activate
     cd .testenv
+    PYTHONPATH="$builddir/.testenv/${PY3_PATH}${PYTHONPATH:+:$PYTHONPATH}" \
     bin/python -c "
 from scipy import test
 import sys
