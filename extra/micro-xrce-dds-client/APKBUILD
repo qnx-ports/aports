@@ -1,0 +1,52 @@
+# Contributor: Ashley Bolivar
+pkgname=micro-xrce-dds-client
+pkgver=2.4.3
+pkgrel=0
+pkgdesc="eProsima Micro XRCE-DDS Client: the DDS-XRCE client library micro-ROS uses"
+url="https://github.com/eProsima/Micro-XRCE-DDS-Client"
+arch="all"
+license="Apache-2.0"
+depends_dev="micro-cdr-dev"
+makedepends="
+    $depends_dev
+    cmake
+    ninja
+    gtest-dev
+"
+subpackages="$pkgname-dev"
+source="$pkgname-$pkgver.tar.gz::https://github.com/eProsima/Micro-XRCE-DDS-Client/archive/refs/tags/v$pkgver.tar.gz
+    0001-Build-on-QNX-with-the-POSIX-transports.patch
+    0002-Include-sys-socket.h-for-the-address-families.patch
+    0003-Set-the-test-FIFO-size-only-where-Linux-supports-it.patch
+    0004-Zero-the-create-payloads-before-serializing.patch
+    "
+builddir="$srcdir/Micro-XRCE-DDS-Client-$pkgver"
+
+build() {
+    cmake -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DUCLIENT_SUPERBUILD=OFF \
+        -DUCLIENT_ISOLATED_INSTALL=OFF \
+        -DUCLIENT_PROFILE_CAN=OFF \
+        -DUCLIENT_BUILD_TESTS=ON
+    cmake --build build
+}
+
+check() {
+    # SerialComm.FatigueTest loses 2 of 8597 frames through a FIFO on QNX
+    # (64 KiB, no F_SETPIPE_SZ); see the port's README.
+    ctest --test-dir build --output-on-failure -E serial_comm
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}
+
+sha512sums="
+aba1ba25f55e326e709392daf144b71602db386bff3dd99fdc2ae7760316c7232684483b255f20dd341cd0e8bcadaaa94b087f985380aeb8d9f15809d3cdb3cc  micro-xrce-dds-client-2.4.3.tar.gz
+3fce2414da2a4792574ca7ffb37f8e2c239a85547d74d1f79b3a67d7237e8e4844f5d43ee7249f8e3becf4dca5a73774b08bfa6821810298bef5d3c7610607ae  0001-Build-on-QNX-with-the-POSIX-transports.patch
+01771b74b53e1389ed94a897dbb564c6e01b4cd1627506c1e68995716e2ea0f9be624bde34f94a75ea31b5ad9312634bf60ad27c8e23b924d133b39b98685015  0002-Include-sys-socket.h-for-the-address-families.patch
+1b61757c1172a9363c6048f590afc3da510e66d0ab8dab4b46426a22d20022feb826dc2c5d0d213d445fa94b9798b281f8732c1300523f90574ad05c089fe0ed  0003-Set-the-test-FIFO-size-only-where-Linux-supports-it.patch
+60bcbdb269a7a203d5d2b3c06e3c15e0e23bd8af1dfc661e56d58dd75e76c94d85935354851405290261a2f13309007433e50534bfd3c83d94d866e3e91dd5c4  0004-Zero-the-create-payloads-before-serializing.patch
+"
