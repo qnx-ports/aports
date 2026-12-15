@@ -36,12 +36,19 @@ build() {
 check() {
 	python3 -m venv --clear --without-pip --system-site-packages .testenv
 	.testenv/bin/python3 -m installer .dist/*.whl
-	.testenv/bin/python3 -m pytest -v
+	.testenv/bin/python3 -m pytest -v \
+		--deselect=tests/test_env.py::test_env_via_toml \
+		--deselect=tests/test_env.py::test_env_via_pyproject_toml_bad
+
+	# Requires python3-pytest >= 9.0.2
+	# tests/test_env.py::test_env_via_toml
+	# tests/test_env.py::test_env_via_pyproject_toml_bad
 }
 
 package() {
 	python3 -m installer -d "$pkgdir" .dist/*.whl
 }
+
 sha512sums="
 d51e3bbff89f27cc082a4459c64ef46e9c97f33188d048200c18d866bc282949a361de63fbf291c22b238b1eac078a8945eb1cfb65dac6ca495084e2e0df5e02  pytest_env-1.7.1.tar.gz
 "
