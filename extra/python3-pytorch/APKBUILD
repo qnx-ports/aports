@@ -1,8 +1,8 @@
 # Maintainer: Deep Chordia <dchordia@qnx.com>
 pkgname=python3-pytorch
 _pkgname=pytorch
-pkgver=2.12.1
-pkgrel=1
+pkgver=2.12.1_p1
+pkgrel=0
 pkgdesc="Tensors and Dynamic neural networks in Python with strong GPU acceleration"
 url="https://pytorch.org/"
 arch="all"
@@ -77,7 +77,7 @@ subpackages="
     "
 options="!check"
 source="
-    $pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/pytorch/archive/refs/tags/qnx-v$pkgver-r$pkgrel.tar.gz
+    $pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/pytorch/archive/refs/tags/qnx-$pkgver.tar.gz
     FP16-$_FP16_commit.tar.gz::https://github.com/Maratyszcza/FP16/archive/$_FP16_commit.tar.gz
     FXdiv-$_FXdiv_commit.tar.gz::https://github.com/Maratyszcza/FXdiv/archive/$_FXdiv_commit.tar.gz
     NVTX-$_NVTX_commit.tar.gz::https://github.com/NVIDIA/NVTX/archive/$_NVTX_commit.tar.gz
@@ -103,7 +103,7 @@ source="
     cpp-httplib-$_cpp_httplib_commit.tar.gz::https://github.com/yhirose/cpp-httplib/archive/$_cpp_httplib_commit.tar.gz
     001-gloo.patch
 "
-builddir="$srcdir/$_pkgname-qnx-v$pkgver-r$pkgrel"
+builddir="$srcdir/$_pkgname-qnx-$pkgver"
 
 prepare() {
     rm -rf third_party/FP16 && mv "$srcdir"/FP16-$_FP16_commit third_party/FP16
@@ -209,7 +209,7 @@ package() {
 }
 
 sha512sums="
-4f4d3ff8ef698d3f34d7bb64cf823721deee980d418cb9166fd62ce47e99bcd8ad4ccfc66c3b4d422212c756feadc6706766bce2517669241d7823ab6ff5643b  python3-pytorch-2.12.1.tar.gz
+2d305e1d0e55d3ac27da5985d80aad20dd346cadb6f87d3f95a2ca639e83b85a02ff3b0499d4ab50b511b12679cfdfc454dee7b6c79d5d6934c021d9e3e39790  python3-pytorch-2.12.1_p1.tar.gz
 e79a1f6f8d4aeca85982158d5b070923d31d4f2062ed84cfa6f26c47a34f2e8ac49e0f330b7d49f5732d5e1eec6e7afccdac43645070060fb7827e2ce261dd3e  FP16-4dfe081cf6bcd15db339cf2680b9281b8451eeb3.tar.gz
 d46d7c1437eccf8dc5ab5e51b0641d190839451ab059c8a24a220a9cf05a84a66b5d08c3ff730622efe491152a8378a2c726fd9abad19a3df98db40d6a13e4b9  FXdiv-b408327ac2a15ec3e43352421954f5b1967701d1.tar.gz
 17018c13c46382c65c44bb15a997817b88ae0d8f8dd32e6cf9f42c98fa074fb59509b4076c9f238883599a788ca24dc5c00f76ba59c2af7f99c3413aeb714279  NVTX-3ebbc93ded7285963bff932c678fa367eb393ba6.tar.gz
