@@ -2,7 +2,7 @@
 pkgname=python3-pytorch
 _pkgname=pytorch
 pkgver=2.12.1
-pkgrel=0
+pkgrel=1
 pkgdesc="Tensors and Dynamic neural networks in Python with strong GPU acceleration"
 url="https://pytorch.org/"
 arch="all"
