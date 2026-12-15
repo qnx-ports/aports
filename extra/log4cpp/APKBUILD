@@ -3,7 +3,7 @@
 # Maintainer: Terence Ang <taang@qnx.com>
 pkgname=log4cpp
 pkgver=1.1.4
-pkgrel=0
+pkgrel=1
 pkgdesc="Log library for C++"
 url="https://log4cpp.sourceforge.net/"
 arch="all"
