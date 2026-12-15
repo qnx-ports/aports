@@ -304,7 +304,7 @@ check() {
     # -L Accuracy: run unit tests only (skip Performance/Sanity labels).
 
     # Supply data and samples directory path via environment variables
-    export OPENCV_TEST_DATA_PATH="$srcdir/opencv_extra-$pkgver/testdata"
+    export OPENCV_TEST_DATA_PATH="$srcdir/opencv_extra-$_pkgver/testdata"
     export OPENCV_SAMPLES_DATA_PATH="$builddir/samples/data"
 
     # Skip OBJ/PLY ASCII float round-trip checks: QNX libc strtof/strtod has a
