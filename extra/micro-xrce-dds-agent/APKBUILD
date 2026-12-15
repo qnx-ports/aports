@@ -1,0 +1,57 @@
+# Contributor: Ashley Bolivar
+pkgname=micro-xrce-dds-agent
+pkgver=2.4.3
+pkgrel=0
+pkgdesc="eProsima Micro XRCE-DDS Agent: bridges micro-ROS clients on microcontrollers to DDS"
+url="https://github.com/eProsima/Micro-XRCE-DDS-Agent"
+arch="all"
+license="Apache-2.0"
+# Fast-DDS 2.14 is built today inside extra/ros2-jazzy, not as a package of
+# its own; this aport needs a fast-dds package (qnx-ports/Fast-DDS branch
+# qnx_v2.14.4, as the build-files port uses) to exist first.
+depends_dev="fast-cdr-dev fast-dds-dev spdlog-dev"
+makedepends="
+    $depends_dev
+    cmake
+    ninja
+    gtest-dev
+"
+subpackages="$pkgname-dev"
+source="$pkgname-$pkgver.tar.gz::https://github.com/eProsima/Micro-XRCE-DDS-Agent/archive/refs/tags/v$pkgver.tar.gz
+    0001-Build-on-QNX-with-the-POSIX-transports.patch
+    0002-Serial-use-the-numeric-baud-rate-QNX-expects.patch
+    0003-Include-sys-select.h-for-fd_set.patch
+    0004-Serial-set-line-speed-and-flow-control-on-QNX.patch
+    "
+builddir="$srcdir/Micro-XRCE-DDS-Agent-$pkgver"
+
+build() {
+    cmake -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DUAGENT_SUPERBUILD=OFF \
+        -DUAGENT_ISOLATED_INSTALL=OFF \
+        -DUAGENT_USE_SYSTEM_FASTDDS=ON \
+        -DUAGENT_USE_SYSTEM_FASTCDR=ON \
+        -DUAGENT_USE_SYSTEM_LOGGER=ON \
+        -DUAGENT_P2P_PROFILE=OFF \
+        -DUAGENT_SOCKETCAN_PROFILE=OFF \
+        -DUAGENT_BUILD_TESTS=ON
+    cmake --build build
+}
+
+check() {
+    ctest --test-dir build --output-on-failure
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}
+
+sha512sums="
+dec90fb1fed16999ede0875464e7dbe78b8ba46b2a019c283241dce7546d3ceb8a99d13ab49f639c9cf3f8a0108ec0e48321f51e837084de69a142c54780ab39  micro-xrce-dds-agent-2.4.3.tar.gz
+8501f4bd2c8c0a274eae3ec7d02e1113f1ff4cc72909d891c71a4fc6204c55807819c8c6c24b80e74d827e60cf959badb88616fdba16fad8df3c3bde7e647d5c  0001-Build-on-QNX-with-the-POSIX-transports.patch
+a8179459f203916ed7e59f3af066e6bb804ad90afa6e6178fd9a0c64814420320cdbb7fca09a21656c3ced892bb7ee28d4d8eb60c431f3470853b856bde5e74f  0002-Serial-use-the-numeric-baud-rate-QNX-expects.patch
+1ffb06a03aacfaefd6c2fb677f3c3da71d00e4323aab230b5fe76c5f4ce1a08050b5b65347c394a4e49e43b40af0e54aa7ed669c60f56f5b4fbd92a8ba0ec814  0003-Include-sys-select.h-for-fd_set.patch
+5b912d42d9e214370a7f26bd634a466645e78f9c177182c17e1f83e22ccb378771b36ae63ffba96dd63f2f5326ed9202a33c80635004cd071e708b72e4d69aba  0004-Serial-set-line-speed-and-flow-control-on-QNX.patch
+"
