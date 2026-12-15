@@ -7,7 +7,7 @@ url="https://gitlab.com/lely_industries/lely-core"
 arch="all"
 license="Apache-2.0"
 
-depends="libc++"
+depends="libc++ qnx-io-sock"
 makedepends="
     automake
     libtool
