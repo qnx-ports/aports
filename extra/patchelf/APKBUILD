@@ -1,0 +1,48 @@
+# Alpine-Contributor: Leo <thinkabit.ukim@gmail.com>
+# Alpine-Contributor: Michael Koloberdin <koloberdin@gmail.com>
+# Alpine-Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=patchelf
+pkgver=0.19.3_p0
+pkgrel=0
+pkgdesc="Small utility to modify the dynamic linker and RPATH of ELF executables"
+url="https://nixos.org/patchelf.html"
+arch="all"
+license="GPL-3.0-or-later"
+makedepends="
+	libc++-dev
+	qnx-microkernel-dev
+	qnx-io-sock-dev
+	autoconf
+	automake
+"
+subpackages="$pkgname-doc $pkgname-zsh-completion"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/patchelf/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-qnx-$pkgver"
+
+prepare() {
+	default_prepare
+	autoreconf -fi
+}
+
+build() {
+	./configure \
+		--prefix=/usr
+	make
+}
+
+check() {
+	# Disable these two tests as it will make builtbot hung up
+	# Local x86_64/qemu and rpi5 would result a pass
+	sed -i '/^[[:space:]]*property-rewrite\.sh \\$/d' tests/Makefile
+	sed -i '/^[[:space:]]*repeated-updates\.sh \\$/d' tests/Makefile
+	make check
+}
+
+package() {
+	make DESTDIR="$pkgdir" install
+}
+
+sha512sums="
+806aa603ef7f5fbec8e98d273c3d36c9368c02c7b2792e023bff8fb50e75f10eab52203706605eda9ed719ad74e6318bb8243ff62298493612bd56bfc4e5e6db  patchelf-0.19.3_p0.tar.gz
+"
