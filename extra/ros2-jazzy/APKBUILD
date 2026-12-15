@@ -107,7 +107,7 @@ source="
     rosidl_typesupport.tar.gz::https://github.com/ros2/rosidl_typesupport/archive/refs/tags/3.2.2.tar.gz
     rosidl_typesupport_fastrtps.tar.gz::https://github.com/ros2/rosidl_typesupport_fastrtps/archive/refs/tags/3.6.3.tar.gz
     rpyutils.tar.gz::https://github.com/ros2/rpyutils/archive/refs/tags/0.4.2.tar.gz
-    rviz.tar.gz::https://github.com/qnx-ports/rviz/archive/refs/tags/r14.1.19_qnx-r1.tar.gz
+    rviz.tar.gz::https://github.com/qnx-ports/rviz/archive/refs/tags/r14.1.19_qnx-r7.tar.gz
     spdlog_vendor.tar.gz::https://github.com/ros2/spdlog_vendor/archive/refs/tags/1.6.1.tar.gz
     sros2.tar.gz::https://github.com/ros2/sros2/archive/refs/tags/0.13.5.tar.gz
     system_tests.tar.gz::https://github.com/ros2/system_tests/archive/refs/tags/0.20.4.tar.gz
@@ -155,7 +155,7 @@ depends="
         sdl3
         sdl2-compat
         freetype
-        bullet-sp
+        bullet
         gtest
         freeimage
         pugixml
@@ -206,15 +206,17 @@ depends="
         python3-pytest-rerunfailures
         python3-tomli
         python3-yaml
-	python3-sip
-	python3-qt5
-	python3-pyqt5-sip
-	qt5-qtbase
-	qt5-qtdeclarative
-	qt5-qtgraphicaleffects
-	qt5-qtquickcontrols2
-	qt5-qtsvg
-	qt5-qtwayland
+        python3-sip
+        python3-qt5
+        python3-pyqt5-sip
+        python3-pyqt-builder
+        qt5-qtbase
+        qt5-qtdeclarative
+        qt5-qtgraphicaleffects
+        qt5-qtquickcontrols2
+        qt5-qtsvg
+        qt5-qtwayland
+        yaml
 "
 makedepends="
         boost-dev
@@ -228,13 +230,14 @@ makedepends="
         liblocale-shim-dev
         libpng-dev
         egl-headers
+        gles-headers
         wayland-dev
         sdl3-dev
         sdl2-compat-dev
         sdl2-compat-static
         freetype-dev
         freetype-static
-        bullet-sp-dev
+        bullet-dev
         gtest-dev
         freeimage-dev
         pugixml-dev
@@ -288,6 +291,7 @@ makedepends="
         python3-sip
         python3-qt5
         python3-pyqt5-sip
+        python3-pyqt-builder
         qt5-qtbase-dev
         qt5-qtdeclarative-dev
         qt5-qtquickcontrols2-dev
@@ -297,6 +301,7 @@ makedepends="
         ninja
         vcstool
         ca-certificates
+        yaml-dev
 "
 
 prepare() {
