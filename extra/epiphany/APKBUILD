@@ -1,48 +1,56 @@
 # Alpine-Contributor: Rasmus Thomsen <oss@cogitri.dev>
-# Alpine-Maintainer: Rasmus Thomsen <oss@cogitri.dev>
+# Alpine-Maintainer: team/gnome <achill@achill.org>
 # Maintainer: Yongxin Dai <yodai@qnx.com>
 # Revised by: Elliott Mazzuca <emazzuca@qnx.com>
 pkgname=epiphany
-pkgver=43.1 # Looking at gtk4 build very soon
-pkgrel=3
+pkgver=50.6
+pkgrel=0
 pkgdesc="A simple, clean, beautiful view of the web"
-url="https://wiki.gnome.org/Apps/Web"
+url="https://apps.gnome.org/Epiphany"
 arch="all"
 license="GPL-3.0-or-later"
 depends="
+    cairo
     desktop-file-utils
-    icu-libs
-    gcr
+    gcr4-base
+    gdk-pixbuf
+    glib
+    gmp
     gsettings-desktop-schemas
-    gtk3
+    gst-plugins-good
+    gstreamer
+    gtk4
+    iso-codes
     json-glib
+    libadwaita
     libarchive
-    libdazzle
-    libhandy
-    libnotify
+    libintl
+    liblocale-shim
     libportal
-    libportal-gtk3
+    libportal-gtk4
     libsecret
     libsoup3
     libxml2
     nettle
+    pango
     sqlite-libs
-    webkit2gtk-4.1
+    webkit2gtk-6.0
     "
 makedepends="
+    blueprint-compiler
+    clang
     desktop-file-utils
-    gcr-dev
+    gcr4-dev
     gsettings-desktop-schemas-dev
-    gtk3-dev
-    icu-dev
+    gst-plugins-base-dev
+    gtk4-dev
     iso-codes-dev
     itstool
     json-glib-dev
+    libadwaita-dev
     libarchive-dev
-    libdazzle-dev
-    libhandy-dev
+    libc++-dev
     liblocale-shim-dev
-    libnotify-dev
     libportal-dev
     libsecret-dev
     libsoup3-dev
@@ -50,20 +58,13 @@ makedepends="
     meson
     nettle-dev
     sqlite-dev
-    webkit2gtk-4.1-dev
-    clang
-    libc++-dev
-    qnx-screen-dev
+    webkit2gtk-6.0-dev
     "
-
 subpackages="$pkgname-lang $pkgname-doc $pkgname-dbg"
-source="
-    https://download.gnome.org/sources/epiphany/${pkgver%.*}/epiphany-$pkgver.tar.xz
+source="https://download.gnome.org/sources/epiphany/${pkgver%%.*}/epiphany-$pkgver.tar.xz
     001-fix-missing-function-getrandom.patch
-    002-fix-navigation-button-timeout-crash.patch
-    003-use-posix-spawn-for-fork-safety.patch
-"
-options="!strip !check"
+    "
+options="!check" # tests need a display server (xvfb-run upstream), not available in the build
 
 build() {
     CC=clang \
@@ -85,11 +86,19 @@ check() {
 
 package() {
     DESTDIR="$pkgdir" meson install --no-rebuild -C output
+
+    # Show cookie banners by default. The built-in cookie banner blocker
+    # (hush.json) blocks any "/cookie-consent.js", and sites that wait for
+    # their consent script, such as the default qnx.software homepage,
+    # then stay blank. Users can still enable it under Preferences.
+    install -Dm644 /dev/stdin \
+        "$pkgdir"/usr/share/glib-2.0/schemas/50_qnx-epiphany.gschema.override <<-EOF
+	[org.gnome.Epiphany.web]
+	enable-cookie-banner=true
+	EOF
 }
 
 sha512sums="
-1f54864c35f988b009b739e996dca1735f5222bf9fc5594eed3aa07d673db6f8f8870536b17985c318f39dfac79bce236118d863f9963944bc16cdaec469ca7a  epiphany-43.1.tar.xz
+f4676af5582b01bf799ebe126d4989ea031e5fb2b8a411b4238b59b8d412893f3ad7f1b8b0efb58e8569d36eb904fa24e438c22642df6e6ee3c89d53036341c3  epiphany-50.6.tar.xz
 aea6d380e34ce8d4d21df3fe9bbdd2d17944111a767e6c1811a630e8e55925224cf2d848e9b781c6ff3dd040c593968b694ab74ecc2413bc9d8add68f0ce2c90  001-fix-missing-function-getrandom.patch
-e9de6e9d0c5f0ac796b3e73e7999eb54b1e33932aa702e6f791ca6f9e378acadd73e4eaba01aab653afb8b4ecf221f09254bee00fdd816a18685f6c93b9cf912  002-fix-navigation-button-timeout-crash.patch
-b657bcb0c1383bab1aab321cfb5a9b3ca37a3e13999ef494a919cd51a7237bfcf11a1363a7504d67ad9553a5845f56ee7d0799edc614a6dc5b559442e35dd921  003-use-posix-spawn-for-fork-safety.patch
 "
