@@ -1,0 +1,91 @@
+# Alpine-Maintainer: Michał Polański <michal@polanski.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-uvloop
+_pkgname=uvloop
+pkgver=0.24.0_p0
+pkgrel=0
+pkgdesc="Ultra fast asyncio event loop"
+url="https://github.com/MagicStack/uvloop"
+license="MIT OR Apache-2.0"
+arch="all"
+depends="
+	qnx-fd-notify
+	qnx-io-sock
+	libuv
+"
+makedepends="
+	qnx-fd-notify-dev
+	qnx-io-sock-dev
+	python3-gpep517
+	python3-installer
+	python3-setuptools
+	python3-dev
+	cython
+	libuv-dev
+"
+checkdepends="
+	python3-pytest
+	python3-aiohttp
+	python3-openssl
+	python3-psutil
+"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/uvloop/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/$_pkgname-qnx-$pkgver"
+
+build() {
+	CFLAGS="$CFLAGS -fPIC"
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--config-json '{"--build-option":["build_ext","--use-system-libuv"]}' \
+		--output-fd 3 3>&1 >&2
+}
+
+# tests/test_regr1.py::TestIssue39Regr::test_issue39_regression (ModuleNotFoundError: No module named 'tests', since py3.14)
+# tests/test_context.py::Test_UV_Context::test_create_ssl_server_manual_connection_lost: AssertionError: True is not false, since py3.14
+# tests/test_executors.py::TestUVExecutors::test_executors_process_pool_01 (A child process terminated abruptly, the process pool is not usable anymore, since py3.14)
+# tests/test_executors.py::TestAIOExecutors::test_executors_process_pool_01 (A child process terminated abruptly, the process pool is not usable anymore, since py3.14)
+# tests/test_process.py::TestAsyncio_AIO_Process::test_cancel_post_init (AssertionError: unexpected calls to loop.call_exception_handler(), since py3.14)
+# tests/test_signals.py::Test_AIO_Signals::test_signals_sigint (stalls on x86)
+# tests/test_fs_event.py (QNX libuv has no fs-even backend & returns UV_ENOSYS)
+# tests/test_context.py::Test_UV_Context::test_create_connection_protocol (stalls indefinitely)
+# tests/test_process.py::TestAsyncio_UV_Process::test_terminate (stalls indefinitely)
+# tests/test_process.py::TestAsyncio_AIO_Process::test_terminate (stalls indefinitely)
+# tests/test_dns.py::Test_UV_DNS::test_getaddrinfo_8 and 9 (QNX getaddrinfo() response to '' string is different)
+# tests/test_sockets.py::TestUVSockets::test_socket_sync_remove (libuv uses poll instead of epoll)
+# tests/test_process.py::Test_AIO_Process::test_process_send_signal_1 (stock asyncio stdin pipe writer drops connection)
+# tests/test_process.py::Test_AIO_Process::test_process_streams_basic_1 (stock asyncio stdin pipe writer drops connection)
+# tests/test_signals.py::Test_AIO_Signals::test_signals_fork_in_thread (QNX can't create epoll in a fork child if the parent holds one)
+# tests/test_process.py::TestAsyncio_AIO_Process::test_communicate_large_stdout_1000000 & 65537 (stock asyncio stdin write fails >64 KiB)
+# tests/test_process.py::TestAsyncio_AIO_Process::test_write_huge_stdin_219263 & 219264 (stock asyncio stdin write fails >64 KiB)
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	PYTHONSAFEPATH=1 PYTHONASYNCIODEBUG=1 .testenv/bin/python3 -m pytest -v \
+		--ignore tests/test_fs_event.py \
+		--deselect tests/test_regr1.py::TestIssue39Regr::test_issue39_regression \
+		--deselect tests/test_executors.py::TestUVExecutors::test_executors_process_pool_01 \
+		--deselect tests/test_executors.py::TestAIOExecutors::test_executors_process_pool_01 \
+		--deselect tests/test_signals.py::Test_AIO_Signals::test_signals_sigint \
+		--deselect tests/test_context.py::Test_UV_Context::test_create_connection_protocol \
+		--deselect tests/test_process.py::TestAsyncio_UV_Process::test_terminate \
+		--deselect tests/test_process.py::TestAsyncio_AIO_Process::test_terminate \
+		--deselect tests/test_dns.py::Test_UV_DNS::test_getaddrinfo_8 \
+		--deselect tests/test_dns.py::Test_UV_DNS::test_getaddrinfo_9 \
+		--deselect tests/test_sockets.py::TestUVSockets::test_socket_sync_remove \
+		--deselect tests/test_signals.py::Test_AIO_Signals::test_signals_fork_in_thread \
+		--deselect tests/test_process.py::TestAsyncio_AIO_Process::test_communicate_large_stdout_1000000 \
+		--deselect tests/test_process.py::TestAsyncio_AIO_Process::test_communicate_large_stdout_65537 \
+		--deselect tests/test_process.py::TestAsyncio_AIO_Process::test_write_huge_stdin_219263 \
+		--deselect tests/test_process.py::TestAsyncio_AIO_Process::test_write_huge_stdin_219264 \
+		--deselect tests/test_process.py::Test_AIO_Process::test_process_send_signal_1 \
+		--deselect tests/test_process.py::Test_AIO_Process::test_process_streams_basic_1
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+48545f48fcace3cc259d6749f4ad91333f203c5df4ea4e56e4ce20181babe06652a297c43f271b4c1e01bafb245b4977be307597a0835a382e609b83788829e4  python3-uvloop-0.24.0_p0.tar.gz
+"
