@@ -131,8 +131,9 @@ Add a QNX memory pressure monitor to the UI process
      GLib::Module
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/qnx/MemoryPressureMonitor.cpp
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,142 @@
 +/*
++ * Copyright (C) 2016, 2018, 2020 Igalia S.L.
 + * Copyright (C) 2026 BlackBerry Limited.
 + *
 + * Redistribution and use in source and binary forms, with or without
