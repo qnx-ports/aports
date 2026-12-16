@@ -1,0 +1,60 @@
+Reserve uncommitted memory without backing pages on QNX
+
+--- a/Source/WTF/wtf/posix/OSAllocatorPOSIX.cpp
++++ b/Source/WTF/wtf/posix/OSAllocatorPOSIX.cpp
+@@ -94,6 +94,14 @@
+     UNUSED_PARAM(jitCageEnabled);
+     if (uncommitted)
+         flags |= MAP_NORESERVE;
++#elif OS(QNX)
++    UNUSED_PARAM(jitCageEnabled);
++    // QNX backs anonymous private mappings with memory when they are mapped. Reserve address space
++    // only, with no access; commit() maps the pages in when they are needed.
++    if (uncommitted) {
++        flags = MAP_PRIVATE;
++        protection = PROT_NONE;
++    }
+ #else
+     UNUSED_PARAM(jitCageEnabled);
+     UNUSED_PARAM(uncommitted);
+@@ -139,7 +147,9 @@
+     void* result = tryReserveAndCommitImpl(bytes, usage, address, writable, executable, jitCageEnabled, numGuardPagesToAddOnEachEnd, /* uncommitted */ true);
+     if (result)
+         while (madvise(result, bytes, MADV_DONTNEED) == -1 && errno == EAGAIN) { }
+-#else // not OS(LINUX) || OS(HAIKU)
++#elif OS(QNX)
++    void* result = tryReserveAndCommitImpl(bytes, usage, address, writable, executable, jitCageEnabled, numGuardPagesToAddOnEachEnd, /* uncommitted */ true);
++#else // not OS(LINUX) || OS(HAIKU) || OS(QNX)
+     void* result = tryReserveAndCommit(bytes, usage, address, writable, executable, jitCageEnabled, numGuardPagesToAddOnEachEnd);
+ #if HAVE(MADV_FREE_REUSE)
+     if (result) {
+@@ -241,10 +251,18 @@
+ 
+ void OSAllocator::commit(void* address, size_t bytes, bool writable, bool executable)
+ {
+-#if OS(LINUX) || OS(HAIKU) || OS(QNX)
++#if OS(LINUX) || OS(HAIKU)
+     UNUSED_PARAM(writable);
+     UNUSED_PARAM(executable);
+     while (madvise(address, bytes, MADV_WILLNEED) == -1 && errno == EAGAIN) { }
++#elif OS(QNX)
++    int protection = PROT_READ;
++    if (writable)
++        protection |= PROT_WRITE;
++    if (executable)
++        protection |= PROT_EXEC;
++    if (mmap(address, bytes, protection, MAP_ANON | MAP_PRIVATE | MAP_FIXED, NOFD, 0) == MAP_FAILED)
++        FATAL("Unable to commit VMem! address=0x%p, bytes=%zu, writable=%d executable=%d. Error=%s", address, bytes, writable, executable, safeStrerror(errno).data());
+ #elif HAVE(MADV_FREE_REUSE)
+     UNUSED_PARAM(writable);
+     UNUSED_PARAM(executable);
+@@ -262,6 +280,9 @@
+ {
+ #if OS(LINUX) || OS(HAIKU)
+     while (madvise(address, bytes, MADV_DONTNEED) == -1 && errno == EAGAIN) { }
++#elif OS(QNX)
++    if (mmap(address, bytes, PROT_NONE, MAP_PRIVATE | MAP_FIXED, NOFD, 0) == MAP_FAILED)
++        FATAL("Unable to decommit VMem! address=0x%p, bytes=%zu. Error=%s", address, bytes, safeStrerror(errno).data());
+ #elif HAVE(MADV_FREE_REUSE)
+     while (madvise(address, bytes, MADV_FREE_REUSABLE) == -1 && errno == EAGAIN) { }
+ #elif HAVE(MADV_FREE)

@@ -1,0 +1,21 @@
+Build memoryFootprint() on QNX
+
+WTF::memoryStatus() is only declared for iOS, Linux and FreeBSD, but 2.54 calls it on every
+platform. Return 0 on QNX, as earlier releases did.
+
+--- a/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp
++++ b/Source/WTF/wtf/generic/MemoryFootprintGeneric.cpp
+@@ -33,8 +33,13 @@
+ 
+ size_t memoryFootprint()
+ {
++#if PLATFORM(IOS_FAMILY) || OS(LINUX) || OS(FREEBSD)
+     auto memoryUse = memoryStatus();
+     return memoryUse.memoryFootprint;
++#else
++    // memoryStatus() only exists on the platforms above (AvailableMemory.h); same result as 2.51 on QNX
++    return 0;
++#endif
+ }
+ 
+ } // namespace WTF
