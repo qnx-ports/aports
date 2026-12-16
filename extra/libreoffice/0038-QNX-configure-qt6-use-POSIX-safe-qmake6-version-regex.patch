@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arthur Clark <mydevstuff@mail.com>
+Date: Fri, 18 Sep 2026 21:00:00 +0000
+Subject: [PATCH] QNX: use a POSIX-safe qmake6 version regex in configure
+
+25.8.7.3's qt6 detection parses the qmake6 version with a GNU sed
+extension (\+). QNX's /system/bin/sed is not GNU and treats \+ as a
+literal, so the parse returns empty and configure aborts with
+"Wrong qmake for Qt6 found" even though qmake6 -v reports
+"Using Qt version 6.10.0 in /usr/lib". Adopt the POSIX-safe form used
+upstream in later releases (anchor on " in", no \+), which parses
+correctly under a POSIX sed.
+
+Standard configure arm (proven: reconfigure detects Qt6 6.10.0).
+---
+ configure.ac | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/configure.ac b/configure.ac
+--- a/configure.ac
++++ b/configure.ac
+@@ -13937,7 +13937,7 @@
+     if test "$QMAKE6" = "no"; then
+         AC_MSG_ERROR([Qmake not found.  Please specify the root of your Qt6 installation by exporting QT6DIR before running "configure".])
+     else
+-        qmake6_test_ver="`$QMAKE6 -v 2>&1 | $SED -n -e 's/^Using Qt version \(6\.[[0-9.]]\+\).*$/\1/p'`"
++        qmake6_test_ver="`$QMAKE6 -v 2>&1 | $SED -n -e 's/^Using Qt version \(6\..*\) in.*$/\1/p'`"
+         if test -z "$qmake6_test_ver"; then
+             AC_MSG_ERROR([Wrong qmake for Qt6 found. Please specify the root of your Qt6 installation by exporting QT6DIR before running "configure".])
+         fi
+--
+2.43.0

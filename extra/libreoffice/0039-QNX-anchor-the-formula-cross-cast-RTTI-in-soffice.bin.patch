@@ -1,0 +1,45 @@
+From: Arthur Clark <mydevstuff@mail.com>
+Date: Sun, 29 Nov 2026 18:50:00 +0000
+Subject: [PATCH] QNX: anchor the formula cross-cast RTTI in soffice.bin
+
+Formula import and export reach the Math model through a
+dynamic_cast from a UNO interface to oox::FormulaImExportBase, which
+lives in another DSO. On QNX's executable-first loader neither end's
+weak type_info unifies, so the cast returns null: pptx export of a
+slide with a formula crashed in ShapeExport::WriteMathShape, and docx
+import and export dropped formulas without an error.
+
+Anchor the target type and the four interfaces the seven cast sites
+start from next to the exception anchor, so every DSO binds to the
+executable's copy.
+---
+ cpputools/source/unoexe/rttianchor_soffice.cxx | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/cpputools/source/unoexe/rttianchor_soffice.cxx b/cpputools/source/unoexe/rttianchor_soffice.cxx
+--- a/cpputools/source/unoexe/rttianchor_soffice.cxx
++++ b/cpputools/source/unoexe/rttianchor_soffice.cxx
+@@ -5,3 +5,23 @@
+  * the office executable.
+  */
+ #include "rttianchor.cxx"
++
++#include <com/sun/star/frame/XModel.hpp>
++#include <com/sun/star/lang/XComponent.hpp>
++#include <com/sun/star/uno/XInterface.hpp>
++#include <com/sun/star/util/XCloseable.hpp>
++#include <oox/mathml/imexport.hxx>
++
++namespace
++{
++// formula import/export cross-casts from a UNO interface to
++// oox::FormulaImExportBase in another DSO; both ends need one type_info
++[[gnu::used, gnu::retain]]
++::std::type_info const * const g_aCrossCastRtti[] = {
++    &typeid(::com::sun::star::uno::XInterface),
++    &typeid(::com::sun::star::lang::XComponent),
++    &typeid(::com::sun::star::frame::XModel),
++    &typeid(::com::sun::star::util::XCloseable),
++    &typeid(::oox::FormulaImExportBase),
++};
++}
