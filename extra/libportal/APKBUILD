@@ -3,6 +3,7 @@
 # Alpine-Contributor: Pablo Correa Gomez <ablocorrea@hotmail.com>
 # Alpine-Maintainer: psykose <alice@ayaya.dev>
 # Maintainer: Yongxin Dai <yodai@qnx.com>
+# Revised by: Elliott Mazzuca <emazzuca@qnx.com>
 pkgname=libportal
 pkgver=0.8.1 # need to figure out memfd_create on QNX
 pkgrel=1
