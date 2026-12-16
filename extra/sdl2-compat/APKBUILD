@@ -3,12 +3,13 @@
 # Maintainer: Ethan Leir <eleir@qnx.com>
 pkgname=sdl2-compat
 pkgver=2.32.74
-pkgrel=0
+pkgrel=1
 pkgdesc="An SDL2 compatibility layer that uses SDL3 behind the scenes."
 url="https://libsdl.org/"
 arch="all"
 license="Zlib"
 depends="sdl3"
+depends_dev="$pkgname-static"
 makedepends="
     sdl3-dev
     sdl3-static
