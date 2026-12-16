@@ -1,0 +1,15 @@
+--- a/tests/ci-test.py
++++ b/tests/ci-test.py
+@@ -1,6 +1,12 @@
+ import sys
+ from pathlib import Path
+ 
++import pytest
++@pytest.fixture
++def notifications():
++    from farama_notifications import notifications as _notifications
++
++    return _notifications
+ 
+ def test_gymnasium_robotics_notifications(notifications):
+     expected_versions = {
