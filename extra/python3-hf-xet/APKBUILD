@@ -1,0 +1,56 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-hf-xet
+_pyname=xet-core
+pkgver=1.8.2_p0
+pkgrel=0
+pkgdesc="Hugging Face Xet storage client"
+url="https://github.com/huggingface/xet-core"
+arch="all"
+license="Apache-2.0"
+depends="
+	python3
+	qnx-io-sock
+"
+makedepends="
+	rust
+	qnx-fs-notify-dev
+	qnx-io-sock-dev
+	python3-dev
+	python3-gpep517
+	python3-maturin
+	python3-build
+	python3-pyproject-hooks
+"
+checkdepends="python3-pytest"
+source="$_pyname-$pkgver.tar.gz::https://github.com/qnx-ports/xet-core/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/$_pyname-qnx-$pkgver/hf_xet"
+options="net"
+
+prepare() {
+	default_prepare
+
+	CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
+}
+
+build() {
+	export PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1
+	export CARGO_PROFILE_RELEASE_LTO=off
+
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest
+}
+
+sha512sums="
+806899fbb1124e5987e16a900c279d7fc7c969e40576271c0392ab274b5f664512fe72e60a653a9a16105f0eb9e05eacb55e1352c72efd0bd4ade1521dded65a  xet-core-1.8.2_p0.tar.gz
+"
