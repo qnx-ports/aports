@@ -43,13 +43,13 @@ subpackages="
     python3-$pkgname:py3
     "
 source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/onnxruntime/archive/refs/tags/qnx-v$pkgver.tar.gz"
-builddir="$srcdir/$pkgname-$pkgver"
+builddir="$srcdir/$pkgname-qnx-v$pkgver"
 options="net"
 
 prepare() {
   default_prepare
-  python3 onnxruntime/core/flatbuffers/schema/compile_schema.py --flatc /usr/bin/flatc
-  python3 onnxruntime/lora/adapter_format/compile_schema.py --flatc /usr/bin/flatc
+  python3 "$builddir"/onnxruntime/core/flatbuffers/schema/compile_schema.py --flatc /usr/bin/flatc
+  python3 "$builddir"/onnxruntime/lora/adapter_format/compile_schema.py --flatc /usr/bin/flatc
 }
 
 build() {
