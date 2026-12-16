@@ -2,8 +2,8 @@
 pkgname=tflite-runtime
 _pkgname=tensorflow
 pkgver=2.21.0
-_pkgver=${pkgver/_/-}
 pkgrel=2
+_patch=1
 pkgdesc="TensorFlow Lite - High-performance ML & GenAI deployment on edge platforms"
 url="https://ai.google.dev/edge/litert"
 arch="all"
@@ -27,11 +27,7 @@ subpackages="
     $pkgname-dev
     python3-$pkgname:_py3
     "
-source="${pkgname}-${pkgver}.tar.gz::https://github.com/tensorflow/tensorflow/archive/refs/tags/v$_pkgver.tar.gz
-    export-targets.patch
-    fix-test-paths.patch
-    qnx-python-packaging.patch
-    qnx-dirent.patch
+source="${pkgname}-${pkgver}_p${_patch}.tar.gz::https://github.com/qnx-ports/tensorflow/archive/refs/tags/qnx-v${pkgver}_p$_patch.tar.gz
     pthreadpool_patch
     XNNPACK_patch
     "
@@ -45,7 +41,7 @@ vendor=(
     "kleidiai::kleidiai-63205aa90afa6803d8f58bc3081b69288e9f1906::https://github.com/ARM-software/kleidiai/archive/63205aa90afa6803d8f58bc3081b69288e9f1906.tar.gz"
     "fxdiv::FXdiv-b408327ac2a15ec3e43352421954f5b1967701d1::https://github.com/Maratyszcza/FXdiv/archive/b408327ac2a15ec3e43352421954f5b1967701d1.tar.gz"
     "google_benchmark::benchmark-qnx_v1.8.3-r0::https://github.com/qnx-ports/benchmark/archive/refs/tags/qnx_v1.8.3-r0.tar.gz"
-    "abseil-cpp::abseil-cpp-qnx_20250814.1-r1::https://github.com/qnx-ports/abseil-cpp/archive/refs/tags/qnx_20250814.1-r1.tar.gz"
+    "abseil-cpp::abseil-cpp-qnx-20250814.1_p2::https://github.com/qnx-ports/abseil-cpp/archive/refs/tags/qnx-20250814.1_p2.tar.gz"
     "farmhash::farmhash-qnx-tflite-r0::https://github.com/qnx-ports/farmhash/archive/refs/tags/qnx-tflite-r0.tar.gz"
     "fft2d::OouraFFT-1.0::https://github.com/petewarden/OouraFFT/archive/refs/tags/v1.0.tar.gz"
     "egl_headers::EGL-Registry-649981109e263b737e7735933c90626c29a306f2::https://github.com/KhronosGroup/EGL-Registry/archive/649981109e263b737e7735933c90626c29a306f2.tar.gz"
@@ -66,7 +62,7 @@ _elem_builddir(){
     printf '%s\n' "${vendor[@]}" | grep $1 | awk -F'::' '{print $2}' -
 }
 
-builddir="$srcdir/$_pkgname-$_pkgver"
+builddir="$srcdir/$_pkgname-qnx-v${pkgver}_p${_patch}"
 _patch_dir="$srcdir/patches"
 
 for v in ${vendor[@]}; do
@@ -80,6 +76,7 @@ unpack() {
 prepare() {
     default_prepare
 
+    
     (cd "$srcdir/$(_elem_builddir pthreadpool)" && patch ${patch_args:--p1} -i "$srcdir/pthreadpool_patch")
     (cd "$srcdir/$(_elem_builddir XNNPACK)" && patch ${patch_args:--p1} -i "$srcdir/XNNPACK_patch")
 }
@@ -105,6 +102,7 @@ build() {
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr/lib/tensorflow-lite \
         -DQNX=ON \
+        -DCMAKE_BUILD_RPATH_USE_ORIGIN=OFF \
         -DTFLITE_ENABLE_INSTALL=ON \
         -DABSL_ENABLE_INSTALL=ON \
         -DRUY_ENABLE_INSTALL=ON \
@@ -114,8 +112,7 @@ build() {
         -DFLATBUFFERS_INSTALL=ON \
         -DTFLITE_ENABLE_XNNPACK=ON \
         -DXNNPACK_ENABLE_ASSEMBLY=ON \
-        `I can't get the tests to run in sharedsince they're not resolviing the absl SOs` \
-        -DBUILD_SHARED_LIBS=OFF \
+        -DBUILD_SHARED_LIBS=ON \
         -DCMAKE_VERBOSE_MAKEFILE=ON \
         -DTFLITE_KERNEL_TEST="$(want_check && echo ON || echo OFF)" \
         -DQNX_PATCH_DIR="$_patch_dir" \
@@ -139,6 +136,9 @@ check() {
     # I believe delegate tests are not expected to pass, so we skip them here,
     # along with the tests that get built by subprojects.
     cd build
+    # horrifying but some SOs aren't getting loaded despite explicitely being added to RUNPATH
+    # export LD_LIBRARY_PATH=$(find "$(pwd)/_deps/abseil-cpp-build/absl" -type d -maxdepth 1 | tr '\n' ':')
+
     ctest3.5 --label-regex "plain"
 }
 
@@ -165,11 +165,7 @@ _py3() {
 }
 
 sha512sums="
-0bf30434cf0aa72f9ceda444e51cae76bd8af9b1cc38538060b5cae9365424e5610ee95a1c7ea225c6db6e461525b800d8302839a31fd034541863603001ffcf  tflite-runtime-2.21.0.tar.gz
-677d06dba352d737133d070a1737d3d79245f9f7848c1528a741bac50453e795ebb9dc076824469c51fe346e991d7aed462511545ad8f9f7a48d829fcbf64c17  export-targets.patch
-3cab47aa7c84923ed263cfc285e7041ef0af6f3e6fd8e778afb4320cd9025453f8c68e0f16e37d36b3a96287a4940cfb8446d2aa7456ebed95c6a325fe72fbc8  fix-test-paths.patch
-ce519cb8a1b71be6b8741da1e0d52f6280e935f2ad562f5fddcfd631445f03f42a60a60827b5ac667c7c88e4248df864ca3f47e7d270a0b9d8551b5e5a8cdf6c  qnx-python-packaging.patch
-2b8401c045cadc1cabc83c07a02d3d070248b60be54cb53c56810d97ce463b225b3d64e57d7985086dc69f5ca8d4b5e6c5e59f757ae59531b183b4d874122f38  qnx-dirent.patch
+de5464c7a48f15de1dfbdbff775c6513efe36082f9ee294aeb80d1fc477649bbe083f9cb67694dc4d7169f75a71a679193f5b06cbee536f9a2829991806be20f  tflite-runtime-2.21.0_p1.tar.gz
 af80a6291681047ae44844f9398aadc655f5a1cd0d91fd06691cdebe0216d90bd36b3b4e80de808cb9f1e1d6fc0d2773e419e6ed0c61d8ac5832b193e4a386d9  pthreadpool_patch
 289de1b899028d63d9509f4399bfc82e0fb0feb14399c3f537647da506dfc4095bc9a7d20873297ba4ccae8e7116e6680ac0c3cac118903f65a684ccf48cf86b  XNNPACK_patch
 08ed5b56474c8dd507045dbc9e0139adcbcdd782a4e4948443995fe2d4e0421a1943ed578a1de7d39c958fa87d5d1a2b064a6a0c03a73f50a2401395a2eb9a20  0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e.tar.gz
@@ -180,7 +176,7 @@ f3eb44dff4e6235116a2d8ec32e6ddf24417763fc7cfac9dbf3e4f58f90f6cf5c2b50fb9ec42df70
 0aadcfbe9bd174fd4420a64a121d0bca86b6684b42ac810ac8a561d351bb13a2b24e601c822fcd9b814c3334c1e80c33cc222b717be8466013caf9f1d2906129  63205aa90afa6803d8f58bc3081b69288e9f1906.tar.gz
 d46d7c1437eccf8dc5ab5e51b0641d190839451ab059c8a24a220a9cf05a84a66b5d08c3ff730622efe491152a8378a2c726fd9abad19a3df98db40d6a13e4b9  b408327ac2a15ec3e43352421954f5b1967701d1.tar.gz
 e921d46f51f0cd8c851be114de4386b764fa146eab578dcaa820dd341eb56a7bb8572561b68ae9960b10289401e350339bb6d60e32df847a9bbde612f0a20e89  qnx_v1.8.3-r0.tar.gz
-e3dd72eeaa9bef1ace20e2a22d9eb10effcd2948e69f3f366bf85ac5914c5e6a3b4101a0aeaf31f1d42813e8c429952c5ede9454ffc5acc0e29506867fdd9817  qnx_20250814.1-r1.tar.gz
+dd44d5252b7b023de99f14b006757823bd6ecbb9a5ce36e73a13af3d2794034f364fac0ba2dd8cc608dc919b821490dcde4d6e6617857d91ff2b88ecb017307d  qnx-20250814.1_p2.tar.gz
 d82cebc05226a0e0b066584e2c1cae560b5f28dbcf59706a7f04dfc257937e0ad325dc235f9bc950ac346296280d938dbe6f3df419bb9ec80edbc6116b152755  qnx-tflite-r0.tar.gz
 89c6e8fd57abf26351b3efb792008a1bbe62d404a4225dcae8aa666b3782a421be071bdc9760ebb0c95b5336ee5ea517d2fa43ab915045f7cf6fd76e73578079  v1.0.tar.gz
 16b02e9bd067d5b3126eebaf0a6afafb441eac7769a72970ef4cff59b81eca7958fe2f749daa138df092695cbd11ca564001fad6369cea4cf234105925886d96  649981109e263b737e7735933c90626c29a306f2.tar.gz
