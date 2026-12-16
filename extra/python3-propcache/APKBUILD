@@ -1,0 +1,51 @@
+# Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-propcache
+pkgver=0.5.4
+pkgrel=0
+pkgdesc="Fast property caching"
+url="https://github.com/aio-libs/propcache"
+license="Apache-2.0"
+arch="all"
+depends="
+	python3-expandvars
+	python3
+"
+makedepends="
+	cython
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+	python3-dev
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-cov
+	python3-pytest-covdefaults
+	python3-pytest-xdist
+"
+source="https://github.com/aio-libs/propcache/releases/download/v$pkgver/propcache-$pkgver.tar.gz"
+builddir="$srcdir/propcache-$pkgver"
+
+build() {
+	export CFLAGS="$CFLAGS -fPIC"
+	gpep517 build-wheel \
+		--wheel-dir "$builddir"/.dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	./.testenv/bin/python3 -m installer .dist/*.whl
+	./.testenv/bin/python3 -m pytest
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" \
+		.dist/*.whl
+}
+
+
+sha512sums="
+90cc06be430dd305e30c1931bf5504ea811169badd19e54a7cc92a721c9d353419d649c5eab5eba59f035e557cbb451087974bec5af752ec16590430061c0d43  propcache-0.5.4.tar.gz
+"
