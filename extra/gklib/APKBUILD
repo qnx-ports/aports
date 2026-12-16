@@ -1,6 +1,6 @@
 # Maintainer: Harshini Yarasi <hyarasi@qnx.com>
 pkgname=gklib  
-pkgver=0_git20230327
+pkgver=0_git20230326
 _commit=8bd6bad750b2b0d90800c632cf18e8ee93ad72d7
 pkgrel=0  
 pkgdesc="A library of various helper routines and implementations of data structures"  
