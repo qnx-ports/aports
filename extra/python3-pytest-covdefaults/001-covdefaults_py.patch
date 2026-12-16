@@ -1,0 +1,11 @@
+--- a/covdefaults.py
++++ b/covdefaults.py
+@@ -13,7 +13,7 @@
+     # os.name
+     'nt', 'posix',
+     # sys.platform
+-    'cygwin', 'darwin', 'linux', 'msys', 'win32',
++    'cygwin', 'darwin', 'linux', 'msys', 'win32', 'qnx8',
+     # sys.implementation.name
+     'cpython', 'pypy',
+ )

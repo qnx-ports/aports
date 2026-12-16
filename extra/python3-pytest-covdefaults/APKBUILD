@@ -1,0 +1,44 @@
+# Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-pytest-covdefaults
+pkgver=2.3.0
+pkgrel=0
+pkgdesc="Coverage plugin to provide sensible default settings"
+url="https://github.com/asottile/covdefaults"
+arch="noarch"
+license="MIT"
+depends="
+	python3-coverage
+	python3-pytest
+	python3
+"
+makedepends="
+	python3-gpep517
+	python3-setuptools
+	python3-wheel
+"
+source="$pkgname-$pkgver.tar.gz::https://github.com/asottile/covdefaults/archive/refs/tags/v$pkgver.tar.gz
+	coverage7.7.patch
+	001-covdefaults_py.patch
+"
+builddir="$srcdir/covdefaults-$pkgver"
+
+build() {
+	gpep517 build-wheel --wheel-dir .dist --output-fd 3 3>&1 >&2
+}
+
+check() {
+	python3 -m venv --clear --without-pip --system-site-packages .testenv
+	.testenv/bin/python3 -m installer .dist/*.whl
+	.testenv/bin/python3 -m pytest
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+45a3302ebd38865b86596c250cb6ec1659e073a7c19177689b2ffac632f02e3267121b8719e9995e78b3c18897f7717794a3fdb53d6fb6e3fd162d93eae22086  python3-pytest-covdefaults-2.3.0.tar.gz
+5cfdb39f1ec82086be75bc3481570713b188fe6ca3d0093a86912194181c9bd615d024be6097a797cea51ead0e1d9012180ce10174c0229749b05cbd07c237f6  coverage7.7.patch
+eebd51c29597853d3121f8bb0223c5e4dda1d08d92e66b385c83bea98ad5da52c0c157f0122a8704a0875631210eb83cb145d02e3aa6bc411ebd462efc036193  001-covdefaults_py.patch
+"
