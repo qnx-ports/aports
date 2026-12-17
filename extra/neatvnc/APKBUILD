@@ -14,20 +14,22 @@ depends="
 	ffmpeg
 	libjpeg-turbo
 	libuv
-	qnx-screen
-	qnx-libdrm
 	pixman
-	zlib
+	qnx-libdrm
+	qnx-screen
+    qnx-io-sock
+    zlib
 "
 depends_dev="
 	aml-dev
 	ffmpeg-dev
 	libjpeg-turbo-dev
 	libuv-dev
-	qnx-screen-dev
-	qnx-libdrm-dev
 	pixman-dev
-	zlib-dev
+	qnx-libdrm-dev
+	qnx-screen-dev
+    qnx-io-sock-dev
+    zlib-dev
 "
 makedepends="
     $depends_dev
