@@ -16,13 +16,13 @@ depends_dev="
 	libxkbcommon-dev
 	qt5-quickcontrols2-dev
 	wayland-dev
-
 	"
 makedepends="$depends_dev
 	qt5-base-dev
 	qt5-declarative-dev
 	vulkan-headers
 	"
+depends="libxkbcommon qt5-quickcontrols2 wayland"
 subpackages="$pkgname-dev"
 
 source="https://dev.alpinelinux.org/archive/qt/$_fullname.tar.xz"
