@@ -1,0 +1,48 @@
+# Alpine-Maintainer: Natanael Copa <ncopa@alpinelinux.org>
+# Maintainer: jscaffidi <jscaffidi@qnx.com>
+pkgname=lua-optarg
+_rockname=optarg
+pkgver=0.4
+pkgrel=0
+pkgdesc="Simple command line option parser for Lua"
+url="https://github.com/ncopa/lua-optarg"
+arch="noarch"
+license="MIT"
+source="$pkgname-$pkgver.tar.gz::https://github.com/ncopa/lua-optarg/archive/$pkgver.tar.gz"
+
+_luaversions="5.1 5.2 5.3 5.4 5.5"
+for _v in $_luaversions; do
+	subpackages="$subpackages lua$_v-${pkgname#lua-}:_package"
+	checkdepends="$checkdepends lua$_v-busted"
+done
+
+check() {
+	for _v in $_luaversions; do
+		msg "testing Lua $_v"
+		busted-$_v
+	done
+}
+
+package() {
+	mkdir -p "$pkgdir"
+}
+
+_package() {
+	local lver="${subpkgname:3:3}"
+	pkgdesc="$pkgdesc $lver"
+	depends="lua$lver"
+	install_if="$pkgname=$pkgver-r$pkgrel lua$lver"
+	local rockdir="$subpkgdir/usr/lib/luarocks/rocks-$lver/$_rockname/$pkgver-1"
+
+	install -Dm644 "$builddir"/optarg.lua \
+		"$subpkgdir"/usr/share/lua/$lver/optarg.lua
+
+	mkdir -p "$rockdir"
+	echo 'rock_manifest = {}' > "$rockdir"/rock_manifest
+}
+
+sha512sums="
+8aa26bbcd93651a6f1411b952b3ff6680e1ae534d76ea41e9e61a3d2c840b6525e9550277ab6f363f2ed550da3f82941f90747d793972745b15fe07ddf718c84  lua-optarg-0.4.tar.gz
+"
+
+
