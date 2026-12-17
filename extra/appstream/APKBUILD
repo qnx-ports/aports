@@ -1,0 +1,99 @@
+# Alpine-Contributor: Leo <thinkabit.ukim@gmail.com>
+# Alpine-Contributor: Rasmus Thomsen <oss@cogitri.dev>
+# Alpine-Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
+pkgname=appstream
+pkgver=1.2.3
+pkgrel=0
+pkgdesc="Provides a standard for creating app stores across distributions"
+url="https://distributions.freedesktop.org/wiki/AppStream"
+arch="all"
+license="LGPL-2.1-or-later"
+depends="
+    glib
+    libcurl
+    libfyaml
+    libintl
+    libxml2
+    libxmlb
+    yaml
+    zstd-libs
+    "
+# The compose tool (librsvg, vips) and the Qt interface are not built, so
+# their dependencies and subpackages are left out.
+makedepends="
+    curl-dev
+    glib-dev
+    gobject-introspection-dev
+    gperf
+    itstool
+    libfyaml-dev
+    libxml2-dev
+    libxmlb-dev
+    meson
+    yaml-dev
+    zstd-dev
+    "
+triggers="$pkgname.trigger=/usr/share/app-info/*:/var/cache/swcatalog/xml"
+install="$pkgname.post-install $pkgname.post-upgrade"
+subpackages="
+    $pkgname-dbg
+    $pkgname-dev
+    $pkgname-lang
+    "
+source="https://www.freedesktop.org/software/appstream/releases/AppStream-$pkgver.tar.xz
+    001-qnx-physical-memory-total.patch
+    "
+builddir="$srcdir/AppStream-$pkgver"
+
+build() {
+    abuild-meson \
+        -Db_lto=false \
+        -Dqt=false \
+        -Dsystemd=false \
+        -Ddocs=false \
+        -Dapidocs=false \
+        -Dinstall-docs=false \
+        -Dman=false \
+        -Dstemming=false \
+        -Dvapi=false \
+        -Dapt-support=false \
+        -Dgir=true \
+        -Dcompose=false \
+        -Dzstd-support=true \
+        -Dblake3-support=false \
+        -Ddisplay-detection=wayland \
+        -Dbash-completion=false \
+        . output
+    meson compile -C output
+}
+
+check() {
+    XDG_RUNTIME_DIR="$builddir" \
+    meson test --print-errorlogs -C output \
+        AppStream:as-validate_metainfo.cli \
+        AppStream:as-test_basic \
+        AppStream:as-test_xml \
+        AppStream:as-test_validate \
+        AppStream:as-test_perf \
+        AppStream:as-test_misc
+
+    # GLib has no local file monitor on QNX (no inotify), so the three pool
+    # tests that watch files fail with "Unable to find default local file
+    # monitor type". The other pool tests run.
+    XDG_RUNTIME_DIR="$builddir" \
+    meson test --print-errorlogs -C output AppStream:as-test_pool \
+        --test-args "-s /AppStream/FileMonitorDir -s /AppStream/FileMonitorFile -s /AppStream/PoolAutoReload"
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install --no-rebuild -C output
+
+    # Remove installed-tests, there is no switch to disable installing them
+    rm -rf "$pkgdir"/usr/share/installed-tests
+}
+
+sha512sums="
+8c2ac4ec88cc2b998f73975f910237ad1c2c59c41809e0c09d4a5c91be250343ac982850c4220a6e444b79d1499ac815b8d9fbb7c85852a2c44d87c1744f8d96  AppStream-1.2.3.tar.xz
+974502b90aa5028ff17348c4fb42fd4953aae9dcef04875fa0969c272bd89eb0ce3a8e2f3f0ebee93c795b3c760636d76575698994b77e3ef02862211404d4dc  001-qnx-physical-memory-total.patch
+"

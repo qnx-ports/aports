@@ -1,0 +1,46 @@
+Read the physical memory size from /proc/vm/stats on QNX
+
+sysconf(_SC_PHYS_PAGES) returns -1 on QNX.
+
+--- a/src/as-system-info.c
++++ b/src/as-system-info.c
+@@ -58,6 +58,9 @@
+ #include <mach/mach_host.h>
+ #elif defined(__sun)
+ #include <unistd.h>
++#elif defined(__QNX__)
++#include <stdio.h>
++#include <unistd.h>
+ #endif
+ #ifdef HAVE_SYSTEMD
+ #include <systemd/sd-hwdb.h>
+@@ -533,6 +536,29 @@
+ 	long pagesize = sysconf (_SC_PAGESIZE);
+ 	if (physpages > 0 && pagesize > 0)
+ 		return (physpages * pagesize) / MB_IN_BYTES;
++	return 0;
++#elif defined(__QNX__)
++	/* sysconf (_SC_PHYS_PAGES) returns -1 on QNX; read the page count from /proc/vm/stats.
++	 * That file reports a size of 1 byte, so read it line by line instead of g_file_get_contents() */
++	FILE *f;
++	char line[128];
++	guint64 pages = 0;
++	long pagesize = sysconf (_SC_PAGESIZE);
++
++	f = fopen ("/proc/vm/stats", "r");
++	if (f == NULL) {
++		g_warning ("Unable to determine physical memory size: %s", g_strerror (errno));
++		return 0;
++	}
++	while (fgets (line, sizeof (line), f) != NULL) {
++		if (g_str_has_prefix (line, "page_count=")) {
++			pages = g_ascii_strtoull (line + strlen ("page_count="), NULL, 0);
++			break;
++		}
++	}
++	fclose (f);
++	if (pages > 0 && pagesize > 0)
++		return (pages * pagesize) / MB_IN_BYTES;
+ 	return 0;
+ #else
+ #error "Implementation of as_get_physical_memory_total() missing for this OS."
