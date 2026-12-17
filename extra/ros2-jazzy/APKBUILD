@@ -215,6 +215,7 @@ depends="
         qt5-graphicaleffects
         qt5-quickcontrols2
         qt5-wayland
+	qt5-svg
         yaml
 "
 makedepends="
@@ -295,6 +296,7 @@ makedepends="
         qt5-declarative-dev
         qt5-quickcontrols2-dev
         qt5-wayland-dev
+	qt5-svg-dev
         cmake
         ninja
         vcstool
