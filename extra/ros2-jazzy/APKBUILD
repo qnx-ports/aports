@@ -107,7 +107,7 @@ source="
     rosidl_typesupport.tar.gz::https://github.com/ros2/rosidl_typesupport/archive/refs/tags/3.2.2.tar.gz
     rosidl_typesupport_fastrtps.tar.gz::https://github.com/ros2/rosidl_typesupport_fastrtps/archive/refs/tags/3.6.3.tar.gz
     rpyutils.tar.gz::https://github.com/ros2/rpyutils/archive/refs/tags/0.4.2.tar.gz
-    rviz.tar.gz::https://github.com/qnx-ports/rviz/archive/refs/tags/r14.1.19_qnx-r7.tar.gz
+    rviz.tar.gz::https://github.com/qnx-ports/rviz/archive/refs/tags/r14.1.19_qnx-r8.tar.gz
     spdlog_vendor.tar.gz::https://github.com/ros2/spdlog_vendor/archive/refs/tags/1.6.1.tar.gz
     sros2.tar.gz::https://github.com/ros2/sros2/archive/refs/tags/0.13.5.tar.gz
     system_tests.tar.gz::https://github.com/ros2/system_tests/archive/refs/tags/0.20.4.tar.gz
@@ -210,12 +210,11 @@ depends="
         python3-qt5
         python3-pyqt5-sip
         python3-pyqt-builder
-        qt5-qtbase
-        qt5-qtdeclarative
-        qt5-qtgraphicaleffects
-        qt5-qtquickcontrols2
-        qt5-qtsvg
-        qt5-qtwayland
+        qt5-base
+        qt5-declarative
+        qt5-graphicaleffects
+        qt5-quickcontrols2
+        qt5-wayland
         yaml
 "
 makedepends="
@@ -292,11 +291,10 @@ makedepends="
         python3-qt5
         python3-pyqt5-sip
         python3-pyqt-builder
-        qt5-qtbase-dev
-        qt5-qtdeclarative-dev
-        qt5-qtquickcontrols2-dev
-        qt5-qtsvg-dev
-        qt5-qtwayland-dev	
+        qt5-base-dev
+        qt5-declarative-dev
+        qt5-quickcontrols2-dev
+        qt5-wayland-dev
         cmake
         ninja
         vcstool
@@ -464,7 +462,7 @@ cfa89f04bfae8ce96499f4ebf04c741ed18535f40d8235ef302b55a0f622c7449ab91a761beb3d42
 f8db2be823d9ccfb600d80842940430a90a8828d154f13d364f7b16340b8763f51e120275339e4e34f250f0aecc3170f1dded177ddc1e9f372d2e408bac738ec  rosidl_typesupport.tar.gz
 9497a1e34fcfee070b00190f6d2474bc9e370468b7c714082585e497b6b84595ed0b77c6a5d5e70001fc775d38a3857b427ed2eb655d421c4d2568228197a56d  rosidl_typesupport_fastrtps.tar.gz
 d5cdf160430661dccde8aaafddf76560e383139c33d4f4abc9e7229a72d23c9ea59a71923f47dcd25f02b4fbe2e021649ec7f8e5a8f1b2e1e832e66db5f78d46  rpyutils.tar.gz
-98f5f5623ef808d2c17255739816321547b01a1a37ed326b173b7ab8e357b2a0fb4f4fd745376bdf970daedab080c95403be94571303ada0d404aa9afa100a61  rviz.tar.gz
+a30db9454f8667576be8b76df5f292bcb8b8f2311986f44c39ff0b96a0f864f789eadae08f2f6519504b825ee781cf2d11871b4c46db65ea83b166e3491d9336  rviz.tar.gz
 d7aecd0204aac2fdd06b7c1b1aa24f38f1b9125886a92f49c3319d44b23292e966651b6e604037c183ca7952b5c5399c39e885a539e4c7e3001f9f3a50121d41  spdlog_vendor.tar.gz
 485a3ba6c70f67ed3cb590adb0bee73cb90dd54cb374a3b5bd6840e3a8173fbb2bff9d72208632556be9df11c5c6b5608fdb6bbce56f4c18834ea03102f5d51d  sros2.tar.gz
 0bc39bfc4371b227d3436de735e71edaaeda2e8f7abafd156317b8b5c93d76ca72c16975a2070a86def307d677a57d17f0fdc37e9606f716688d0b2bede12ef4  system_tests.tar.gz
