@@ -60,7 +60,7 @@ _elem_builddir(){
     printf '%s\n' "${vendor[@]}" | grep $1 | awk -F'::' '{print $2}' -
 }
 
-builddir="$srcdir/$_pkgname-qnx-v$pkgver"
+builddir="$srcdir/$_pkgname-qnx-$pkgver"
 _patch_dir="$srcdir/patches"
 
 for v in ${vendor[@]}; do
