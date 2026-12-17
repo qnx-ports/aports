@@ -1,5 +1,5 @@
 # Alpine-Maintainer: Bart Ribbers <bribbers@disroot.org>
-# Maintainer: Felix Lionardo <flionardo@blackberry.com> 
+# Maintainer: Felix Lionardo <flionardo@blackberry.com>
 pkgname=qt5-svg
 _pkgname=qt5-qtsvg
 pkgver=5.15.18_git20251101
