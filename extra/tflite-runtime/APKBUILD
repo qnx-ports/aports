@@ -1,21 +1,18 @@
+# Contributor: jscaffidi <jscaffidi@qnx.com>
 # Maintainer: Ethan Leir <eleir@qnx.com>
 pkgname=tflite-runtime
 _pkgname=tensorflow
-pkgver=2.21.0
-pkgrel=2
-_patch=1
+pkgver=2.21.0_p1
+pkgrel=0
 pkgdesc="TensorFlow Lite - High-performance ML & GenAI deployment on edge platforms"
 url="https://ai.google.dev/edge/litert"
 arch="all"
 license="Apache-2.0"
-depends="$pkgname-dev=$pkgver-r$pkgrel"
-# ca-certificates is only because cmake pulls in some sutff at buildtime and there is no easy way to get rid of that
+depends="libc++"
 makedepends="
     clang
     cmake
-    git
     libc++-dev
-    ninja
     python3-dev
     python3-gpep517
     python3-numpy-dev
@@ -27,11 +24,12 @@ subpackages="
     $pkgname-dev
     python3-$pkgname:_py3
     "
-source="${pkgname}-${pkgver}_p${_patch}.tar.gz::https://github.com/qnx-ports/tensorflow/archive/refs/tags/qnx-v${pkgver}_p$_patch.tar.gz
+source="${pkgname}-$pkgver.tar.gz::https://github.com/qnx-ports/tensorflow/archive/refs/tags/qnx-v$pkgver.tar.gz
     pthreadpool_patch
     XNNPACK_patch
     "
-# cmake_pkgname::buildir::src_url
+# vendorstring format: 
+#    cmake_pkgname::buildir::src_url
 vendor=(
     "pthreadpool::pthreadpool-0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e::https://github.com/google/pthreadpool/archive/0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e.tar.gz"
     "cpuinfo::cpuinfo-qnx-tflite-r1::https://github.com/qnx-ports/cpuinfo/archive/refs/tags/qnx-tflite-r1.tar.gz"
@@ -41,7 +39,7 @@ vendor=(
     "kleidiai::kleidiai-63205aa90afa6803d8f58bc3081b69288e9f1906::https://github.com/ARM-software/kleidiai/archive/63205aa90afa6803d8f58bc3081b69288e9f1906.tar.gz"
     "fxdiv::FXdiv-b408327ac2a15ec3e43352421954f5b1967701d1::https://github.com/Maratyszcza/FXdiv/archive/b408327ac2a15ec3e43352421954f5b1967701d1.tar.gz"
     "google_benchmark::benchmark-qnx_v1.8.3-r0::https://github.com/qnx-ports/benchmark/archive/refs/tags/qnx_v1.8.3-r0.tar.gz"
-    "abseil-cpp::abseil-cpp-qnx-20250814.1_p2::https://github.com/qnx-ports/abseil-cpp/archive/refs/tags/qnx-20250814.1_p2.tar.gz"
+    "abseil-cpp::abseil-cpp-qnx-20250814.1_p3::https://github.com/qnx-ports/abseil-cpp/archive/refs/tags/qnx-20250814.1_p3.tar.gz"
     "farmhash::farmhash-qnx-tflite-r0::https://github.com/qnx-ports/farmhash/archive/refs/tags/qnx-tflite-r0.tar.gz"
     "fft2d::OouraFFT-1.0::https://github.com/petewarden/OouraFFT/archive/refs/tags/v1.0.tar.gz"
     "egl_headers::EGL-Registry-649981109e263b737e7735933c90626c29a306f2::https://github.com/KhronosGroup/EGL-Registry/archive/649981109e263b737e7735933c90626c29a306f2.tar.gz"
@@ -62,12 +60,14 @@ _elem_builddir(){
     printf '%s\n' "${vendor[@]}" | grep $1 | awk -F'::' '{print $2}' -
 }
 
-builddir="$srcdir/$_pkgname-qnx-v${pkgver}_p${_patch}"
+builddir="$srcdir/$_pkgname-qnx-v$pkgver"
 _patch_dir="$srcdir/patches"
 
 for v in ${vendor[@]}; do
     source="$source $(echo "$v" | awk -F'::' '{print $3}' -)"
 done
+
+_install_dir="/usr/lib/tensorflow-lite"
 
 unpack() {
     default_unpack
@@ -97,10 +97,10 @@ build() {
     # -fclang-abi-compat=17 because of https://github.com/abseil/abseil-cpp/issues/1747
     CFLAGS="$CFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir -fclang-abi-compat=17" \
     CXXFLAGS="$CXXFLAGS -g1 -DFARMHASH_LITTLE_ENDIAN=1 -I$_python_include_dir -I$_numpy_include_dir -I$_pybind11_include_dir -Wno-c2y-extensions -fclang-abi-compat=17" \
-    CC=clang CXX=clang++ \
     cmake3.5 -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
-        -DCMAKE_INSTALL_PREFIX=/usr/lib/tensorflow-lite \
+        -DCMAKE_INSTALL_PREFIX=$_install_dir \
+        -DCMAKE_INSTALL_RPATH=$_install_dir/lib \
         -DQNX=ON \
         -DCMAKE_BUILD_RPATH_USE_ORIGIN=OFF \
         -DTFLITE_ENABLE_INSTALL=ON \
@@ -136,9 +136,6 @@ check() {
     # I believe delegate tests are not expected to pass, so we skip them here,
     # along with the tests that get built by subprojects.
     cd build
-    # horrifying but some SOs aren't getting loaded despite explicitely being added to RUNPATH
-    # export LD_LIBRARY_PATH=$(find "$(pwd)/_deps/abseil-cpp-build/absl" -type d -maxdepth 1 | tr '\n' ':')
-
     ctest3.5 --label-regex "plain"
 }
 
@@ -149,12 +146,17 @@ package() {
     python3 -m compileall -fq "$pkgdir"/usr/lib/python*
 
     # ruy installs headers to /usr/lib/build for some reason.
-    mv "$pkgdir"/usr/lib/build/ruy "$pkgdir"/usr/lib/tensorflow-lite/include
+    mv "$pkgdir"/usr/lib/build/ruy "$pkgdir"$install_dir/include
     rm -rf "$pkgdir"/usr/lib/build # empty
 }
 
 dev() {
     default_dev
+
+    # These are static files from vendor that got statically linked into the
+    # SOs. it's not relevant for anyone to use them, so remove them
+    # NOTE that we are NOT building libtensorflow-lite.a, this is for example libruy.a
+    find "$subpkgdir" -name "*.a" | xargs rm
 }
 
 _py3() {
@@ -176,7 +178,7 @@ f3eb44dff4e6235116a2d8ec32e6ddf24417763fc7cfac9dbf3e4f58f90f6cf5c2b50fb9ec42df70
 0aadcfbe9bd174fd4420a64a121d0bca86b6684b42ac810ac8a561d351bb13a2b24e601c822fcd9b814c3334c1e80c33cc222b717be8466013caf9f1d2906129  63205aa90afa6803d8f58bc3081b69288e9f1906.tar.gz
 d46d7c1437eccf8dc5ab5e51b0641d190839451ab059c8a24a220a9cf05a84a66b5d08c3ff730622efe491152a8378a2c726fd9abad19a3df98db40d6a13e4b9  b408327ac2a15ec3e43352421954f5b1967701d1.tar.gz
 e921d46f51f0cd8c851be114de4386b764fa146eab578dcaa820dd341eb56a7bb8572561b68ae9960b10289401e350339bb6d60e32df847a9bbde612f0a20e89  qnx_v1.8.3-r0.tar.gz
-dd44d5252b7b023de99f14b006757823bd6ecbb9a5ce36e73a13af3d2794034f364fac0ba2dd8cc608dc919b821490dcde4d6e6617857d91ff2b88ecb017307d  qnx-20250814.1_p2.tar.gz
+aec940ee1b9519da5dee7c2a609a6cf296bff9c852823a468e191da5bad22fdf6e19a94ade0d18a04b5ae82b00e5b2c5d78d810becffc7f30557fdfb90e4c206  qnx-20250814.1_p3.tar.gz
 d82cebc05226a0e0b066584e2c1cae560b5f28dbcf59706a7f04dfc257937e0ad325dc235f9bc950ac346296280d938dbe6f3df419bb9ec80edbc6116b152755  qnx-tflite-r0.tar.gz
 89c6e8fd57abf26351b3efb792008a1bbe62d404a4225dcae8aa666b3782a421be071bdc9760ebb0c95b5336ee5ea517d2fa43ab915045f7cf6fd76e73578079  v1.0.tar.gz
 16b02e9bd067d5b3126eebaf0a6afafb441eac7769a72970ef4cff59b81eca7958fe2f749daa138df092695cbd11ca564001fad6369cea4cf234105925886d96  649981109e263b737e7735933c90626c29a306f2.tar.gz
