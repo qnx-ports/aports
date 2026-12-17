@@ -1,7 +1,7 @@
 # Maintainer: Terence Ang <taang@qnx.com>
 pkgname=hpipm
-pkgver=0.1.4_git20261030
-_commit="a8a0e0df038e9e06bf23539626c7a9dd7ea52ef8"
+pkgver=0.1.4_git20261126
+_commit="802bbac257037ca890f42107b24de12ba3b21808"
 pkgrel=0
 pkgdesc="High-performance interior-point-method QP and QCQP solvers"
 url="https://github.com/giaf/hpipm"
