@@ -1,0 +1,86 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-safetensors
+_pyname=safetensors
+pkgver=0.8.0_p0
+pkgrel=0
+pkgdesc="Fast and safe tensor serialization"
+url="https://github.com/huggingface/safetensors"
+arch="all"
+license="Apache-2.0"
+depends="
+	python3
+	python3-numpy
+	python3-pytorch
+"
+makedepends="
+	rust
+	qnx-fs-notify-dev
+	python3-dev
+	python3-maturin
+	python3-installer
+	python3-gpep517
+"
+checkdepends="
+	python3-pytest
+	python3-pytest-benchmark
+	python3-setuptools-rust
+	python3-hypothesis
+	python3-fsspec
+	python3-sympy
+	python3-jax
+"
+source="$_pyname-$pkgver.tar.gz::https://github.com/qnx-ports/safetensors/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/$_pyname-qnx-$pkgver"
+options="net"
+
+prepare() {
+	default_prepare
+
+	cd bindings/python
+	CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --locked
+}
+
+build() {
+	export CARGO_PROFILE_RELEASE_LTO=off
+
+	cd bindings/python
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	cd bindings/python
+
+	export PY3_VER_PATH="$(python3 -c 'import sysconfig; print(sysconfig.get_path("platlib"))')"
+	export LD_LIBRARY_PATH="$PY3_VER_PATH/torch/lib:$LD_LIBRARY_PATH"
+
+	python3 -m venv --clear --system-site-packages .testenv
+	.testenv/bin/python -m installer .dist/*.whl
+
+	.testenv/bin/python -m pytest -v \
+		--ignore=benches/test_tf.py \
+	 	--ignore=tests/test_tf_comparison.py \
+		--ignore=tests/test_flax_comparison.py \
+		--ignore=benches/test_flax.py \
+		--ignore=benches/test_paddle.py \
+		--deselect=benches/test_pt.py::test_pt_sf_load_cpu \
+		--deselect=benches/test_pt.py::test_pt_sf_load_cpu_pread
+
+	# - tests/test_tf_comparison.py (Requires python3-h5py)
+	# - benches/test_tf.py (Requires python3-h5py)
+	# - tests/test_flax_comparison.py (Requies python3-jax)
+	# - benches/test_flax.py (Requies python3-jax)
+	# - benches/test_paddle.py (Requires python3-paddle)
+	# - benches/test_pt.py::test_pt_sf_load_cpu (Requires large /tmp, e.g. 1.5G)
+	# - benches/test_pt.py::test_pt_sf_load_cpu_pread (Requires large /tmp, e.g. 1.5G)
+}
+
+package() {
+	cd bindings/python
+	python3 -m installer --destdir="$pkgdir" .dist/*.whl
+}
+
+sha512sums="
+2770430ddeb01c715a7eb087b92006d929ee3688a7174f59c2c7c0983985a319a7b92d678376f37aa43234be863347d273c8296db4d98f06803759fb3ba5b6b7  safetensors-0.8.0_p0.tar.gz
+"
