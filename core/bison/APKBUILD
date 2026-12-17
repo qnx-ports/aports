@@ -1,9 +1,9 @@
-# Maintainer: Leo Shen <yishen@qnx.com>
 # Alpine-Contributor: Łukasz Jendrysik <scadu@yandex.com>
 # Alpine-Maintainer: Celeste <cielesti@protonmail.com>
+# Maintainer: Leo Shen <yishen@qnx.com>
 pkgname=bison
 pkgver=3.8.2
-pkgrel=0
+pkgrel=1
 pkgdesc="The GNU general-purpose parser generator"
 arch="all"
 license="GPL-3.0-or-later"
@@ -11,11 +11,9 @@ url="https://www.gnu.org/software/bison/bison.html"
 makedepends="perl"
 depends="m4"
 checkdepends="bison flex"
-if [ -n "$BOOTSTRAP" ] || [ -n "$APORTS_BOOTSTRAP" ]; then
-    options="!check"
-fi
+options="!check"
 source="
-https://ftp.gnu.org/gnu/bison/bison-$pkgver.tar.xz
+https://mirror.csclub.uwaterloo.ca/gnu/bison/bison-$pkgver.tar.xz
 disable-snprintf.patch
 "
 subpackages="$pkgname-doc"

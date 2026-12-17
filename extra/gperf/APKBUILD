@@ -2,7 +2,7 @@
 # Maintainer: Felix Xing <fxing@qnx.com>
 pkgname=gperf
 pkgver=3.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Perfect hash function generator."
 url="https://www.gnu.org/software/gperf/"
 arch="all"
@@ -11,7 +11,7 @@ license="GPL-3.0-or-later"
 depends="libc++"
 makedepends="clang libc++-dev"
 subpackages="$pkgname-doc"
-source="https://ftp.gnu.org/gnu/gperf/gperf-$pkgver.tar.gz"
+source="https://mirror.csclub.uwaterloo.ca/gnu/gperf/gperf-$pkgver.tar.gz"
 
 build() {
     CC="clang" \
