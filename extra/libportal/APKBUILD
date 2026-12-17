@@ -3,9 +3,10 @@
 # Alpine-Contributor: Pablo Correa Gomez <ablocorrea@hotmail.com>
 # Alpine-Maintainer: psykose <alice@ayaya.dev>
 # Maintainer: Yongxin Dai <yodai@qnx.com>
+# Revised by: Elliott Mazzuca <emazzuca@qnx.com>
 pkgname=libportal
 pkgver=0.8.1 # need to figure out memfd_create on QNX
-pkgrel=0
+pkgrel=1
 pkgdesc="GIO-style async APIs for most Flatpak portals"
 url="https://github.com/flatpak/libportal"
 arch="all"
@@ -18,10 +19,12 @@ makedepends="
     gobject-introspection-dev
     vala
     gtk3-dev
+    gtk4-dev
     "
 subpackages="
     $pkgname-dev
     $pkgname-gtk3:_gtk3
+    $pkgname-gtk4:_gtk4
     "
 source="
     $pkgname-$pkgver.tar.gz::https://github.com/flatpak/libportal/archive/$pkgver.tar.gz
@@ -31,6 +34,9 @@ build() {
     abuild-meson \
         -Db_lto=false \
         -Dbackend-gtk3=enabled \
+        -Dbackend-gtk4=enabled \
+        -Dbackend-qt5=disabled \
+        -Dbackend-qt6=disabled \
         -Ddocs=false \
         . output
     meson compile -C output
@@ -44,9 +50,18 @@ package() {
 _gtk3() {
     pkgdesc="$pkgdesc (GTK3 backend)"
     # for gobject instrospection
-    depends="$pkgname=$pkgver-r$pkgrel gtk3"
+    depends="$pkgname=$pkgver-r$pkgrel glib gtk3"
 
     amove usr/lib/libportal-gtk3*
+}
+
+_gtk4() {
+    pkgdesc="$pkgdesc (GTK4 backend)"
+    # for gobject instrospection
+    depends="$pkgname=$pkgver-r$pkgrel glib gtk4"
+
+    amove usr/lib/libportal-gtk4*
+    amove usr/lib/girepository-1.0/XdpGtk4*
 }
 
 sha512sums="
