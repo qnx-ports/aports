@@ -1,9 +1,9 @@
 --- a/interfaces/acados_template/setup.py
 +++ b/interfaces/acados_template/setup.py
-@@ -37,38 +37,17 @@
-        'cython',
-        'Deprecated',
-     ],
+@@ -40,38 +40,17 @@
+     extras_require={
+         'test': ['pytest'],
+     },
 -    package_data={'': [
 -        'c_templates_tera/CMakeLists.in.txt',
 -        'c_templates_tera/Makefile.in',

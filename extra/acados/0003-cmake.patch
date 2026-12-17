@@ -1,0 +1,62 @@
+--- a/cmake/FindEigen3.cmake
++++ b/cmake/FindEigen3.cmake
+@@ -37,7 +37,7 @@
+ endif(NOT Eigen3_FIND_VERSION)
+ 
+ macro(_eigen3_check_version)
+-  file(READ "${EIGEN3_INCLUDE_DIR}/Eigen/src/Core/util/Macros.h" _eigen3_version_header)
++  file(READ "${EIGEN3_INCLUDE_DIR}/Eigen/Version" _eigen3_version_header)
+ 
+   string(REGEX MATCH "define[ \t]+EIGEN_WORLD_VERSION[ \t]+([0-9]+)" _eigen3_world_version_match "${_eigen3_version_header}")
+   set(EIGEN3_WORLD_VERSION "${CMAKE_MATCH_1}")
+--- a/cmake/FindOpenBLAS.cmake
++++ b/cmake/FindOpenBLAS.cmake
+@@ -41,7 +41,7 @@
+     "$ENV{PATH}"
+ )
+ 
+-FIND_PATH(OpenBLAS_INCLUDE_DIR NAMES cblas.h PATHS  "$ENV{OpenBLAS_HOME}/include/OpenBLAS")
++FIND_PATH(OpenBLAS_INCLUDE_DIR NAMES cblas.h PATHS ${Open_BLAS_INCLUDE_SEARCH_PATHS})
+ FIND_LIBRARY(OpenBLAS_LIB NAMES openblas PATHS ${Open_BLAS_LIB_SEARCH_PATHS})
+ 
+ SET(OpenBLAS_FOUND ON)
+@@ -51,6 +51,7 @@
+     get_filename_component(OpenBLAS_HOME ${OpenBLAS_HOME} DIRECTORY)
+     FIND_PATH(OpenBLAS_INCLUDE_DIR NAMES cblas.h
+         PATHS
++            ${Open_BLAS_INCLUDE_SEARCH_PATHS}
+             ${OpenBLAS_HOME}/include/OpenBLAS
+             ${OpenBLAS_HOME}/include/)
+ ENDIF()
+@@ -69,8 +70,8 @@
+ 
+ IF (OpenBLAS_FOUND)
+   IF (NOT OpenBLAS_FIND_QUIETLY)
+-    # MESSAGE(STATUS "Found OpenBLAS libraries: ${OpenBLAS_LIB}")
+-    # MESSAGE(STATUS "Found OpenBLAS include: ${OpenBLAS_INCLUDE_DIR}")
++    MESSAGE(STATUS "Found OpenBLAS libraries: ${OpenBLAS_LIB}")
++    MESSAGE(STATUS "Found OpenBLAS include: ${OpenBLAS_INCLUDE_DIR}")
+   ENDIF (NOT OpenBLAS_FIND_QUIETLY)
+ ELSE (OpenBLAS_FOUND)
+   IF (OpenBLAS_FIND_REQUIRED)
+--- a/cmake/FindFortranLibs.cmake
++++ b/cmake/FindFortranLibs.cmake
+@@ -11,11 +11,17 @@
+     list(APPEND CMAKE_FIND_LIBRARY_SUFFIXES ".dll")
+ endif()
+ 
+-find_library(FORTRAN_LIBRARY NAMES libgfortran.so libgfortran.dylib gfortran
++find_library(FORTRAN_LIBRARY NAMES libgfortran.so libgfortran.dylib gfortran flang_rt.runtime
+     HINTS
+         /usr/lib/gcc/x86_64-linux-gnu/*
+         /usr/local/lib/gcc/*
+         /usr/lib/gcc/arm-linux-gnueabihf/* # for Raspbian
++
++        # LLVM Flang - QNX
++        /usr/lib/llvm22/lib/clang/22/lib/x86_64-pc-qnx
++        /usr/lib/llvm22/lib/clang/22/lib/aarch64-unknown-qnx
++        /usr/lib/llvm22/lib
++
+         ${CMAKE_FIND_ROOT_PATH}
+         $ENV{PATH}
+     CMAKE_FIND_ROOT_PATH_BOTH)
