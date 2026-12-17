@@ -161,7 +161,7 @@ dev() {
 
 _py3() {
     pkgdesc="$pkgdesc (python modules)"
-    depends="python3-numpy"
+    depends="python3-numpy tflite-runtime"
 
     amove usr/lib/python3.*
 }
