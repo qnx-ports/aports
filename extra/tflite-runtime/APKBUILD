@@ -24,7 +24,7 @@ subpackages="
     $pkgname-dev
     python3-$pkgname:_py3
     "
-source="${pkgname}-$pkgver.tar.gz::https://github.com/qnx-ports/tensorflow/archive/refs/tags/qnx-v$pkgver.tar.gz
+source="${pkgname}-$pkgver.tar.gz::https://github.com/qnx-ports/tensorflow/archive/refs/tags/qnx-$pkgver.tar.gz
     pthreadpool_patch
     XNNPACK_patch
     "
@@ -167,7 +167,7 @@ _py3() {
 }
 
 sha512sums="
-de5464c7a48f15de1dfbdbff775c6513efe36082f9ee294aeb80d1fc477649bbe083f9cb67694dc4d7169f75a71a679193f5b06cbee536f9a2829991806be20f  tflite-runtime-2.21.0_p1.tar.gz
+513ebd25f617c8edfb4382d7590694be07741ed6fef9b6f5c4db04158c8a041e7cf48c8607df4bfb220dbfbaaac755a27560ecc74bddf5c487888a1acfef9eb8  tflite-runtime-2.21.0_p1.tar.gz
 af80a6291681047ae44844f9398aadc655f5a1cd0d91fd06691cdebe0216d90bd36b3b4e80de808cb9f1e1d6fc0d2773e419e6ed0c61d8ac5832b193e4a386d9  pthreadpool_patch
 289de1b899028d63d9509f4399bfc82e0fb0feb14399c3f537647da506dfc4095bc9a7d20873297ba4ccae8e7116e6680ac0c3cac118903f65a684ccf48cf86b  XNNPACK_patch
 08ed5b56474c8dd507045dbc9e0139adcbcdd782a4e4948443995fe2d4e0421a1943ed578a1de7d39c958fa87d5d1a2b064a6a0c03a73f50a2401395a2eb9a20  0e6ca13779b57d397a5ba6bfdcaa8a275bc8ea2e.tar.gz
