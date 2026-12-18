@@ -43,7 +43,7 @@ build() {
         -DEXTERNAL_BLAS=OPENBLAS \
         -DTARGET=GENERIC
 
-    cmake --build build -j"$nproc"
+    cmake --build build
 }
 
 package() {
