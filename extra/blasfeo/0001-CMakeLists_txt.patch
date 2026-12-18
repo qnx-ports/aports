@@ -1,0 +1,20 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -361,7 +361,7 @@
+ # External BLAS flags
+ # XXX hard encode link to external blas installation
+ set(C_FLAGS_BLAS_0        "-DEXTERNAL_BLAS_NONE")
+-set(C_FLAGS_BLAS_OPENBLAS "-DEXTERNAL_BLAS_OPENBLAS -I/opt/openblas/include")
++set(C_FLAGS_BLAS_OPENBLAS "-DEXTERNAL_BLAS_OPENBLAS -I/usr/include/openblas")
+ set(C_FLAGS_BLAS_BLIS     "-DEXTERNAL_BLAS_BLIS -std=gnu99 -I/opt/blis/include/blis")
+ set(C_FLAGS_BLAS_NETLIB   "-DEXTERNAL_BLAS_NETLIB -I/opt/netlib/include")
+ set(C_FLAGS_BLAS_MKL      "-DEXTERNAL_BLAS_MKL -std=c99 -m64 -DMKL_DIRECT_CALL_SEQ -I/opt/intel/mkl/include")
+@@ -1471,7 +1471,7 @@
+ # XXX hard encode link to external blas installation
+ # TODO use find BLAS instead !!!
+ if(${EXTERNAL_BLAS} MATCHES OPENBLAS)
+-	set(EXTERNAL_BLAS_LIBRARIES /opt/openblas/lib/libopenblas.a -pthread -lgfortran -lm)
++	set(EXTERNAL_BLAS_LIBRARIES /usr/lib/libopenblas.so -lm)
+ elseif(${EXTERNAL_BLAS} MATCHES BLIS)
+ 	set(EXTERNAL_BLAS_LIBRARIES /opt/netlib/liblapack.a /opt/blis/lib/libblis.a -fopenmp -lgfortran -lm)
+ elseif(${EXTERNAL_BLAS} MATCHES NETLIB)

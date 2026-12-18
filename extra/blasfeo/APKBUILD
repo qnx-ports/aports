@@ -1,0 +1,84 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=blasfeo
+pkgver=0.1.4.3_git20261013
+_commit="0a3df8683c6bf9d98168d616e0c5d05938c9d51c"
+pkgrel=0
+pkgdesc="Basic linear algebra subroutines for embedded optimization"
+url="https://github.com/giaf/blasfeo"
+arch="all"
+license="BSD-2-Clause"
+makedepends="cmake openblas-dev"
+checkdepends="python3-jinja2 openblas-dev"
+subpackages="$pkgname-dev"
+source="
+    $pkgname-$_commit.tar.gz::https://github.com/giaf/blasfeo/archive/$_commit.tar.gz
+    0001-CMakeLists_txt.patch
+    0002-Makefile_rule.patch
+    0003-Makefile_external_blas.patch
+    0004-testset_json.patch
+    0005-Fix-dgetrf-with-K_MAX_STACK-0.patch
+    0006-fix-m1-n1-order-in-dtrmm_nn_rl_4x4_tran_vs_lib4c4c.patch
+"
+builddir="$srcdir/$pkgname-$_commit"
+
+build() {
+    cmake -B build -S . \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_DATAROOTDIR=lib \
+        -DBUILD_SHARED_LIBS=ON \
+        -DEXTERNAL_BLAS=OPENBLAS \
+        -DTARGET=GENERIC
+
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}
+
+check() {
+    if [ "$CARCH" = "x86_64" ]; then
+        test_arch=amd64
+    elif [ "$CARCH" = "aarch64" ]; then
+        test_arch=arm64
+    else
+        echo "Incorrect architecture"
+	return 1
+    fi
+
+    cd tests
+    passed=""
+    failed=""
+    json_list=$(find . -type f -name "testset_ci_*$test_arch*.json")
+    for test in $json_list; do
+        python tester.py "$test" && {
+            passed="$passed $test"
+        } || {
+            failed="$failed $test"
+            true
+        }
+    done
+
+    echo "Test summary:"
+    for i in $passed; do
+        echo "PASSED: $i"
+    done
+
+    for i in $failed; do
+        echo "FAILED: $i"
+    done
+
+    if [ -n "$failed" ]; then
+        return 1
+    fi
+}
+
+sha512sums="
+14c07d2267b4383a1e1b5571f1c02af6c276346f1980a4aa21a18efe9e9d15f0134f1dfe575bf73d365d040b4252cc8605eceef26610f56725f7e6536259a8ec  blasfeo-0a3df8683c6bf9d98168d616e0c5d05938c9d51c.tar.gz
+f2a3390225368380abf23ea87b28bbd379b3e1ef2063906dc0f00510ebf67f68ce792f819403048e9a588a6006b45246577b7dc7c195309279867f317edb4f56  0001-CMakeLists_txt.patch
+9de15e819865168e8a4a5b5057b4f5b85e824d47e2498e354e90d7b7645c0419d96a4bd5ab135ffb14ea38d09dd5f1ba1384d02928103fbd150e0f8851f5b5cc  0002-Makefile_rule.patch
+624af1b21a1b3f33c379c0b9dc249ff12360783f09f942897129f3b4b64e50349b21e3e56026561e25684d67a4d24d4ecc9219b782114363f769ba5071d331ab  0003-Makefile_external_blas.patch
+255594f05ed47774d744cd42a935be82ce4101bf1fc27c48d5a0d24d34b1eee39cd6e7f6f37e1f1b1dcded15b15657352e321d2f837445df81a7a089baa43e17  0004-testset_json.patch
+6ed07acbe43b7f5921ebed12ff4a3362face6d2972e4ef32438d08f8a08d8932b0dbae41025f59955e4936324bbf95f292b15f3a8b822980556369a20c6be59f  0005-Fix-dgetrf-with-K_MAX_STACK-0.patch
+6f93a9792667bd5c73a3f9be01f230830e0e7c7d4b25c541d4f19e099d37345fdaa3521b9a33feaab282b129a0672f629f78a21ed0ad6939d49f3714c88cf1ae  0006-fix-m1-n1-order-in-dtrmm_nn_rl_4x4_tran_vs_lib4c4c.patch
+"
