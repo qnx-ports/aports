@@ -1,0 +1,13 @@
+--- a/Makefile.external_blas
++++ b/Makefile.external_blas
+@@ -44,8 +44,8 @@
+ endif
+ 
+ ifeq ($(EXTERNAL_BLAS), OPENBLAS)
+-INCLUDE_EXTERNAL_BLAS += -I/opt/openblas/include
+-LIBS_EXTERNAL_BLAS += /opt/openblas/lib/libopenblas.a -pthread -lgfortran -lm
++INCLUDE_EXTERNAL_BLAS += -I/usr/include/openblas
++LIBS_EXTERNAL_BLAS += /usr/lib/libopenblas.so -lm
+ endif
+ 
+ ifeq ($(EXTERNAL_BLAS), BLIS)
