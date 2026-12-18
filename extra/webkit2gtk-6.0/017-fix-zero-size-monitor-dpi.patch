@@ -1,0 +1,23 @@
+Use 96 DPI for monitors that report no physical size
+
+QNX Screen (through wlroots) reports monitors as 0 x 0 mm. WebKit computes
+the screen DPI as pixels / inches, so it becomes infinite. When gtk-xft-dpi
+is unset, fontDPI() falls back to that value, and refreshInternalScaling()
+gives every web view after the first an infinite page zoom. Those pages
+have a 0 x 0 viewport and show only their background (blank tabs).
+
+Fall back to 96 DPI when the monitor's physical diagonal is 0.
+
+--- a/Source/WebKit/UIProcess/gtk/ScreenManagerGtk.cpp
++++ b/Source/WebKit/UIProcess/gtk/ScreenManagerGtk.cpp
+@@ -149,7 +149,9 @@
+         static const double millimetresPerInch = 25.4;
+         double diagonalInPixels = std::hypot(geometry.width, geometry.height);
+         double diagonalInInches = std::hypot(data.screenSize.width(), data.screenSize.height()) / millimetresPerInch;
+-        data.dpi = diagonalInPixels / diagonalInInches;
++        // Some displays (QNX Screen through wlroots, some virtual outputs) report 0 mm. Dividing by it
++        // gives an infinite DPI, which fontDPI() turns into an infinite page zoom for new web views.
++        data.dpi = diagonalInInches > 0 ? diagonalInPixels / diagonalInInches : 96.;
+         properties.screenDataMap.add(iter.value, WTF::move(data));
+     }
+ 

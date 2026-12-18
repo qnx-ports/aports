@@ -1,0 +1,33 @@
+Backport: [GStreamer] Video stops playing when fullscreened
+
+Upstream: https://commits.webkit.org/327597@main (24a79ce2b750)
+Bug: https://bugs.webkit.org/show_bug.cgi?id=289901
+Author: Philippe Normand
+
+The GStreamer player treated VisibleInFullscreen and VisibleInPictureInPicture
+as not visible, so muted videos were paused on entering fullscreen and showed
+an error on leaving it.
+
+--- a/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
++++ b/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
+@@ -4221,7 +4221,19 @@
+ 
+ void MediaPlayerPrivateGStreamer::setViewportVisibility(ViewportVisibility visibility)
+ {
+-    bool isVisible = visibility == ViewportVisibility::VisibleInViewport;
++    bool isVisible;
++    switch (visibility) {
++    case ViewportVisibility::NotVisible:
++        isVisible = false;
++        break;
++    case ViewportVisibility::IntersectingViewport:
++    case ViewportVisibility::VisibleInViewport:
++    case ViewportVisibility::VisibleInFullscreen:
++    case ViewportVisibility::VisibleInPictureInPicture:
++        isVisible = true;
++        break;
++    }
++
+     GST_DEBUG_OBJECT(pipeline(), "Player is now %svisible in the viewport", isVisible ? "" : "not ");
+ 
+     if (isMediaStreamPlayer() || isVisible == m_isVisibleInViewport)

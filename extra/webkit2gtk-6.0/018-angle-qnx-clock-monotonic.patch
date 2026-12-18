@@ -1,0 +1,18 @@
+Use CLOCK_MONOTONIC in ANGLE on QNX
+
+QNX has no CLOCK_MONOTONIC_RAW, which ANGLE uses since WebKitGTK 2.52.
+
+--- a/Source/ThirdParty/ANGLE/src/common/system_utils_linux.cpp
++++ b/Source/ThirdParty/ANGLE/src/common/system_utils_linux.cpp
+@@ -48,6 +48,11 @@
+     return "so";
+ }
+ 
++#if defined(__QNX__) && !defined(CLOCK_MONOTONIC_RAW)
++// QNX has no CLOCK_MONOTONIC_RAW; ANGLE used CLOCK_MONOTONIC here before (WebKitGTK 2.51)
++#    define CLOCK_MONOTONIC_RAW CLOCK_MONOTONIC
++#endif
++
+ double GetCurrentSystemTime()
+ {
+     struct timespec currentTime;

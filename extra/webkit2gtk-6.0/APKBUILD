@@ -1,0 +1,281 @@
+# Alpine-Contributor: Rasmus Thomsen <oss@cogitri.dev>
+# Alpine-Contributor: Sergei Lukin <sergej.lukin@gmail.com>
+# Alpine-Contributor: Jiri Horner <laeqten@gmail.com>
+# Alpine-Maintainer: Patrycja Rosa <alpine@ptrcnull.me>
+# Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
+pkgname=webkit2gtk-6.0
+pkgver=2.54.2
+pkgrel=0
+pkgdesc="Portable web rendering engine WebKit for GTK+ - GTK4 version"
+url="https://webkitgtk.org/"
+arch="all"
+license="LGPL-2.0-or-later AND BSD-2-Clause"
+depends_dev="
+    gtk4-dev
+    libsoup3-dev
+    "
+depends="
+    at-spi2-core-libs
+    cairo
+    cairo-gobject
+    enchant-libs
+    fontconfig
+    freetype
+    gdk-pixbuf
+    glib
+    gnutls
+    graphene
+    gst-libav
+    gst-plugins-bad
+    gst-plugins-base
+    gst-plugins-good
+    gstreamer
+    gtk4
+    harfbuzz
+    harfbuzz-icu
+    hyphen
+    icu-libs
+    lcms2
+    libavif
+    libc++
+    libepoxy
+    libexpat
+    libgcrypt
+    libgpg-error
+    libintl
+    libjpeg-turbo
+    libjxl
+    libpng
+    libsecret
+    libsoup3
+    libtasn1
+    libunwind
+    libwebp
+    libwebpdemux
+    libwebpmux
+    libwoff2dec
+    libxml2
+    libxslt
+    openjpeg
+    pango
+    sqlite-libs
+    wayland
+    zlib-ng
+    qnx-gcc-libs
+    qnx-io-sock
+    qnx-libdrm
+    qnx-libdrm-utils
+    qnx-libgbm
+    "
+makedepends="$depends_dev
+    at-spi2-core-dev
+    bison
+    clang
+    cmake
+    enchant-dev
+    flex
+    gdk-pixbuf-dev
+    gnutls-dev
+    gobject-introspection-dev
+    gperf
+    gst-plugins-bad-dev
+    gst-plugins-base-dev
+    gstreamer-dev
+    harfbuzz-dev
+    hyphen-dev
+    icu-dev
+    lcms2-dev
+    libavif-dev
+    libc++-dev
+    libgcrypt-dev
+    libjpeg-turbo-dev
+    libjxl-dev
+    libpng-dev
+    libsecret-dev
+    libtasn1-dev
+    libwebp-dev
+    libxml2-dev
+    libxslt-dev
+    llvm
+    openjpeg-dev
+    pango-dev
+    python3
+    ruby-dev
+    ninja
+    sqlite-dev
+    unifdef
+    wayland-dev
+    wayland-protocols
+    woff2-dev
+    qnx-io-sock-dev
+    qnx-libdrm-dev
+    qnx-libgbm-dev
+    "
+options="!check" # upstream doesn't package them in release tarballs: Tools/Scripts/run-gtk-tests: Command not found
+subpackages="$pkgname-lang $pkgname-dev"
+source="https://webkitgtk.org/releases/webkitgtk-$pkgver.tar.xz
+    004-disable-girscanner-warn-all.patch
+    006-fix-EGLNativeDisplayType-is-ull.patch
+    009-add-qnx-to-angle-gtk.patch
+    010-disable-webgl-by-default.patch
+    011-add-aarch64-support.patch
+    012-fix-drag-source-wayland-event.patch
+    013-add-qnx-memory-pressure-monitor.patch
+    016-qnx-uncommitted-memory.patch
+    017-fix-zero-size-monitor-dpi.patch
+    018-angle-qnx-clock-monotonic.patch
+    019-qnx-memory-footprint.patch
+    020-qnx-gpu-rendering.patch
+    021-gstreamer-seek-readystate.patch
+    022-gstreamer-fullscreen-visibility.patch
+    "
+builddir="$srcdir/webkitgtk-$pkgver"
+
+build() {
+    export CC=clang
+    export CXX=clang++
+    export AR=llvm-ar
+    export NM=llvm-nm
+    export RANLIB=llvm-ranlib
+
+    # Manually specify linker flags
+    export LDFLAGS="-lsocket"
+
+    # QNX names madvise differently
+    _madv_defs="-DMADV_DISCARD_NP=POSIX_MADV_DISCARD_NP \
+                -DMADV_DONTNEED=POSIX_MADV_DONTNEED \
+                -DMADV_FREE=POSIX_MADV_DONTNEED \
+                -DMADV_NORMAL=POSIX_MADV_NORMAL \
+                -DMADV_RANDOM=POSIX_MADV_RANDOM \
+                -DMADV_SEQUENTIAL=POSIX_MADV_SEQUENTIAL \
+                -DMADV_WILLNEED=POSIX_MADV_WILLNEED \
+                -Dmadvise=posix_madvise"
+
+    # No debug info: the linker runs out of memory with -ggdb, and the
+    # libraries are linked with --strip-debug anyway. So there is no -dbg
+    # subpackage.
+    _dbg_flags="-g0"
+
+    # supress some warnings
+    _no_warns="-U_FORTIFY_SOURCE \
+               -Wno-character-conversion \
+               -Wno-unnecessary-virtual-specifier \
+               -Wno-int-to-void-pointer-cast"
+
+    _ext_flags="-DDEFAULT_THREAD_STACK_SIZE_IN_KB=1024 \
+                -DFIXED_EXECUTABLE_MEMORY_POOL_SIZE_IN_MB=64"
+
+    export CFLAGS="$CFLAGS $_madv_defs $_dbg_flags $_no_warns $_ext_flags"
+    export CXXFLAGS="$CXXFLAGS $_madv_defs $_dbg_flags $_no_warns $_ext_flags"
+
+    # The sandbox, gamepads and Vulkan need packages that QNX does not have
+    # (bubblewrap, libseccomp and xdg-dbus-proxy; libmanette; vulkan-loader).
+    # WebRTC, WebXR and the WebDriver server are off because they have not
+    # been tested on QNX.
+    _gtk_options="-DUSE_GTK4=ON
+        -DENABLE_BUBBLEWRAP_SANDBOX=OFF
+        -DENABLE_WEB_RTC=OFF
+        -DENABLE_WEBXR=OFF
+        -DENABLE_WEBDRIVER=OFF
+        -DUSE_VULKAN=OFF
+        -DUSE_LIBBACKTRACE=OFF
+        -DENABLE_GAMEPAD=OFF
+        -DUSE_GBM=ON
+        -DUSE_FLITE=OFF
+        -DUSE_SPIEL=OFF
+        -DENABLE_QUARTZ_TARGET=OFF
+        -DENABLE_X11_TARGET=OFF
+        -DUSE_SYSPROF_CAPTURE=OFF
+        "
+
+    _jit="-DENABLE_JIT=ON
+        -DENABLE_WEBASSEMBLY=ON
+        -DENABLE_C_LOOP=OFF
+        "
+
+    _libcxx="-DUSE_CXX_STDLIB_ASSERTIONS=OFF"
+
+    _ldwrap="$srcdir/ldwrap"
+    mkdir -p "$_ldwrap"
+    cat > "$_ldwrap"/qnx_setjmp_stub.S << 'EOF'
+.globl setjmp
+#if defined(__aarch64__)
+.type setjmp, %function
+setjmp:
+    b _setjmp
+#elif defined(__x86_64__)
+.type setjmp, @function
+setjmp:
+    jmp _setjmp
+#else
+#error "Unsupported architecture for setjmp stub"
+#endif
+EOF
+    /usr/bin/clang -fPIC -c "$_ldwrap"/qnx_setjmp_stub.S -o "$_ldwrap"/qnx_setjmp_stub.o
+    printf '#!/bin/sh\nexec /usr/bin/ld.bfd "$@" %s/qnx_setjmp_stub.o\n' "$_ldwrap" > "$_ldwrap"/ld
+    chmod +x "$_ldwrap"/ld
+    _linker_flags="-B$_ldwrap -Wl,--strip-debug -Wl,--reduce-memory-overheads -lsocket"
+
+    cmake -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DPORT=GTK \
+        -DCMAKE_SKIP_RPATH=ON \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DCMAKE_INSTALL_LIBEXECDIR=lib \
+        -DENABLE_DOCUMENTATION=OFF \
+        -DENABLE_JOURNALD_LOG=OFF \
+        -DENABLE_MINIBROWSER=ON \
+        -DENABLE_API_TESTS=OFF \
+        -DENABLE_LAYOUT_TESTS=OFF \
+        -DENABLE_SAMPLING_PROFILER=OFF \
+        -DENABLE_SPELLCHECK=ON \
+        -DENABLE_SPEECH_SYNTHESIS=OFF \
+        -DENABLE_WEBGL=ON \
+        -DUSE_SYSTEM_MALLOC=ON \
+        -DUSE_MIMALLOC=OFF \
+        -DCMAKE_SHARED_LINKER_FLAGS="$_linker_flags" \
+        $_gtk_options \
+        $_jit \
+        $_libcxx
+
+    # Symlink sweep AFTER cmake (cmake wipes these on reconfigure)
+    grep -oE 'ln -n -s -f [^ ]+ [^ ]+' build/build.ninja | sort -u | while read _ _ _ _ src dest; do
+        mkdir -p "$(dirname "$dest")"
+        [ ! -e "$dest" ] && ln -sf "$src" "$dest"
+    done || true
+
+    # Each unified-source compile job needs up to about 2 GB, and each
+    # link several GB: at most 3 compile jobs and one link at a time, so
+    # the build fits in 8 GB of memory.
+    _jobs=${JOBS:-3}
+    [ "$_jobs" -gt 3 ] && _jobs=3
+    export WEBKIT_NINJA_LINK_MAX=1
+    ninja -C build -j$_jobs
+}
+
+check() {
+    ninja -C build check
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}
+
+sha512sums="
+5e35d8d5d74e5e648df112db082cdb3b99949ce2a81c87af2462ebb5aba4e7e122b04ba421d826deebbffcd7fe2d620957450308539907ae2f41bdef7b5def24  webkitgtk-2.54.2.tar.xz
+d5f7566be4b6e9f902b19566407c80ece1f4e5680981cbecb70f699d9dfecc6a8545c9a867a5a92b4728f09e98a02ba37373d58347abc7d6a6dc51468aae2820  004-disable-girscanner-warn-all.patch
+74d1e387c7c3cf6f91bac7a1198adcb00893c0f45c0a0de3d71075d520b511bf2a3afc971a140040f4a6b2112e4d65709d71a78f8597be2701ef0a0cecedc6e3  006-fix-EGLNativeDisplayType-is-ull.patch
+e9949d002813c15bd3b2cab117a72164a7158e5bd5028ce1acd0be4c8b71d218c17c75eda0378a8da0d61a473e06748cd59bd2d377cc17ac666df271c1b47c8b  009-add-qnx-to-angle-gtk.patch
+92dd686021617efc8bcc4dadb25c34c2691df7db2492bf929cb65a3c2b5050996bcd7a6ee8f7d76021c09cf4435dfa9e3f145277b8aa46abf118b3f53c1c8503  010-disable-webgl-by-default.patch
+4fd1437be7ff96b55865a24e2d8076ac8493889741f7fe0d4a5435d16acdb64b1de1ec9bb6110807e4631b5637d4102c04b20596e48de8dc1ff90fc32e85deca  011-add-aarch64-support.patch
+1172721fb0657b5e9c73d7f59dc37c6c98ea71fdf82dae0b190ce296f98feca66acc33ab58f88253fc09c8bc4d3c70a6cf5842d10624f0b06c60e79c531360ec  012-fix-drag-source-wayland-event.patch
+424f0e93479cb30219f5e13e0db48f2f3f367f3c58ecc396a49ba23a97764c683a0109a77c8a82c6c957ddc4a151286bdd999205cf22da99f02b0fad5e218a9c  013-add-qnx-memory-pressure-monitor.patch
+4dd29c741d2b302ac32f7e612126ca7fa5d5584f576eb3ef9230877a946a3216b1d15285305c4421c6e96ffea22bb64eae41a9e6bc41484483f6a0dca84f1288  016-qnx-uncommitted-memory.patch
+a6eaaadbe3aeae279b0b07037410bf43bd8d215482ef6386d9f23092deede206654f764af77e0738803772215f2b39a79fb1ee580c0299e29e50c18223bced99  017-fix-zero-size-monitor-dpi.patch
+5905d466bf1c4312c01ba45088621206e1a2b8a9f90889500b50f6598846ecfeca07194d1de67620e81d0b30cc303d5830a9a22763f18eb37540174dc652e2b8  018-angle-qnx-clock-monotonic.patch
+da1b92819c6029e4dce6758aad44adbd93391ca06ec1127946ebf87c6dcd35fb74420643f0c265ca76a7c4059f15a8579b4d5c36ce484288675f5674650e9013  019-qnx-memory-footprint.patch
+afc5d4f41a1296f8b53877667611d79485738f44c2202806f336245ef1c9bbd5e32790617fe0a5625a6afd7a074195d6fb1887f4dee6a119b953b01452b77128  020-qnx-gpu-rendering.patch
+f54003f4a859ac05febb25c0d075fa41e420c2aaab6b17f0ac21d5e8ab03def7054f41b1c147017fadf6b74bf5d450133bea6a665247d7b329af45d52dfbfa4f  021-gstreamer-seek-readystate.patch
+b0b617249a93188586915ba3f2fe9248d9f3a42fd6b0ae309d38607c75029c347f213cbf4bfb6a24c0ece1fde0039e4d1d3d0f1bf15e8779cdc575d104da32dc  022-gstreamer-fullscreen-visibility.patch
+"

@@ -1,0 +1,47 @@
+Cast native display values for QNX's integer EGLNativeDisplayType
+
+--- a/Source/WebCore/platform/graphics/egl/PlatformDisplayDefault.cpp
++++ b/Source/WebCore/platform/graphics/egl/PlatformDisplayDefault.cpp
+@@ -49,7 +49,7 @@
+ {
+ #if ENABLE(WEBGL)
+     m_anglePlatform = 0;
+-    m_angleNativeDisplay = EGL_DEFAULT_DISPLAY;
++    m_angleNativeDisplay = reinterpret_cast<void*>(EGL_DEFAULT_DISPLAY);
+ #endif
+ }
+ 
+--- a/Source/WebCore/platform/graphics/egl/PlatformDisplaySurfaceless.cpp
++++ b/Source/WebCore/platform/graphics/egl/PlatformDisplaySurfaceless.cpp
+@@ -39,9 +39,9 @@
+ 
+     RefPtr<GLDisplay> glDisplay;
+     if (GLContext::isExtensionSupported(extensions, "EGL_EXT_platform_base"))
+-        glDisplay = GLDisplay::create(eglGetPlatformDisplayEXT(EGL_PLATFORM_SURFACELESS_MESA, EGL_DEFAULT_DISPLAY, nullptr));
++        glDisplay = GLDisplay::create(eglGetPlatformDisplayEXT(EGL_PLATFORM_SURFACELESS_MESA, reinterpret_cast<void*>(EGL_DEFAULT_DISPLAY), nullptr));
+     else if (GLContext::isExtensionSupported(extensions, "EGL_KHR_platform_base"))
+-        glDisplay = GLDisplay::create(eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA, EGL_DEFAULT_DISPLAY, nullptr));
++        glDisplay = GLDisplay::create(eglGetPlatformDisplay(EGL_PLATFORM_SURFACELESS_MESA, reinterpret_cast<void*>(EGL_DEFAULT_DISPLAY), nullptr));
+ 
+     if (!glDisplay) {
+         WTFLogAlways("Could not create surfaceless EGL display: %s. Aborting...", GLContext::lastErrorString());
+@@ -56,7 +56,7 @@
+ {
+ #if ENABLE(WEBGL)
+     m_anglePlatform = EGL_PLATFORM_SURFACELESS_MESA;
+-    m_angleNativeDisplay = EGL_DEFAULT_DISPLAY;
++    m_angleNativeDisplay = reinterpret_cast<void*>(EGL_DEFAULT_DISPLAY);
+ #endif
+ }
+ 
+--- a/Source/WebKit/UIProcess/gtk/DisplayWayland.cpp
++++ b/Source/WebKit/UIProcess/gtk/DisplayWayland.cpp
+@@ -77,7 +77,7 @@
+     if (!m_glDisplay && GLContext::isExtensionSupported(extensions, "EGL_EXT_platform_base"))
+         m_glDisplay = GLDisplay::create(eglGetPlatformDisplayEXT(EGL_PLATFORM_WAYLAND_EXT, wlDisplay, nullptr));
+     if (!m_glDisplay)
+-        m_glDisplay = GLDisplay::create(eglGetDisplay(wlDisplay));
++        m_glDisplay = GLDisplay::create(eglGetDisplay(reinterpret_cast<EGLNativeDisplayType>(wlDisplay)));
+ 
+     if (m_glDisplay) {
+         m_glDisplayOwned = true;

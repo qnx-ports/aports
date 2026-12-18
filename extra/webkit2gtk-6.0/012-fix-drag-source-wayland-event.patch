@@ -1,0 +1,56 @@
+Only start a drag while the primary button is held (GTK 4)
+
+--- a/Source/WebKit/UIProcess/API/gtk/WebKitWebViewBase.cpp
++++ b/Source/WebKit/UIProcess/API/gtk/WebKitWebViewBase.cpp
+@@ -343,6 +343,10 @@
+     TouchEventsMap touchEvents;
+     IntSize contentsSize;
+     std::optional<MotionEvent> lastMotionEvent;
++#if USE(GTK4)
++    // True while the primary button is held in the view. Drags may only start then (see webkitWebViewBaseStartDrag()).
++    bool primaryButtonHeld { false };
++#endif
+     bool isBlank;
+     bool shouldNotifyFocusEvents { true };
+ 
+@@ -1410,6 +1414,9 @@
+ 
+     auto* event = gtk_gesture_get_last_event(gesture, sequence);
+ 
++    if (gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture)) == GDK_BUTTON_PRIMARY)
++        priv->primaryButtonHeld = true;
++
+ #if ENABLE(CONTEXT_MENUS)
+     auto button = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture));
+ 
+@@ -1426,6 +1433,7 @@
+     if (gtk_gesture_single_get_current_sequence(GTK_GESTURE_SINGLE(gesture)))
+         return;
+     WebKitWebViewBasePrivate* priv = webViewBase->priv;
++    priv->primaryButtonHeld = false;
+     if (priv->dialog)
+         return;
+ 
+@@ -1772,6 +1780,7 @@
+ static void webkitWebViewBaseLeave(WebKitWebViewBase* webViewBase, GtkEventController*)
+ {
+     WebKitWebViewBasePrivate* priv = webViewBase->priv;
++    priv->primaryButtonHeld = false;
+     if (priv->dialog)
+         return;
+ 
+@@ -2623,6 +2632,14 @@
+ void webkitWebViewBaseStartDrag(WebKitWebViewBase* webViewBase, SelectionData&& selectionData, OptionSet<DragOperation> dragOperationMask, RefPtr<ShareableBitmap>&& image, IntPoint&& dragImageHotspot)
+ {
+     WebKitWebViewBasePrivate* priv = webViewBase->priv;
++#if USE(GTK4)
++    // Only start a drag while the primary button is held in the view. Rapid scroll input can make the
++    // web process report a drag that no button press started; tell it the drag didn't happen.
++    if (!priv->primaryButtonHeld) {
++        priv->pageProxy->dragCancelled();
++        return;
++    }
++#endif
+     if (!priv->dragSource)
+         priv->dragSource = makeUnique<DragSource>(GTK_WIDGET(webViewBase));
+ 

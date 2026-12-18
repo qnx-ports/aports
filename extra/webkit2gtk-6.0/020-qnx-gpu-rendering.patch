@@ -1,0 +1,108 @@
+Render web content on the GPU on QNX
+
+QNX's EGL has neither EGL_KHR_platform_gbm nor EGL_MESA_platform_surfaceless, so WebKit fell
+back to CPU rendering. Use the default EGL display for hardware rendering and dma-buf sharing,
+wait on frame fences in the web process (QNX reports a native fence fd ready early when polled
+with a zero timeout), keep the GL video sink off by default and skip the gbm_bo_map() probe.
+
+--- a/Source/WebKit/UIProcess/gtk/AcceleratedBackingStore.cpp
++++ b/Source/WebKit/UIProcess/gtk/AcceleratedBackingStore.cpp
+@@ -90,7 +90,18 @@
+         const char* platformExtensions = eglQueryString(nullptr, EGL_EXTENSIONS);
+         if (!GLContext::isExtensionSupported(platformExtensions, "EGL_KHR_platform_gbm")
+             && !GLContext::isExtensionSupported(platformExtensions, "EGL_MESA_platform_surfaceless")) {
++#if OS(QNX)
++            // QNX's EGL offers neither platform, but its default display can render offscreen and
++            // import dma-bufs, and the web process falls back to PlatformDisplayDefault.
++            EGLDisplay defaultDisplay = eglGetDisplay(EGL_DEFAULT_DISPLAY);
++            if (defaultDisplay == EGL_NO_DISPLAY || !eglInitialize(defaultDisplay, nullptr, nullptr))
++                return;
++            bool usable = GLContext::isExtensionSupported(eglQueryString(defaultDisplay, EGL_EXTENSIONS), "EGL_KHR_surfaceless_context");
++            if (!usable)
++                return;
++#else
+             return;
++#endif
+         }
+ 
+         mode.add(RendererBufferTransportMode::SharedMemory);
+--- a/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
++++ b/Source/WebKit/WebProcess/glib/WebProcessGLib.cpp
+@@ -149,7 +149,10 @@
+     if (PlatformDisplay::sharedDisplayIfExists())
+         return;
+ 
+-#if USE(GBM)
++#if USE(GBM) && !OS(QNX)
++    // QNX: no EGL_KHR_platform_gbm, and creating the GBM device before any EGL display fails because
++    // QNX's dri_gbm.so needs the GPU driver that libEGL loads. Use the default display instead (below),
++    // and create the GBM device later, for buffer allocation only.
+     if (m_rendererBufferTransportMode.contains(RendererBufferTransportMode::Hardware)) {
+         bool disabled = false;
+ #if PLATFORM(GTK)
+--- a/Source/WebKit/WebProcess/WebPage/CoordinatedGraphics/AcceleratedSurface.cpp
++++ b/Source/WebKit/WebProcess/WebPage/CoordinatedGraphics/AcceleratedSurface.cpp
+@@ -107,6 +107,12 @@
+ 
+ static bool useExplicitSync()
+ {
++#if OS(QNX)
++    // QNX: poll() with a zero timeout on a native fence fd reports it readable before the GPU work
++    // signals (QEMU virgl and Raspberry Pi 5 V3D), so the UI process's FenceMonitor would show
++    // unfinished frames. Wait in the web process instead (GLFence::clientWait).
++    return false;
++#endif
+     auto& display = PlatformDisplay::sharedDisplay();
+     auto& extensions = display.eglExtensions();
+     return extensions.ANDROID_native_fence_sync && (display.eglCheckVersion(1, 5) || extensions.KHR_fence_sync);
+@@ -644,6 +650,14 @@
+ #endif
+ #if PLATFORM(GTK)
+     case PlatformDisplay::Type::Default:
++#if USE(GBM) && OS(QNX)
++        // QNX: the default display is the only one available; use it like a GBM display.
++        if (display.eglExtensions().EXT_image_dma_buf_import && WebProcess::singleton().rendererBufferTransportMode().contains(RendererBufferTransportMode::Hardware)) {
++            m_type = Type::EGLImage;
++            setupBufferFormat();
++        } else
++            m_type = Type::SharedMemory;
++#endif
+         break;
+ #endif // PLATFORM(GTK)
+ 
+--- a/Source/WebCore/platform/graphics/gbm/MemoryMappedGPUBuffer.cpp
++++ b/Source/WebCore/platform/graphics/gbm/MemoryMappedGPUBuffer.cpp
+@@ -151,6 +151,9 @@
+         }
+     }
+ 
++    // QNX: gbm_bo_map() crashes in the QEMU virgl driver (a null read in dri2_map_image), so it is not
++    // probed. Without a mappable buffer, WebKit keeps painting through OpenGL.
++#if !OS(QNX)
+     if (strategy == CPUMappingStrategy::Unsupported) {
+         if (auto* bo = createProbeBO()) {
+             uint32_t stride = 0;
+@@ -163,6 +166,7 @@
+             gbm_bo_destroy(bo);
+         }
+     }
++#endif
+ 
+     RELEASE_LOG(GraphicsBuffer, "MemoryMappedGPUBuffer capability probe: strategy=%s", strategyName(strategy).characters());
+     return strategy;
+--- a/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
++++ b/Source/WebCore/platform/graphics/gstreamer/MediaPlayerPrivateGStreamer.cpp
+@@ -4415,7 +4415,13 @@
+ GstElement* MediaPlayerPrivateGStreamer::createVideoSinkGL()
+ {
+     auto disableGLSink = CStringView::unsafeFromUTF8(g_getenv("WEBKIT_GST_DISABLE_GL_SINK"));
++#if OS(QNX)
++    // QNX: with GPU rendering, the GL video sink stalls after the first buffers (playback pauses for
++    // buffering and no frame is shown). Off by default; WEBKIT_GST_DISABLE_GL_SINK=0 turns it back on.
++    if (disableGLSink != "0"_s) {
++#else
+     if (disableGLSink == "1"_s) {
++#endif
+         GST_INFO("Disabling hardware-accelerated rendering per user request.");
+         return nullptr;
+     }

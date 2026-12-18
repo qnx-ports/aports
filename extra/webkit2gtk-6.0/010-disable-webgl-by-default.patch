@@ -1,0 +1,16 @@
+Disable WebGL by default
+
+--- a/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml
++++ b/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml
+@@ -10138,9 +10138,9 @@
+   humanReadableDescription: "Enable WebGL"
+   defaultValue:
+     WebKitLegacy:
+-      default: true
++      default: false
+     WebKit:
+-      default: true
++      default: false
+     WebCore:
+       default: false
+   disableInLockdownMode: true
