@@ -1,0 +1,253 @@
+# Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
+pkgname=executorch
+pkgver=1.3.1
+pkgrel=0
+pkgdesc="ExecuTorch C++ runtime with XNNPACK and Vulkan for QNX 8"
+url="https://github.com/qnx-ports/executorch"
+arch="aarch64 x86_64"
+license="BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND MIT AND MPL-2.0 AND BSL-1.0"
+_commit=40fecd632df0a77ab7d073a7b9a234665759bf6f
+_vulkan_headers_commit=10739e8e00a7b6f74d22dd0a547f1406ff1f5eb9
+_vma_commit=a6bfc237255a6bac1513f7c1ebde6d8aed6b5191
+_volk_commit=49ba6858c13516019d699d94c31d5814025dd005
+_FP16_commit=4dfe081cf6bcd15db339cf2680b9281b8451eeb3
+_FXdiv_commit=b408327ac2a15ec3e43352421954f5b1967701d1
+_XNNPACK_commit=1adaa7c709d4839d29e1f219cb962b01c9e6a905
+_cpuinfo_commit=dac77521999862c3ecd49ac0c21bee6c594f33fc
+_pthreadpool_commit=a56dcd79c699366e7ac6466792c3025883ff7704
+_tokenizers_commit=0b10f027bc66e9d372e3321c9fa0142d1c52891b
+_abseil_commit=7d96b2e93d9a84530748b68abd2f97595c51ecf4
+_tokenizers_json_commit=e6cafa573aac6ed9227f752a5371c0b3f436307d
+_pcre2_commit=2e03e323339ab692640626f02f8d8d6f95bff9c6
+_sljit_commit=98802d939be3f0ccc2c538d611ec4c728564e8cf
+_re2_commit=6dcd83d60f7944926bfd308cc13979fc53dd69ca
+_sentencepiece_commit=d8f741853847553169444afc12c00f4bbff3e9ce
+_eigen_commit=729443409942a1816ddf74b95224003b83f4925c
+_ao_commit=02105d46c61dc80a8c9d39d5836e827ba3af8439
+_cutlass_commit=e51efbfe18fe4f4cbb66ab814c55bf4aa0185491
+_flatbuffers_commit=595bf0007ab1929570c7671f091313c8fc20644e
+_flatcc_commit=896db54787e8b730a6be482c69324751f3f5f117
+_gflags_commit=a738fdf9338412f83ab3f26f31ac11ed3f3ec4bd
+_googletest_commit=e2239ee6043f73722e7aa812a459f54a28552929
+_json_commit=ac0133ea89a8fd730a9cc9649c5226a9995dc3e1
+_pocketfft_commit=8187407446316c3d16f15e5395dabd4b22f4fec7
+_kleidiai_commit=d41219d3db13758074a6440d7b55a87487334c8b
+# Vulkan is loaded with dlopen(), so ELF dependency tracing cannot find it.
+depends="libc++ libunwind qnx-gcc-libs boost-libs qnx-vulkan"
+depends_dev="libc++-dev qnx-microkernel-dev boost-dev"
+# ExecuTorch generates its operator registration sources with PyTorch's
+# torchgen at build time; python3-pytorch ships torchgen and its operator
+# YAML, and python3-pytorch-dev provides the ATen/c10 headers it includes.
+# glslc (shaderc) compiles the Vulkan backend's compute shaders.
+makedepends="
+	$depends_dev
+	python3 cmake ninja clang shaderc
+	python3-yaml python3-pytorch python3-pytorch-dev
+	"
+checkdepends="cmake"
+subpackages="$pkgname-dev $pkgname-tests:tests"
+source="
+	$pkgname-$_commit.tar.gz::https://github.com/qnx-ports/executorch/archive/$_commit.tar.gz
+	Vulkan-Headers-$_vulkan_headers_commit.tar.gz::https://github.com/KhronosGroup/Vulkan-Headers/archive/$_vulkan_headers_commit.tar.gz
+	VulkanMemoryAllocator-$_vma_commit.tar.gz::https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator/archive/$_vma_commit.tar.gz
+	volk-$_volk_commit.tar.gz::https://github.com/zeux/volk/archive/$_volk_commit.tar.gz
+	FP16-$_FP16_commit.tar.gz::https://github.com/Maratyszcza/FP16/archive/$_FP16_commit.tar.gz
+	FXdiv-$_FXdiv_commit.tar.gz::https://github.com/Maratyszcza/FXdiv/archive/$_FXdiv_commit.tar.gz
+	XNNPACK-$_XNNPACK_commit.tar.gz::https://github.com/google/XNNPACK/archive/$_XNNPACK_commit.tar.gz
+	cpuinfo-$_cpuinfo_commit.tar.gz::https://github.com/pytorch/cpuinfo/archive/$_cpuinfo_commit.tar.gz
+	pthreadpool-$_pthreadpool_commit.tar.gz::https://github.com/google/pthreadpool/archive/$_pthreadpool_commit.tar.gz
+	tokenizers-$_tokenizers_commit.tar.gz::https://github.com/meta-pytorch/tokenizers/archive/$_tokenizers_commit.tar.gz
+	abseil-cpp-$_abseil_commit.tar.gz::https://github.com/abseil/abseil-cpp/archive/$_abseil_commit.tar.gz
+	json-$_tokenizers_json_commit.tar.gz::https://github.com/nlohmann/json/archive/$_tokenizers_json_commit.tar.gz
+	pcre2-$_pcre2_commit.tar.gz::https://github.com/PCRE2Project/pcre2/archive/$_pcre2_commit.tar.gz
+	sljit-$_sljit_commit.tar.gz::https://github.com/zherczeg/sljit/archive/$_sljit_commit.tar.gz
+	re2-$_re2_commit.tar.gz::https://github.com/google/re2/archive/$_re2_commit.tar.gz
+	sentencepiece-$_sentencepiece_commit.tar.gz::https://github.com/google/sentencepiece/archive/$_sentencepiece_commit.tar.gz
+	eigen-$_eigen_commit.tar.gz::https://gitlab.com/libeigen/eigen/-/archive/$_eigen_commit/eigen-$_eigen_commit.tar.gz
+	ao-$_ao_commit.tar.gz::https://github.com/pytorch/ao/archive/$_ao_commit.tar.gz
+	cutlass-$_cutlass_commit.tar.gz::https://github.com/NVIDIA/cutlass/archive/$_cutlass_commit.tar.gz
+	flatbuffers-$_flatbuffers_commit.tar.gz::https://github.com/google/flatbuffers/archive/$_flatbuffers_commit.tar.gz
+	flatcc-$_flatcc_commit.tar.gz::https://github.com/dvidelabs/flatcc/archive/$_flatcc_commit.tar.gz
+	gflags-$_gflags_commit.tar.gz::https://github.com/gflags/gflags/archive/$_gflags_commit.tar.gz
+	googletest-$_googletest_commit.tar.gz::https://github.com/google/googletest/archive/$_googletest_commit.tar.gz
+	json-$_json_commit.tar.gz::https://github.com/nlohmann/json/archive/$_json_commit.tar.gz
+	pocketfft-$_pocketfft_commit.tar.gz::https://github.com/mreineck/pocketfft/archive/$_pocketfft_commit.tar.gz
+	kleidiai-$_kleidiai_commit.tar.gz::https://github.com/ARM-software/kleidiai/archive/$_kleidiai_commit.tar.gz
+	XNNPACK.patch
+	pthreadpool.patch
+	sentencepiece.patch
+	eigen.patch
+	googletest.patch
+	001-runtime-kernels-registration.patch
+	002-skip-exported-model-tests.patch
+	package-tests.py
+	package-licenses.py
+	package-sdk.py
+	private-sdk.py
+	run-tests.sh
+	README.md
+	"
+# ExecuTorch's CMakeLists.txt requires the source directory to be named
+# exactly "executorch"; prepare() renames the unpacked archive.
+builddir="$srcdir/executorch"
+# The release archive omits ExecuTorch's Git submodules. Each pinned submodule
+# is a separate source; prepare() moves it into place, parents before nested
+# submodules. Format: <unpacked directory>:<path in the ExecuTorch tree>
+_submodules="
+	Vulkan-Headers-$_vulkan_headers_commit:backends/vulkan/third-party/Vulkan-Headers
+	VulkanMemoryAllocator-$_vma_commit:backends/vulkan/third-party/VulkanMemoryAllocator
+	volk-$_volk_commit:backends/vulkan/third-party/volk
+	FP16-$_FP16_commit:backends/xnnpack/third-party/FP16
+	FXdiv-$_FXdiv_commit:backends/xnnpack/third-party/FXdiv
+	XNNPACK-$_XNNPACK_commit:backends/xnnpack/third-party/XNNPACK
+	cpuinfo-$_cpuinfo_commit:backends/xnnpack/third-party/cpuinfo
+	pthreadpool-$_pthreadpool_commit:backends/xnnpack/third-party/pthreadpool
+	tokenizers-$_tokenizers_commit:extension/llm/tokenizers
+	abseil-cpp-$_abseil_commit:extension/llm/tokenizers/third-party/abseil-cpp
+	json-$_tokenizers_json_commit:extension/llm/tokenizers/third-party/json
+	pcre2-$_pcre2_commit:extension/llm/tokenizers/third-party/pcre2
+	sljit-$_sljit_commit:extension/llm/tokenizers/third-party/pcre2/deps/sljit
+	re2-$_re2_commit:extension/llm/tokenizers/third-party/re2
+	sentencepiece-$_sentencepiece_commit:extension/llm/tokenizers/third-party/sentencepiece
+	eigen-$_eigen_commit:kernels/optimized/third-party/eigen
+	ao-$_ao_commit:third-party/ao
+	cutlass-$_cutlass_commit:third-party/ao/third_party/cutlass
+	flatbuffers-$_flatbuffers_commit:third-party/flatbuffers
+	flatcc-$_flatcc_commit:third-party/flatcc
+	gflags-$_gflags_commit:third-party/gflags
+	googletest-$_googletest_commit:third-party/googletest
+	json-$_json_commit:third-party/json
+	pocketfft-$_pocketfft_commit:third-party/pocketfft
+	"
+
+prepare() {
+	local entry
+	mv "$srcdir/$pkgname-$_commit" "$builddir"
+	for entry in $_submodules; do
+		rm -rf "$builddir/${entry#*:}"
+		mv "$srcdir/${entry%%:*}" "$builddir/${entry#*:}"
+	done
+	default_prepare
+}
+
+build() {
+	# Fail early with a clear message if the code generator is unavailable;
+	# CMake ignores a failed torchgen probe and fails much later.
+	python3 -c 'import torchgen, yaml'
+	# CMAKE_SYSTEM_PROCESSOR is not populated by native CMake on QNX; XNNPACK
+	# and the optimized kernels select architecture-specific code from it.
+	# -lregex: QNX provides POSIX regex in a separate library.
+	# ET_USE_LIBDL: lets the runtime name shared libraries with dladdr().
+	# EXECUTORCH_SKIP_EXPORTED_MODEL_TESTS (002 patch): 12 tests need models
+	# exported with torch.export at build time. python3-pytorch 2.12.1 cannot be
+	# imported on QNX 8, so the export cannot run and those tests are left out.
+	CC=clang CXX=clang++ cmake -S "$builddir" -B "$builddir/build" -G Ninja \
+		-DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DINSTALL_GTEST=OFF \
+		-DCMAKE_CXX_STANDARD=17 -DCMAKE_SYSTEM_NAME=QNX \
+		-DCMAKE_SYSTEM_PROCESSOR="$CARCH" -DQNX=ON \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+		-DCMAKE_POLICY_DEFAULT_CMP0056=NEW \
+		-DCMAKE_C_FLAGS='-D_QNX_SOURCE -DET_USE_LIBDL' \
+		-DCMAKE_CXX_FLAGS='-D_QNX_SOURCE -DET_USE_LIBDL' \
+		-DCMAKE_EXE_LINKER_FLAGS=-lregex -DCMAKE_SHARED_LINKER_FLAGS=-lregex \
+		-DPython3_EXECUTABLE=/usr/bin/python3 -DPYTHON_EXECUTABLE=/usr/bin/python3 \
+		-DEXECUTORCH_BUILD_PRESET_FILE="$builddir/tools/cmake/preset/qnx.cmake" \
+		-DBUILD_SHARED_LIBS=OFF -DEXECUTORCH_BUILD_TESTS=ON -DBUILD_TESTING=ON \
+		-DEXECUTORCH_SKIP_EXPORTED_MODEL_TESTS=ON \
+		-DEXECUTORCH_BUILD_VULKAN=ON \
+		-DEXECUTORCH_VULKAN_SHADER_COMPILE_NTHREADS="${JOBS:-2}" \
+		-DKLEIDIAI_SOURCE_DIR="$srcdir/kleidiai-$_kleidiai_commit"
+	cmake --build "$builddir/build" --parallel "${JOBS:-2}"
+}
+
+check() {
+	ctest --test-dir "$builddir/build" --output-on-failure
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install "$builddir/build"
+	# These bundled dependency tools/docs are not part of the ExecuTorch SDK.
+	rm -f "$pkgdir/usr/bin/pcre2-config"
+	rm -rf "$pkgdir/usr/share/doc/pcre2" "$pkgdir/usr/share/man"
+	rmdir "$pkgdir/usr/share/doc"
+	# Test executables are delivered separately; their development SDK is unused.
+	rm -rf "$pkgdir/usr/include/gtest" "$pkgdir/usr/include/gmock" "$pkgdir/usr/lib/cmake/GTest"
+	rm -f "$pkgdir/usr/lib/libgtest.a" "$pkgdir/usr/lib/libgtest_main.a" \
+		"$pkgdir/usr/lib/libgmock.a" "$pkgdir/usr/lib/libgmock_main.a" \
+		"$pkgdir/usr/lib/pkgconfig/gtest.pc" "$pkgdir/usr/lib/pkgconfig/gtest_main.pc" \
+		"$pkgdir/usr/lib/pkgconfig/gmock.pc" "$pkgdir/usr/lib/pkgconfig/gmock_main.pc"
+	python3 "$srcdir/package-sdk.py" --root "$pkgdir"
+	# Keep the public SDK in /usr while isolating bundled dependency files and
+	# CMake targets, so they cannot collide with standalone packages.
+	python3 "$srcdir/private-sdk.py" --root "$pkgdir"
+	# Dependency-only pkg-config files advertise bundled libraries as standalone
+	# packages (including Abseil's invalid "head" version); use CMake exports.
+	rm -rf "$pkgdir/usr/lib/pkgconfig"
+	install -Dm755 "$builddir/build/executor_runner" "$pkgdir/usr/bin/executorch-runner"
+	install -Dm644 "$srcdir/README.md" "$pkgdir/usr/share/executorch/README.md"
+	install -Dm644 "$builddir/LICENSE" "$pkgdir/usr/share/licenses/executorch/LICENSE"
+	python3 "$srcdir/package-licenses.py" --source "$builddir" \
+		--repositories . $(for entry in $_submodules; do echo "${entry#*:}"; done) \
+		--kleidiai "$srcdir/kleidiai-$_kleidiai_commit" \
+		--destination "$pkgdir/usr/share/licenses/executorch/bundled"
+	python3 "$srcdir/package-tests.py" --source "$builddir" --build "$builddir/build" \
+		--destination "$pkgdir/usr/lib/executorch-tests" --ctest ctest
+	install -Dm755 "$srcdir/run-tests.sh" "$pkgdir/usr/bin/executorch-tests"
+}
+
+dev() {
+	pkgdesc="$pkgdesc (static development SDK)"
+	depends="$pkgname=$pkgver-r$pkgrel $depends_dev"
+	amove usr/include usr/lib/cmake usr/lib/executorch-bundled
+	amove usr/lib/*.a
+}
+
+tests() {
+	pkgdesc="$pkgdesc (CTest suite and fixtures)"
+	depends="$pkgname=$pkgver-r$pkgrel cmake libc++ libunwind qnx-gcc-libs boost-libs"
+	# Keep symbols so test executable hashes match TEST-MANIFEST.json.
+	options="$options !strip"
+	amove usr/lib/executorch-tests usr/bin/executorch-tests
+}
+
+sha512sums="
+8545c04246a927725c9335b7ca0fa86ba32a3272707e289cde9fe87361012bda4769c3886474748bd890c70c3d92d5e987a46fa167cb00cda23cbbb8ab59eda6  executorch-40fecd632df0a77ab7d073a7b9a234665759bf6f.tar.gz
+ce256dafba54c62d125e44cfe8b33cd191f8ed42aa843c80baf4eb066feae2a8b3f6ced6a196eaca80843c794beda7052f3ce39adee03296fa91f8a11a3ad807  Vulkan-Headers-10739e8e00a7b6f74d22dd0a547f1406ff1f5eb9.tar.gz
+14361ff201fd660c22b60de54c648ff20a2e2a7f65105f66853a9a4dbffbeca2ae42098dcb1528bb4e524639b92fa4ff27ebd3940c42ccfaf7c99c08bdd0d8ce  VulkanMemoryAllocator-a6bfc237255a6bac1513f7c1ebde6d8aed6b5191.tar.gz
+719d41cdcd7dd1edbcd6ef0c2e76b9ed123fea7adb154d7f81b6ccf81c6530d66b3249a9b3e620b8fc311f604d2ec6705e4be91c984ae703eeb8a553768c4498  volk-49ba6858c13516019d699d94c31d5814025dd005.tar.gz
+e79a1f6f8d4aeca85982158d5b070923d31d4f2062ed84cfa6f26c47a34f2e8ac49e0f330b7d49f5732d5e1eec6e7afccdac43645070060fb7827e2ce261dd3e  FP16-4dfe081cf6bcd15db339cf2680b9281b8451eeb3.tar.gz
+d46d7c1437eccf8dc5ab5e51b0641d190839451ab059c8a24a220a9cf05a84a66b5d08c3ff730622efe491152a8378a2c726fd9abad19a3df98db40d6a13e4b9  FXdiv-b408327ac2a15ec3e43352421954f5b1967701d1.tar.gz
+2d4044c6f2a9f24fe509a7c4b661d5ac023e1e3b2598f0055b1b408c1150cc2d1f1813b20a543a70c34bc2b764f48c3eb40159adeeb26883ba5d3ec177895e06  XNNPACK-1adaa7c709d4839d29e1f219cb962b01c9e6a905.tar.gz
+b09d5e1ba0980fce27228ea76a7e93241a260228baaeb082b50841f2b7c7de271a3158fa9cca247fc3a8228f500d2e160b863e3df84c0c3ae3d77f4dab4f48e1  cpuinfo-dac77521999862c3ecd49ac0c21bee6c594f33fc.tar.gz
+0ff9830471bc363359f9d3ab1e2f1acdb06a8ef3736b00668c0139e12e727a168f91033a59d8c8b90a0a71d7832eef73ba1c459222311b7e5977e214aba00964  pthreadpool-a56dcd79c699366e7ac6466792c3025883ff7704.tar.gz
+39f712e3605274132a421bdc598dbaa597956d8c8df8819cda78721fe8a58c67ec1a1a3f3fd7c3359777c984b1185fefa198be905dd2137b0988ad5016961fbe  tokenizers-0b10f027bc66e9d372e3321c9fa0142d1c52891b.tar.gz
+2138ddb82f721a14239256dae7ca57359f92b830273f5b831f964a7c12c7a36c1d3ebed67891e271812f25a2450f795a29c19e8ae740239d89cd881aaa80efaf  abseil-cpp-7d96b2e93d9a84530748b68abd2f97595c51ecf4.tar.gz
+59cfe3d8bcb226507933bf8333f066038dd4e2fed24c1418f8b7c7aa9efa92b1197e83e857fb6f7c8bfabd733b6225dfe3f906a083f7ad5591e7f478de8444a1  json-e6cafa573aac6ed9227f752a5371c0b3f436307d.tar.gz
+c6f96d113e331fb2a29d0681690a226a9216cfdf26234a16ac5ac9664644227ed018a91579dd94c1ffb6990faaaa60fca838f98d7587380669f7a3c2e3bd0e94  pcre2-2e03e323339ab692640626f02f8d8d6f95bff9c6.tar.gz
+81f4f4df6fc6ec57aac898719abde6a6aaed2ba4553bdeb2318cf793ea418b4ef6e1da25ccdba9d08d5ca976bc40202d858022cbaf413b22e3d2df2cfd4b9026  sljit-98802d939be3f0ccc2c538d611ec4c728564e8cf.tar.gz
+07c8723cdaa3347b363ea88e8264938cb0a4277b50a125e1df770d9a9e6988555d9e839bed072619b69c4bfab15de1a8a181402cc60705713f3eb69f42dbf103  re2-6dcd83d60f7944926bfd308cc13979fc53dd69ca.tar.gz
+4c9a366ebc9d415b6e9fd985934ce4c3644a5acad9ebc14c1d0a2537f2cd76d7816cd858988932bec65283c2f246bc2bd57c8695fe996c68591351849b05e576  sentencepiece-d8f741853847553169444afc12c00f4bbff3e9ce.tar.gz
+8a465111994c3b45316a534408365223524c0fb4d9738cb8d674a8496a66c4ea95afb22094d48d8ed716cd3b4a99f08741d1eb798d9cf6e0995047fecb9c11df  eigen-729443409942a1816ddf74b95224003b83f4925c.tar.gz
+874086e0335c7466dd38a5dde7545dcee404a31ee8b5fd6f286da5c4f1a1b52417159b070640402b4a38dc306d455e488fc10a82f5d9e5238f325f6e684540b8  ao-02105d46c61dc80a8c9d39d5836e827ba3af8439.tar.gz
+f41f833eb2467cfd7c5b1280aa7f72316e489eea99d38d841c972fc33c45d61ff18bc5c2199b7597ddcfae89abc7e1b0491f04d022b6bdae8ad48d49c8081466  cutlass-e51efbfe18fe4f4cbb66ab814c55bf4aa0185491.tar.gz
+cf23d5d85a01a3276f07b065029b38843a60b1724070384a12e69ed1ef2debcabeb63b6f8e79fa25e9d8cd866f05e4d57573cad427598fc22947449b8cb3403f  flatbuffers-595bf0007ab1929570c7671f091313c8fc20644e.tar.gz
+ce1fbcd98404f46d2cb7814bab54f559901b8a29f5ce0a54f2e74c9dce4297e8a8bac59499e92ee8518a49512db216e793b46ac3769d7d678a13e5b569ef8269  flatcc-896db54787e8b730a6be482c69324751f3f5f117.tar.gz
+8d9787880220a7637c8ef24b1f32907cc8c2d33fab15da9314d6abdfa4c43d7bf2a376247f8b13e9bfd0b633bbd2b238f091724b683a43574f716b01de16470f  gflags-a738fdf9338412f83ab3f26f31ac11ed3f3ec4bd.tar.gz
+cf9e7f3fd3e31ce6677eac355fb8bfe19c5b56a8ec3af8b9417d0904cdf5da92f99f7411a08131cc9fa4fc7d38e6a71fcfac993648e47b269a74a27de7607f7a  googletest-e2239ee6043f73722e7aa812a459f54a28552929.tar.gz
+351c910148e30efdb47389c777c184e0be2762b2acd4789cecc72c95eca957919f70ba51514be554914a72d25eb3e7173780b38e334cb6b6b7d60ff881866d84  json-ac0133ea89a8fd730a9cc9649c5226a9995dc3e1.tar.gz
+bfebf8b50d0f9bb0d65eab2fe6f543cbc4fb111ef083e2f621c1c08e3e7a459e319d72552ebbd7992219f929d7b22f2a46d10718713f8b492985406be3e55f11  pocketfft-8187407446316c3d16f15e5395dabd4b22f4fec7.tar.gz
+b4d7bf886acfbcbb337ef4dd444bb8dccf54cfe118213dba4b471fd434bf80a832a82dd46bf329e74bd03914b5828fae4d07fb6f750a785368a38dc533145a3d  kleidiai-d41219d3db13758074a6440d7b55a87487334c8b.tar.gz
+5c5d684c2a7e85248308ed528a5ffcc656fc7b07aedb5bc7ec6b98b9f66a08847869a9940e50ad9da4bcf7636a0b4e33a0d1b4a88a133626f9f8ded4a81165ac  XNNPACK.patch
+1778dfe28ec2fc5c80d9935585c620b162ee7229fb6b185aa44cedb41b9207f2907ba8b3ba8e47874fddb8e377f2778a8b71e6ff3b88f3b54769ec504788e821  pthreadpool.patch
+34cd311c34f4d680dccbbcf16b41c4f6bd55ebde495c0c68d14b7ea308a99e1f813b5c4b53562daabd1b4b6e7dcc6ba70785a6dabcbff6212dc629741db71f26  sentencepiece.patch
+57c40b253e880cd595878d735136a54a7020405f306bf7757d9f1bff00c9d67efe45c22ed3845e9b4251690789d7a6a2005a6aa9e38d34ae2f39fd9ad71788cd  eigen.patch
+dfd325e14e5abca146050827aa96ad6d1a61c1b01a8d49944c2c276706ad06f6d813beff953c0632abb99ea9e45c5714ff152354b54a436ce165e69eedd58333  googletest.patch
+70d8728d081e31aca89f97018732bb97254dd421a9894624d92194af412ee3b90d369df45dd92d88f207540e1d1cf9c3e7140c332ae87c4061164e8b783d33a3  001-runtime-kernels-registration.patch
+77648e3cf7efaf9fd3d571a5bdf6fa20e207fafb028b551e4c24cfb649e819d8dfd6056a0cf06ce27f1de54db9302e0a9eb20e1d6b0590dfc77945986512c675  002-skip-exported-model-tests.patch
+8118cbe24bbc29521dbb296449ab3b23c2287f435a4452a02f7b4126d8ec610d07a060b3374f4d2f878d6d90712157378ab525694188c9d64297e60617929cd3  package-tests.py
+dd8c3c1fd6c76435f830cf23b8e8397792a2d3418a7dd31abbfca62e0c480c05a263c7af27115bdade6adb5159228be2fba99caf3851de47e7bb1a773054e93a  package-licenses.py
+a4857e7cde9c619e0eaf6807e907df9d21d915f4b741a8157b12b6a62c82414947c83518dea08bd22eaa27b68e5878f4c68fbe376abfff61fe884cb17404e86d  package-sdk.py
+efa315e33514ebbaa094d608d712336f0a9e359cebdf190c6fb4a89aff7e40bac8cd0a77f8b158e0a0d89efb4e4bfd7e7149d85bea8a70d7c78a4b2ef23e605c  private-sdk.py
+fa83fa4516ef9c29523ae9be02d2225d0e0f37337cd86efa9264be42a061855d4c2a322eada5111a6aadddfcd41fcf3bfa97b91be725df55475d9f27f2ac5450  run-tests.sh
+5d86122174a97a270e3f5bb0c0c2ea768284228c33c06aea07e63040037da9cef1e2634544190f3b07544135fceef0e154d6bc5b829b4c45b58b2b4ffe896205  README.md
+"
