@@ -1,0 +1,11 @@
+diff --git a/modules/optflow/CMakeLists.txt b/modules/optflow/CMakeLists.txt
+index a9632cae..01fad3a6 100644
+--- a/modules/optflow/CMakeLists.txt
++++ b/modules/optflow/CMakeLists.txt
+@@ -1,2 +1,6 @@
+ set(the_description "Optical Flow Algorithms")
+ ocv_define_module(optflow opencv_core opencv_imgproc opencv_features opencv_geometry opencv_video opencv_ximgproc opencv_imgcodecs opencv_flann WRAP python)
++
++if(TARGET opencv_optflow)
++  target_compile_options(opencv_optflow PRIVATE -ffp-contract=off)
++endif()
