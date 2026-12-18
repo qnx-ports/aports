@@ -1,0 +1,38 @@
+# Maintainer: Your Name <your.email@example.com>
+pkgname=pybind11_json
+pkgver=3.0.0
+pkgrel=0
+pkgdesc="Using nlohmann::json with pybind11"
+url="https://github.com/pybind/pybind11_json"
+arch="noarch"
+license="BSD-3-Clause"
+depends="python3-pybind11 nlohmann-json"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/pybind11_json/archive/refs/tags/v$pkgver.tar.gz"
+builddir="$srcdir/pybind11_json-$pkgver"
+options="!check"
+subpackages="$pkgname-dev"
+
+build() {
+    cmake -B build -S . \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DBUILD_TESTS=OFF
+
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+
+    install -Dm644 LICENSE \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+dev() {
+    amove usr/include
+    amove usr/share/cmake
+}
+
+sha512sums="
+6a2392a77a229d6de718ecb68f1c1cbc241ab758bbeff3f4181360ca1cb8881bc1093288a6d44a009ef271694fc98f99789e952b3a45b3de0e8ddbc52e253a13  pybind11_json-3.0.0.tar.gz
+"
