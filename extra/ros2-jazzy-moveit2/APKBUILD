@@ -6,7 +6,7 @@ pkgdesc="ROS 2 Jazzy desktop package"
 url="https://docs.ros.org/en/jazzy/index.html"
 arch="all"
 license="BSD-3-Clause"
-options="!check !tracedeps !fhs"
+options="!check !tracedeps !fhs !strip net"
 
 source="https://github.com/moveit/moveit2/archive/refs/tags/2.12.4.tar.gz
 https://github.com/ros/eigen_stl_containers/archive/refs/tags/1.1.0.tar.gz
@@ -19,6 +19,7 @@ https://github.com/moveit/srdfdom/archive/refs/tags/2.0.9.tar.gz
 https://github.com/ros-industrial/stomp/archive/refs/tags/0.1.2.tar.gz
 https://github.com/ros-industrial/ros_industrial_cmake_boilerplate/archive/refs/tags/0.7.4.tar.gz
 https://github.com/moveit/warehouse_ros/archive/refs/tags/2.0.6.tar.gz
+https://github.com/moveit/osqp_vendor/archive/refs/tags/0.2.0.tar.gz
 moveit2.patch
 "
 builddir="$srcdir"
@@ -44,7 +45,6 @@ depends="
         octomap
         fcl
         bullet
-        osqp
         ruckig
         qhull
 "
@@ -75,10 +75,10 @@ makedepends="
         octomap-dev
         fcl-dev
         bullet-dev
-        osqp-dev
         ruckig-dev
         qhull-dev
         tl-expected
+	lld22
 "
 
 prepare() {
@@ -95,22 +95,24 @@ build() {
         cd "$builddir"
         export CXXFLAGS="${CXXFLAGS//-fstack-clash-protection/}"
         export CFLAGS="${CFLAGS//-fstack-clash-protection/}"
-	export COLCON_EXTENSION_BLOCKLIST=colcon_core.event_handler.desktop_notification
-        source /opt/ros/jazzy/setup.bash
+        export CMAKE_COMMAND=/usr/bin/cmake3.5
+	source /opt/ros/jazzy/setup.bash
         colcon build --merge-install \
                 --cmake-args \
                         -G Ninja \
                         -DBUILD_TESTING=OFF \
+			-DCMAKE_INSTALL_PREFIX="/opt/ros/jazzy" \
+                        -DAMENT_PREFIX_PATH="/opt/ros/jazzy" \
+                        -DCMAKE_PREFIX_PATH="/opt/ros/jazzy" \
                         -DCMAKE_BUILD_TYPE=Release \
-                        -DCMAKE_C_FLAGS="$CFLAGS -fvisibility=default -frtti -DSA_RESTART=0 -DBT_USE_DOUBLE_PRECISION -Wno-error=old-style-cast -Wno-error=inconsistent-missing-override -Wno-error=overloaded-virtual -Wno-error=ignored-optimization-argument -Wno-error=unknown-warning-option -Wno-error=pessimizing-move -Wno-error=braced-scalar-init" \
-                        -DCMAKE_CXX_FLAGS="$CXXFLAGS -fvisibility=default -frtti -DSA_RESTART=0 -DBT_USE_DOUBLE_PRECISION -Wno-error=old-style-cast -Wno-error=inconsistent-missing-override -Wno-error=overloaded-virtual -Wno-error=ignored-optimization-argument -Wno-error=unknown-warning-option -Wno-error=pessimizing-move -Wno-error=braced-scalar-init" \
+                        -DCMAKE_C_FLAGS="$CFLAGS -fvisibility=default -frtti -DSA_RESTART=0 -DBT_USE_DOUBLE_PRECISION=ON -Wno-error=old-style-cast -Wno-error=inconsistent-missing-override -Wno-error=overloaded-virtual -Wno-error=ignored-optimization-argument -Wno-error=unknown-warning-option -Wno-error=pessimizing-move -Wno-error=braced-scalar-init -fuse-ld=lld-22" \
+                        -DCMAKE_CXX_FLAGS="$CXXFLAGS -fvisibility=default -frtti -DSA_RESTART=0 -DBT_USE_DOUBLE_PRECISION=ON -Wno-error=old-style-cast -Wno-error=inconsistent-missing-override -Wno-error=overloaded-virtual -Wno-error=ignored-optimization-argument -Wno-error=unknown-warning-option -Wno-error=pessimizing-move -Wno-error=braced-scalar-init -fuse-ld=lld-22" \
                         -DCMAKE_EXE_LINKER_FLAGS="-lsocket -lfsnotify -lc++ -lc++abi -Wl,-E" \
                         -DCMAKE_SHARED_LINKER_FLAGS="-lsocket -lfsnotify -lc++ -lc++abi -Wl,-E" \
                         -DTRACETOOLS_TRACEPOINTS_EXCLUDED=ON \
                         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 			-DWITH_OPENGL=OFF \
-                --packages-skip \
-                        moveit_ros_visualization \
+		--packages-skip \
                         moveit_setup_framework \
                         moveit_setup_core_plugins \
                         moveit_setup_app_plugins \
@@ -141,5 +143,6 @@ c2606ca1bfd537c4a6aa6baa19004a826dc464dcd81dd175e5f7b5130f22bd7682e5e144d792a5e8
 b5db57eb0c25fe2010b64c67ea6d4d145d5c2ab2657e1468dd910ae346ec5f3cca7d0755478ae98727394565048097d1f038ee92666f4e8cff04d515e93a5818  0.1.2.tar.gz
 7b2c2bee923f50bfd7a19b51be5a3483f6efd4ecc57998fff6ca0185c1ac7bbd4287aa13d322116a4c7baba28d1de1a0b61540ab70443291947339a379b7f1ac  0.7.4.tar.gz
 64ad2a359bce759d507d131a6743aead824263cfef4c99206a77fabcfe31b7c522dfa26bb3261e08080c200b96bfc89c3133b051957a1fbf05fca5aea8ba67f1  2.0.6.tar.gz
-0edad96d1066efc43ead11cf12eadd16aa9fc63c6fca9c187602d1d5317cc0225e2cf674002d6d8371480e9b7bbaa5af1ea0813590e70df3b03adceb6b2a5435  moveit2.patch
+4e3b4e9d40e688ea4c3b818c0318a538aedba1bd3abf0b040a201b3a1225d3f567c93f53322c0281cb3b3443c036218240ef3ea3fc3d8325df09e8bb8a74cf7b  0.2.0.tar.gz
+b508373333b7c2bb600f887369dd0c727aa9d825ca740708e4ee613ae504bc9d9955cc314f2ef78ac4899e88ceb2f428dc356fc0794a7e96af4d37969c698812  moveit2.patch
 "
