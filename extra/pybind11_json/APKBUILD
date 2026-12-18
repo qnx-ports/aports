@@ -6,7 +6,12 @@ pkgdesc="Using nlohmann::json with pybind11"
 url="https://github.com/pybind/pybind11_json"
 arch="noarch"
 license="BSD-3-Clause"
-depends="python3-pybind11 nlohmann-json"
+makedepends="
+    cmake
+    python3-pybind11
+    nlohmann-json
+    libc++-dev
+"
 source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/pybind11_json/archive/refs/tags/v$pkgver.tar.gz"
 builddir="$srcdir/pybind11_json-$pkgver"
 options="!check"
