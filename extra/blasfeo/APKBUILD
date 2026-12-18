@@ -69,7 +69,7 @@ check() {
             passed="$passed $test"
         } || {
             failed="$failed $test"
-	    true
+            true
         }
     done
 
@@ -81,6 +81,10 @@ check() {
     for i in $failed; do
         echo "FAILED: $i"
     done
+
+    if [ -n "$failed" ]; then
+        return 1
+    fi
 }
 
 
