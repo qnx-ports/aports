@@ -1,0 +1,59 @@
+# Maintainer: Larry Milne <lmilne@qnx.com>
+maintainer="Larry Milne <lmilne@qnx.com>"
+pkgname=soem
+pkgver=2.0.1_p0
+pkgrel=0
+pkgdesc="Simple Open Ethercat Master"
+url="https://openethercatsociety.github.io/"
+arch="all"
+license="GPL-3.0-only OR LicenseRef-scancode-commercial-license"
+makedepends="cmake libpcap-dev qnx-io-sock-dev"
+depends="libpcap qnx-io-sock"
+depends_dev="libpcap-dev"
+subpackages="$pkgname-static $pkgname-doc $pkgname-dev"
+source="https://github.com/qnx-ports/SOEM/archive/refs/tags/qnx-${pkgver}.tar.gz"
+builddir="$srcdir/SOEM-qnx-${pkgver}"
+
+# No test exist for Non-Linux platforms
+options="!check"
+
+build() {
+    cmake -B build -G Ninja           \
+        -DCMAKE_INSTALL_PREFIX=/usr   \
+        -DCMAKE_BUILD_TYPE=MinSizeRel
+
+    cmake --build build
+}
+
+package() {
+	DESTDIR="${pkgdir}" cmake --build build --target install
+
+    # SOEM installs a bunch of extra files which are not needed or not put in the right location.
+    # First remove the extra ones
+    EXTRA_FILES="usr/bin/ec_sample usr/bin/simple_ng usr/bin/eni_test usr/scripts usr/cmake/AddENI.cmake"
+    for f in ${EXTRA_FILES}; do
+        rm -rf "${pkgdir}/${f}"
+    done
+
+    install -d "${pkgdir}/usr/share/doc/${pkgname}" "${pkgdir}/usr/share/licenses/${pkgname}"
+
+    # Move license and readme into right location
+    mv "${pkgdir}"/usr/*.md "${pkgdir}/usr/share/doc/${pkgname}"
+    ln -s "../../doc/${pkgname}/LICENSE.md" "${pkgdir}/usr/share/licenses/${pkgname}"
+
+    # Move cmake files into the right location
+    mv "${pkgdir}/usr/cmake" "${pkgdir}/usr/share/cmake"
+
+    # Some of the samples that are build aren't really useful and are more to show how EC works so remove those
+    # but leave the rest. For the rest the name can be slightly confusing for example eepromtool could be used
+    # for anything so we are adding the soem_* prefix becoming soem_eepromtool
+    rm -f "${pkgdir}/usr/bin/ec_sample" "${pkgdir}/usr/bin/simple_ng" "${pkgdir}/usr/bin/eni_test"
+    for bin in ${pkgdir}/usr/bin/*; do
+        mv "${bin}" "$(dirname "${bin}")/soem_$(basename ${bin})"
+    done
+}
+
+sha512sums="
+734a7e20dd43ffb648b8280f6ca699781954a113b18770a57dc985051646488939ab7afd12e7790f7e7bcc77733a9a9230208e04698f9e33140771e3e579260c  qnx-2.0.1_p0.tar.gz
+"
+
