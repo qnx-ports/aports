@@ -1,0 +1,81 @@
+# Alpine-Contributor: Leo <thinkabit.ukim@gmail.com>
+# Alpine-Maintainer: Jingyun Hua <huajingyun@loongson.cn>
+# Maintainer: Cris Sinnott <csinnott@qnx.com>
+pkgname=b3sum
+pkgver=1.8.9
+_patch=0
+pkgrel=0
+pkgdesc="BLAKE3 hash function"
+url="https://github.com/BLAKE3-team/BLAKE3"
+arch="all"
+license="CC0-1.0 OR Apache-2.0"
+makedepends="
+	cmake
+	libc++-dev
+	ninja
+	onetbb-dev
+	qnx-fs-notify-dev
+	qnx-io-sock-dev
+	rust
+	"
+subpackages="blake3-libs blake3-dev"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/BLAKE3/archive/refs/tags/qnx-${pkgver}_p$_patch.tar.gz"
+options="net" # cargo
+builddir="$srcdir/BLAKE3-qnx-${pkgver}_p$_patch/b3sum"
+
+case "$CARCH" in
+aarch64)
+	_features="neon"
+	_triple="aarch64-unknown-qnx"
+	;;
+x86_64)
+	_triple="x86_64-pc-qnx"
+	;;
+esac
+
+prepare() {
+	default_prepare
+
+	CARGO_NET_GIT_FETCH_WITH_CLI=true cargo fetch --target="$_triple" --locked
+}
+
+build() {
+	cargo build --release --frozen \
+		${_features:+--features $_features}
+
+	cmake -S ../c/ -B build -G Ninja \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DBUILD_SHARED_LIBS=ON \
+		-DCMAKE_BUILD_TYPE=None \
+		-DBLAKE3_USE_TBB=ON
+	cmake --build build
+}
+
+check() {
+	cargo test --frozen ${_features:+--features $_features}
+}
+
+package() {
+	pkgdesc="Command line implementation of the BLAKE3 hash function"
+
+	install -Dm755 target/release/b3sum -t "$pkgdir"/usr/bin/
+
+	DESTDIR="$pkgdir" cmake --install build
+}
+
+libs() {
+	pkgdesc="BLAKE3 hash function (C library)"
+	depends="libc++ onetbb"
+
+	amove usr/lib/libblake3.so.*
+}
+
+dev() {
+	default_dev
+	depends="$depends onetbb-dev"
+}
+
+sha512sums="
+572587d2bf8b1a2c748614b4306478b6e60bc260124bd03cdb4bc817f16c71b50c8b9a6d5f275f4aed500ce3e77fe3427fb1ae99a5e4145671ca6a22a5ff5927  b3sum-1.8.9.tar.gz
+"
