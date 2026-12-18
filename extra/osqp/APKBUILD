@@ -46,8 +46,12 @@ package() {
 }
 
 dev() {
-    default_dev
-    amove usr/share/osqp/codegen_files/Makefile
+	default_dev
+	amove usr/share/osqp/codegen_files/Makefile
+	depends="
+		$pkgname=$pkgver-r$pkgrel
+		$pkgname-static=$pkgver-r$pkgrel
+	"
 }
 
 sha512sums="
