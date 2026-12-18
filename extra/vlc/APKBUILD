@@ -3,7 +3,7 @@
 # Contributor: Natanael Copa <ncopa@alpinelinux.org>
 # Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
 pkgname=vlc
-pkgver=3.0.24
+pkgver=3.0.24_p0
 pkgrel=0
 pkgdesc="Multi-platform MPEG, VCD/DVD, and DivX player"
 url="https://www.videolan.org/vlc/"
@@ -50,10 +50,12 @@ depends_libs="
 makedepends="
 	autoconf
 	automake
+	bison
 	build-base
 	diffutils
 	egl-headers
 	ffmpeg-dev
+	flex
 	gettext-dev
 	gles-headers
 	gst-plugins-base-dev
@@ -80,16 +82,8 @@ makedepends="
 subpackages="$pkgname-libs:libs $pkgname-doc $pkgname-dev"
 triggers="vlc-libs.trigger=/usr/lib/vlc/plugins"
 install="vlc-libs.pre-deinstall"
-source="https://download.videolan.org/vlc/$pkgver/vlc-$pkgver.tar.xz
-	001-qnx-clang-fortify.patch
-	002-qnx-strerror.patch
-	003-qnx-alsa-pcm.patch
-	004-qnx-qt-wayland-embed.patch
-	005-wayland-egl-remove-offsets.patch
-	006-qnx-wayland-display-geometry.patch
-	007-null-safe-log-arguments.patch
-	008-qnx-directory-access.patch
-	"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/vlc/archive/refs/tags/qnx-$pkgver.tar.gz"
+builddir="$srcdir/vlc-qnx-$pkgver"
 
 prepare() {
 	default_prepare
@@ -99,6 +93,10 @@ prepare() {
 	# even when run serially, and die with SIGALRM.
 	sed -i 's/alarm (10);/alarm (60);/' test/libvlc/test.h
 	grep -q 'alarm (60);' test/libvlc/test.h
+
+	# The git archive has no src/revision.txt, which the build falls back to
+	# when git describe cannot run.
+	echo "$pkgver" > src/revision.txt
 
 	NOCONFIGURE=1 ./bootstrap
 }
@@ -137,7 +135,7 @@ build() {
 		--disable-xcb --disable-vdpau --disable-libva
 		--disable-caca --disable-aa --disable-vnc --disable-screen"
 
-	# Audio: QNX SALSA via ALSA, PCM only (see 003-qnx-alsa-pcm.patch).
+	# Audio: QNX SALSA via ALSA, PCM only; the fork refuses S/PDIF passthrough.
 	local _audio="--enable-alsa --disable-pulse --disable-jack --disable-oss"
 
 	# Decoding: FFmpeg and GStreamer. The standalone codec libraries are not
@@ -228,13 +226,5 @@ libs() {
 }
 
 sha512sums="
-3654e6b6205932e6389d0a7a58dfdd014ae24212ec192f11625b92b41b18d57b4afc4e72ccdfd6b402f31bafd71fd82e976dc7697c58f07a10be848047335265  vlc-3.0.24.tar.xz
-b0abc2db0a13c1a0e3c07e037b1ddc9c87ecbb35abbd60bc4cd2d0347cb55dfc7652ff9e69bbb4e40115e105c0b0b07ae9997751789274d8661a828f67a4988b  001-qnx-clang-fortify.patch
-a68859b89f3207586f4e8cd8eb72b836c02e217adc36ea5fe2ec56832901c5e0236de492a5bb3733eccb90036d9abd2fc90f0461428a9d341ad404907f08fff9  002-qnx-strerror.patch
-1ed017a42d70c9f82cac483d05956d4a77a9c052150c710808d385ed59e6fb799a3dcedbdf5c59f6d2ab54ee660b4fa5cb51a338355938c1253e3f8d43b32df2  003-qnx-alsa-pcm.patch
-8e889ea869c62fa9897a95fc0d918895f6c6a34c6d0787f29222828b9c11e6ddc46808da1bec655076e52ca4e1023d7c390103b040420d99049ff3127a534a73  004-qnx-qt-wayland-embed.patch
-2dc69b14bab38f8b129336768221e9b6f0ceea72092eb727c85d031c2d37483317000d464e3d7e6dd1b4957e80288b560420f86f2a731bd3891f9e34eb96b903  005-wayland-egl-remove-offsets.patch
-a60e4630cf2a34b2cc84f1c085aeac1f270d0ff42755917af0bce3da91961d67b7efb6f5e5fcdfbde23b751ce103619fc659d0fe94a0b24785e23fa78f776346  006-qnx-wayland-display-geometry.patch
-2764f4cf99c517125994a9d7fbeb5057936b0bc402b58486678e84f23c3cbea6670a29bcc75c23f470bfe61dc383e0152410b9ca80de3d7b94bfd2a200f259a8  007-null-safe-log-arguments.patch
-01165a265219fb2133190e7df7c7ea981f53fb6061f78e1fc098177ebe05fbe79787a3d1e5f69d3a617f157a681edb6f494f954aebf96c429b0d3f687b8b728c  008-qnx-directory-access.patch
+d8a5a3c52fabf311db8f98dfceb7c735a52b86d3debb6a2170dfacaee41061494ba4d2c7b8219fc6ac90002109d21eb6c7595160d8109a1c491cc4a346ad80e8  vlc-3.0.24_p0.tar.gz
 "
