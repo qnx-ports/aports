@@ -1,0 +1,15 @@
+Draw outset shadows when only the shadow area is repainted
+
+--- a/gsk/gskoutsetshadownode.c
++++ b/gsk/gskoutsetshadownode.c
+@@ -89,7 +89,9 @@
+     return;
+ 
+   _graphene_rect_init_from_clip_extents (&clip_rect, cr);
+-  if (!gsk_rounded_rect_intersects_rect (&self->outline, &clip_rect))
++  /* Test the shadow's own bounds, not the outline: a partial redraw that
++   * covers only the shadow (outside the outline) must still draw it. */
++  if (!gsk_rect_intersects (&node->bounds, &clip_rect))
+     return;
+ 
+   blur_radius = self->blur_radius / 2;

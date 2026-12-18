@@ -1,0 +1,22 @@
+Skip dma-buf memfd sealing when F_ADD_SEALS is missing
+
+QNX has memfd_create() but no file sealing, so F_ADD_SEALS is not defined.
+
+--- a/gdk/gdkdmabuf.c
++++ b/gdk/gdkdmabuf.c
+@@ -594,6 +594,7 @@
+       goto out;
+     }
+ 
++#ifdef F_ADD_SEALS
+   if (fcntl (mem_fd, F_ADD_SEALS, F_SEAL_SHRINK) < 0)
+     {
+       g_set_error (error,
+@@ -602,6 +603,7 @@
+                     g_strerror (errno));
+       goto out;
+     }
++#endif
+ 
+   data = mmap (NULL, size, PROT_WRITE, MAP_SHARED, mem_fd, 0);
+   if (data == NULL || data == MAP_FAILED)
