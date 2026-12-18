@@ -1,9 +1,13 @@
-# Maintainer: Felix Xing <fxing@qnx.com>
+# Alpine-Contributor: Jeff Bilyk <jbilyk@gmail.com>
+# Alpine-Contributor: Bartłomiej Piotrowski <nospam@bpiotrowski.pl>
+# Alpine-Contributor: Jakub Jirutka <jakub@jirutka.cz>
+# Alpine-Maintainer: Jakub Jirutka <jakub@jirutka.cz>
+# Maintainer: Deep Chordia <dchordia@qnx.com>
 pkgname=nginx
-pkgver=1.29.2
-pkgrel=2
+pkgver=1.30.9
+pkgrel=0
 pkgdesc="Lightweight HTTP server and IMAP/POP3 proxy server"
-url="nginx.org/"
+url="https://www.nginx.org/"
 arch="all"
 depends="qnx-io-sock libssl3 libcrypto3 zlib pcre2 libxml2 libxslt libgd geoip libxcrypt"
 makedepends="make
@@ -60,7 +64,6 @@ _build() {
     --with-threads \
     --error-log-path=stderr \
     \
-    --with-cc-opt="$CFLAGS $CPPFLAGS -Os" \
     --with-ld-opt="$LDFLAGS -lsocket" \
     --with-http_ssl_module \
     --with-http_v2_module \
@@ -91,7 +94,7 @@ _build() {
     "$@"
 
     # Do not support --with-http_degradation_module due to sbrk/brk not support
-    # perl module is not working if dlopen() rpath is not fix 
+    # perl module is not working if dlopen() rpath is not fix
     # --with-perl_modules_path=/usr/lib/perl5/vendor_perl
     # --with-http_perl_module=dynamic \
     make
@@ -154,7 +157,7 @@ debug() {
 }
 
 sha512sums="
-8c93214e69214fda25d445e14b40e7d79d2519bfdcb2df7b1f33aee42f953896024f3f46a063a2a32256244b60dd36182e618b175a13f1c71706617292a36cf8  nginx-1.29.2.tar.gz
+dd832b701848ddf5db40600065d0c08bfff4e74e96537a6c506cba48847879d341ee05bd8e6570bda2b091de13599a6e45fd7ea52d22b5737413ca7196cbd496  nginx-1.30.9.tar.gz
 7b224be98dbacab061145435c423ee04d94e4e244d6f86130df3830e1dfde15f3f067bec93913b80ee8754290fd9d85613f5828c853c0a72bb80d2917a898702  o_directory.patch
 c209a220b6afc9354a1c4c39817199327425485b3da44778d632cdfd1d95b8412c58ba9b27a5c96599e7a34cc039f5b7d914ad82153c610b27dfbe21fdcdca77  nginx.conf
 0907f69dc2d3dc1bad3a04fb6673f741f1a8be964e22b306ef9ae2f8e736e1f5733a8884bfe54f3553fff5132a0e5336716250f54272c3fec2177d6ba16986f3  default.conf
