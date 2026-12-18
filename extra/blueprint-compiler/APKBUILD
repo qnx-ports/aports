@@ -1,0 +1,42 @@
+# Alpine-Contributor: Newbyte <newbie13xd@gmail.com>
+# Alpine-Maintainer: team/gnome <newbie13xd@gmail.com>
+# Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
+pkgname=blueprint-compiler
+pkgver=0.22.2
+pkgrel=0
+pkgdesc="Markup language for GTK user interfaces"
+url="https://gnome.pages.gitlab.gnome.org/blueprint-compiler/"
+arch="noarch"
+license="LGPL-3.0-or-later"
+depends="
+    gobject-introspection-dev
+    gtk4
+    libadwaita
+    python3
+    python3-gobject3
+    "
+depends_dev="$pkgname=$pkgver-r$pkgrel"
+makedepends="meson"
+# The tests open GTK windows. Alpine runs them under cage-run, which has no
+# QNX port, so abuild has no display to give them.
+options="!check"
+subpackages="$pkgname-dev"
+source="https://download.gnome.org/sources/blueprint-compiler/${pkgver%.*}/blueprint-compiler-$pkgver.tar.xz"
+
+build() {
+    abuild-meson . output
+    meson compile -C output
+}
+
+check() {
+    meson test -t 10 --print-errorlogs -C output
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install --no-rebuild -C output
+    python3 -m compileall -fq "$pkgdir"/usr/lib/python*
+}
+
+sha512sums="
+bdc380a3d77b33a71139ee4f0da97effa5c95876251563a904e25762f93b592393fdb9a6c99b294aea8a9a93ba411d17491da95427020860dfd8a696402c0b80  blueprint-compiler-0.22.2.tar.xz
+"
