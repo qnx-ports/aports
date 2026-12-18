@@ -6,7 +6,7 @@ pkgdesc="ROS 2 Jazzy desktop package"
 url="https://docs.ros.org/en/jazzy/index.html"
 arch="all"
 license="BSD-3-Clause"
-options="!check !tracedeps !fhs !strip"
+options="!check !tracedeps !fhs !strip net"
 
 source="https://github.com/moveit/moveit2/archive/refs/tags/2.12.4.tar.gz
 https://github.com/ros/eigen_stl_containers/archive/refs/tags/1.1.0.tar.gz
