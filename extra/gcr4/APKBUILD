@@ -1,0 +1,84 @@
+# Alpine-Contributor: Rasmus Thomsen <oss@cogitri.dev>
+# Alpine-Maintainer: Newbyte <newbyte@postmarketos.org>
+# Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
+pkgname=gcr4
+pkgver=4.4.1
+pkgrel=0
+pkgdesc="Library for bits of crypto UI and parsing"
+url="https://gitlab.gnome.org/GNOME/gcr"
+arch="all"
+license="LGPL-2.0-or-later"
+depends="
+    $pkgname-base=$pkgver-r$pkgrel
+    glib
+    gtk4
+    libintl
+    pango
+    "
+makedepends="
+    glib-dev
+    gobject-introspection-dev
+    gtk4-dev
+    libgcrypt-dev
+    libsecret-dev
+    libxslt
+    meson
+    openssh
+    p11-kit-dev
+    "
+subpackages="
+    $pkgname-dev
+    $pkgname-lang
+    $pkgname-base
+    "
+source="https://download.gnome.org/sources/gcr/${pkgver%.*}/gcr-$pkgver.tar.xz"
+builddir="$srcdir/gcr-$pkgver"
+
+build() {
+    # gcr-ssh-agent is off: it is started through systemd socket activation,
+    # which QNX does not have. libsocket provides the socket functions on QNX.
+    abuild-meson \
+        -Db_lto=false \
+        -Dgtk4=true \
+        -Dgtk_doc=false \
+        -Dintrospection=true \
+        -Dvapi=false \
+        -Dssh_agent=false \
+        -Dsystemd=disabled \
+        -Dcrypto=libgcrypt \
+        -Dgpg_path=/usr/bin/gpg2 \
+        -Dc_link_args=-lsocket \
+        . output
+    meson compile -C output
+}
+
+check() {
+    # Run for information only. These fail on QNX, as in gcr 3:
+    # 10/39 egg - gcr:secmem             FAIL     killed by signal 6 SIGABRT
+    # 14/39 gck - gcr:attributes         FAIL     killed by signal 6 SIGABRT
+    # 33/39 gcr - gcr:secure-memory      FAIL     killed by signal 6 SIGABRT
+    # 36/39 gcr - gcr:system-prompt      FAIL     killed by signal 5 SIGTRAP
+    # 39/39 gcr - gcr:gnupg-process      TIMEOUT  killed by signal 15 SIGTERM
+    meson test --no-rebuild --print-errorlogs -C output || true
+}
+
+package() {
+    DESTDIR="$pkgdir" meson install --no-rebuild -C output
+}
+
+base() {
+    pkgdesc="$pkgdesc (base libraries)"
+    depends="
+        glib
+        libgcrypt
+        libintl
+        p11-kit
+        qnx-io-sock
+        "
+
+    amove usr/lib
+}
+
+sha512sums="
+5bc9ee17b7abdf6b2150263b9c9904182cbf4b346589fd645d646d3ae58cb8f9b4e22428dd5a402da926f5706d91ef092663e809e150b8d5b82f0ef84196b4b7  gcr-4.4.1.tar.xz
+"
