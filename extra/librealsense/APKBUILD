@@ -18,15 +18,16 @@ makedepends="
     nlohmann-json
     glfw-dev
 	python3-pybind11-dev
-	ca-certificates
+	pybind11-json-dev
 	sqlite-dev
 	lz4-dev
 "
-depends="qnx-fs-core libc++ libusb qnx-fs-gpt  sqlite-libs lz4"
+depends="qnx-fs-core libc++ libusb qnx-fs-gpt  sqlite-libs lz4 "
 subpackages="$pkgname-dev"
 source="
     Fast-CDR-$_fastcdr_ver.tar.gz::https://github.com/eProsima/Fast-CDR/archive/refs/tags/v$_fastcdr_ver.tar.gz
     $pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/librealsense/archive/refs/tags/qnx-v$pkgver.tar.gz
+	pybind.patch
 "
 builddir="$srcdir/$pkgname-qnx-v$pkgver"
 
@@ -75,4 +76,5 @@ package() {
 sha512sums="
 6a20e8ba61fb516fce35bb27f02db8fb45f287bfd49574dcb39e149e6edde0b4d0598f00399a4d0557ca1f6133d96a6701d6475cbd9039879cddb5089b0ef447  Fast-CDR-1.0.25.tar.gz
 87ce85e17cb6d928418c98d6a1defff6376017e573c0a5308004d7a52394d476845c0df67fe8eafa4852135b88bcc0efe82033791e7c8faa087bd57fcb439e0b  librealsense-2.58.1.tar.gz
+c741aba829f983ad40047cf8b3a4de4c0aa5b969ffe15a45e7c6352fe89c3bb7d3d95b640b8484b9eb42e8f0d7ca852404c59823ddc86ba968e7407c4bf4c152  pybind.patch
 "
