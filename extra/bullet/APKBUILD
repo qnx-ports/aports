@@ -56,7 +56,6 @@ _cmake_build() {
 }
 
 package() {
-	provider_priority=100
 	DESTDIR="$pkgdir" cmake --install build-sp
 	DESTDIR="$builddir"/pkg-dp cmake --install build-dp
 
@@ -72,14 +71,11 @@ dev() {
 
 	pkgdesc="Bullet single-precision headers, pkg-config and CMake files"
 	depends="$pkgname=$pkgver-r$pkgrel"
-	provider_priority=100
 }
 
 
 bullet_dp() {
 	pkgdesc="A 3D Collision Detection and Rigid Body Dynamics Library for games and animation (double precision)"
-	provides="$pkgname=$pkgver-r$pkgrel"
-	provider_priority=10
 	pkgdir="$builddir"/pkg-dp
 	amove usr
 }
@@ -89,8 +85,6 @@ bullet_dp_dev() {
 	default_dev
 	pkgdesc="Bullet double-precision headers, pkg-config and CMake files"
 	depends="$pkgname-dp=$pkgver-r$pkgrel"
-	provides="$pkgname-dev=$pkgver-r$pkgrel"
-	provider_priority=10
 }
 
 sha512sums="
