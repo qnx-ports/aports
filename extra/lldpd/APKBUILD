@@ -1,0 +1,70 @@
+# Alpine-Contributor: Francesco Colista <fcolista@alpinelinux.org>
+# Alpine-Maintainer: Francesco Colista <fcolista@alpinelinux.org>
+# Maintainer: Marcin Sochacki <msochacki@qnx.com>
+pkgname=lldpd
+pkgver=1.0.22_p3
+pkgrel=0
+pkgdesc="Implementation of IEEE 802.1ab"
+url="https://lldpd.github.io/"
+arch="all"
+license="ISC"
+depends="libevent libxml2 readline"
+makedepends="autoconf automake libtool
+	libevent-dev libxml2-dev jansson-dev
+	perl-dev readline-dev"
+checkdepends="check check-dev"
+install="$pkgname.post-install"
+subpackages="
+	$pkgname-dev
+	$pkgname-doc
+	$pkgname-openrc
+	$pkgname-bash-completion
+	$pkgname-zsh-completion
+	"
+pkgusers="lldpd"
+pkggroups="lldpd"
+source="$pkgname-qnx-${pkgver}.tar.gz::https://github.com/qnx-ports/lldpd/archive/refs/tags/qnx-${pkgver}.tar.gz
+	lldpd.initd
+	"
+builddir="$srcdir/$pkgname-qnx-${pkgver}"
+
+prepare() {
+	default_prepare
+	echo $pkgver > .dist-version
+	"$builddir"/autogen.sh
+}
+
+build() {
+	export LDFLAGS="$LDFLAGS -lsocket -lregex"
+	export CPPFLAGS="$CPPFLAGS -DSA_RESTART=0"
+	./configure \
+		--build=$CBUILD \
+		--host=$CHOST \
+		--sbindir=/usr/bin \
+		--prefix=/usr \
+		--localstatedir=/var \
+		--sysconfdir=/etc \
+		--enable-static=no \
+		--enable-min-macro \
+		--with-privsep-user=lldpd \
+		--with-privsep-group=lldpd \
+		--with-privsep-chroot=/var/empty \
+		--with-lldpd-ctl-socket=/var/run/$pkgname/$pkgname.socket \
+		--with-lldpd-pid-file=/var/run/$pkgname/$pkgname.pid
+	make
+}
+
+check() {
+	make check
+}
+
+package() {
+	install -d "$pkgdir"/var/empty
+	install -Dm755 "$srcdir"/$pkgname.initd "$pkgdir/etc/init.d/$pkgname"
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	make DESTDIR="$pkgdir" install
+}
+sha512sums="
+10852263aeda51f5b875096bd62ff5c006ce044d965deacb04538ac94ed6fc9d0ff43b672cb275d0963f5e5330fe784baad6a27e0f5b6c072d7d229b6e834c70  lldpd-qnx-1.0.22_p3.tar.gz
+a2940e284f418cd4cf87225397878d2cda20a27a74100a3475f4d3e41ec0bf67a5629ded066f4f57e2f5e9749f6e570a7710f6f27d3ca21b95b39c2055f286c4  lldpd.initd
+"
