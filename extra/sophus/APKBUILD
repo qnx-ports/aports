@@ -28,15 +28,6 @@ source="$pkgname-$pkgver.tar.gz::https://github.com/strasdat/Sophus/archive/refs
 	003-no-toplevel-py-typed.patch
 	"
 builddir="$srcdir/Sophus-$pkgver"
-# Limit build and test parallelism to 2 jobs to reduce memory consumption:
-# compiling the Eigen/Ceres template code in parallel used most of the RAM of
-# an 8 GB target (free memory fell to about 350 MB at 4 jobs on a Raspberry Pi).
-# abuild derives these variables from JOBS before it reads the APKBUILD, so all
-# four have to be set here.
-JOBS=2
-MAKEFLAGS=-j2
-CMAKE_BUILD_PARALLEL_LEVEL=2
-CTEST_PARALLEL_LEVEL=2
 
 build() {
 	cmake -B build -G Ninja \
