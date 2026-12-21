@@ -1,0 +1,23 @@
+Do not install py.typed at the top of site-packages
+
+---
+--- a/setup.py
++++ b/setup.py
+@@ -120,17 +120,12 @@
+         # copy stubs files from sophus_pybind-stubs to lib folder to be installed
+         subprocess.run(
+             f"cp sophus_pybind-stubs/*.pyi {self.build_lib}",
+             shell=True,
+             check=True,
+         )
+-        subprocess.run(
+-            f"cp sophus_pybind-stubs/*.typed {self.build_lib}",
+-            shell=True,
+-            check=True,
+-        )
+         # copy .so file to lib
+         subprocess.run(
+             f"cp {self.build_temp}/*.so {self.build_lib}/",
+             shell=True,
+             check=True,
+         )
