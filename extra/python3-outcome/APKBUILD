@@ -1,6 +1,6 @@
 # Alpine-Contributor: Bart Ribbers <bribbers@disroot.org>
 # Alpine-Maintainer: Bart Ribbers <bribbers@disroot.org>
-# Maintainer: Ethan Leir <eleir@qnx.com>
+# Maintainer: Harun Mwondi <hmwondi@qnx.com>
 pkgname=python3-outcome
 pkgver=1.3.0
 pkgrel=0
