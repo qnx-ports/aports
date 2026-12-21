@@ -11,7 +11,7 @@ license="BSD-3-Clause"
 depends="libcrypto3 libssl3 qnx-io-sock"
 makedepends="openssl-dev>3 qnx-io-sock-dev"
 subpackages="$pkgname-ssl $pkgname-dev"
-source="$pkgname-$pkgver-99.tar.gz::https://github.com/redis/hiredis/archive/v$pkgver.tar.gz"
+source="$pkgname-$pkgver.tar.gz::https://github.com/redis/hiredis/archive/v$pkgver.tar.gz"
 options="!check" # We don't have a redis port, so we can't test
 
 build() {
@@ -28,5 +28,5 @@ ssl() {
 }
 
 sha512sums="
-3322b676c7edcfa8c0cef4389b380f86a8870824bb13ccc068ef887fceb9b9f33c767ce5e1b957862126a12ea93c652d4c12e9170ca3e59d25740a5f428c753f  hiredis-1.5.1-99.tar.gz
+3322b676c7edcfa8c0cef4389b380f86a8870824bb13ccc068ef887fceb9b9f33c767ce5e1b957862126a12ea93c652d4c12e9170ca3e59d25740a5f428c753f  hiredis-1.5.1.tar.gz
 "
