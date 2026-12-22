@@ -13,6 +13,7 @@ makedepends="
     qnx-io-sock-dev
     rust
 "
+options="net !check" # No available tests
 
 prepare() {
     default_prepare
