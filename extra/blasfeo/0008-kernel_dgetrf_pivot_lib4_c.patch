@@ -1,0 +1,17 @@
+--- a/kernel/armv8a/kernel_dgetrf_pivot_lib4.c
++++ b/kernel/armv8a/kernel_dgetrf_pivot_lib4.c
+@@ -37,10 +37,10 @@
+ #include <stdio.h>
+ 
+ 
+-#include "../../include/blasfeo_target.h"
+-#include "../../include/blasfeo_common.h"
+-#include "../../include/blasfeo_d_aux.h"
+-#include "../../include/blasfeo_d_kernel.h"
++#include "blasfeo_target.h"
++#include "blasfeo_common.h"
++#include "blasfeo_d_aux.h"
++#include "blasfeo_d_kernel.h"
+ 
+ 
+ 

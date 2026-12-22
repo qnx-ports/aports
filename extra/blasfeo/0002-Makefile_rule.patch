@@ -9,3 +9,12 @@
      OS = LINUX
  endif
  ifeq ($(UNAME_S), Darwin)
+@@ -474,7 +474,7 @@
+ CFLAGS += -DPRINT_NAME
+ endif
+ 
+-ifeq ($(OS), LINUX)
++ifneq ($(filter LINUX QNX,$(OS)),)
+ CFLAGS  += -DOS_LINUX
+ ASFLAGS += -DOS_LINUX
+ endif

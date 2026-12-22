@@ -1,0 +1,11 @@
+--- a/Makefile
++++ b/Makefile
+@@ -1427,7 +1427,7 @@
+ 	echo "#define FORTRAN_BLAS_API" >> ./include/blasfeo_target.h
+ 	echo "#endif"                   >> ./include/blasfeo_target.h
+ endif
+-ifeq ($(OS), LINUX)
++ifneq ($(filter LINUX QNX,$(OS)),)
+ 	echo "#ifndef OS_LINUX" >> ./include/blasfeo_target.h
+ 	echo "#define OS_LINUX" >> ./include/blasfeo_target.h
+ 	echo "#endif"           >> ./include/blasfeo_target.h
