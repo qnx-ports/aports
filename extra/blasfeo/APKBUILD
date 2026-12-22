@@ -30,6 +30,7 @@ build() {
         -DTARGET=GENERIC
 
     cmake --build build
+    install -Dm644 LICENSE.txt "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
 }
 
 package() {
