@@ -1,6 +1,6 @@
 # Maintainer: Deep Chordia <dchordia@qnx.com>
 pkgname=openvino
-pkgver=2026.1.2
+pkgver=2026.1.2_p0
 pkgrel=0
 pkgdesc="OpenVINO toolkit for QNX"
 url="https://github.com/qnx-ports/openvino"
@@ -8,9 +8,9 @@ arch="all"
 license="Apache-2.0"
 _kleidiai_commit="7d82645ca2f3c3d58a5c0b1a96905e53916c8ff8"
 _libxsmm_commit="13df674c4b73a1b84f6456de8595903ebfbb43e0"
-_mlas_branch="qnx-openvino-2026.1.2-d1bc25ec4660cddd87804fcf03b2411b5dfb2e94"
-_onednn_cpu_branch="qnx-openvino-2026.1.2-6b6492b1ea9ef5ca9ff3c5c59ed71dcca683a446"
-_onednn_gpu_branch="qnx-openvino-2026.1.2-470e87eb07bdc805937a9f6d45d5c3a0fe4d27e7"
+_mlas_commit="c77eb1715665d201714bb69c5b662744af93b51f"
+_onednn_cpu_commit="1317aa45cae85d6f6f805adab243739b120d586c"
+_onednn_gpu_commit="c1599bae05ef73b51736ee1f12730dec0e3b1a45"
 _gflags_commit="e171aa2d15ed9eb17054558e0b3a6a413bb01067"
 _gtest_commit="99760ac1776430f3df65947992bf4e8ebc0d7660"
 _ittapi_commit="ca45fef1a12cef3316e6ff362a4d36571270e392"
@@ -27,9 +27,7 @@ depends="
     flatbuffers
     onetbb
     onnx
-    nlohmann-json
     openmp
-    python3
 "
 depends_dev="
     libc++-dev
@@ -39,9 +37,6 @@ depends_dev="
     flatbuffers-dev
     onetbb-dev
     onnx-dev
-    openmp-dev
-    python3-dev
-    python3-pybind11-dev
 "
 if [ "$CARCH" = "aarch64" ]; then
     depends="$depends computelibrary"
@@ -55,9 +50,13 @@ makedepends="
     cmake
     ninja
     nlohmann-json
+    openmp-dev
+    python3-dev
+    python3-pybind11-dev
     python3-setuptools
     python3-wheel
     python3-pybind11
+    python3-installer
 "
 subpackages="
     $pkgname-tools
@@ -65,12 +64,12 @@ subpackages="
     $pkgname-dev
 "
 source="
-    $pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/openvino/archive/refs/heads/qnx-$pkgver.tar.gz
+    $pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/openvino/archive/refs/tags/qnx-$pkgver.tar.gz
     kleidiai-$_kleidiai_commit.tar.gz::https://github.com/ARM-software/kleidiai/archive/$_kleidiai_commit.tar.gz
     libxsmm-$_libxsmm_commit.tar.gz::https://github.com/hfp/libxsmm/archive/$_libxsmm_commit.tar.gz
-    mlas-$_mlas_branch.tar.gz::https://github.com/qnx-ports/mlas/archive/refs/heads/$_mlas_branch.tar.gz
-    onednn_cpu-$_onednn_cpu_branch.tar.gz::https://github.com/qnx-ports/intel-oneDNN/archive/refs/heads/$_onednn_cpu_branch.tar.gz
-    onednn_gpu-$_onednn_gpu_branch.tar.gz::https://github.com/qnx-ports/oneDNN/archive/refs/heads/$_onednn_gpu_branch.tar.gz
+    mlas-$_mlas_commit.tar.gz::https://github.com/qnx-ports/mlas/archive/$_mlas_commit.tar.gz
+    onednn_cpu-$_onednn_cpu_commit.tar.gz::https://github.com/qnx-ports/intel-oneDNN/archive/$_onednn_cpu_commit.tar.gz
+    onednn_gpu-$_onednn_gpu_commit.tar.gz::https://github.com/qnx-ports/oneDNN/archive/$_onednn_gpu_commit.tar.gz
     gflags-$_gflags_commit.tar.gz::https://github.com/gflags/gflags/archive/$_gflags_commit.tar.gz
     gtest-$_gtest_commit.tar.gz::https://github.com/google/googletest/archive/$_gtest_commit.tar.gz
     ittapi-$_ittapi_commit.tar.gz::https://github.com/intel/ittapi/archive/$_ittapi_commit.tar.gz
@@ -81,15 +80,14 @@ source="
     level_zero-$_level_zero_commit.tar.gz::https://github.com/oneapi-src/level-zero/archive/$_level_zero_commit.tar.gz
 "
 builddir="$srcdir/$pkgname-qnx-$pkgver"
-options="!tracedeps"
 
 prepare() {
     default_prepare
     rm -rf src/plugins/intel_cpu/thirdparty/kleidiai && mv "$srcdir"/kleidiai-$_kleidiai_commit src/plugins/intel_cpu/thirdparty/kleidiai
     rm -rf src/plugins/intel_cpu/thirdparty/libxsmm && mv "$srcdir"/libxsmm-$_libxsmm_commit src/plugins/intel_cpu/thirdparty/libxsmm
-    rm -rf src/plugins/intel_cpu/thirdparty/mlas && mv "$srcdir"/mlas-$_mlas_branch src/plugins/intel_cpu/thirdparty/mlas
-    rm -rf src/plugins/intel_cpu/thirdparty/onednn && mv "$srcdir"/intel-oneDNN-$_onednn_cpu_branch src/plugins/intel_cpu/thirdparty/onednn
-    rm -rf src/plugins/intel_gpu/thirdparty/onednn_gpu && mv "$srcdir"/oneDNN-$_onednn_gpu_branch src/plugins/intel_gpu/thirdparty/onednn_gpu
+    rm -rf src/plugins/intel_cpu/thirdparty/mlas && mv "$srcdir"/mlas-$_mlas_commit src/plugins/intel_cpu/thirdparty/mlas
+    rm -rf src/plugins/intel_cpu/thirdparty/onednn && mv "$srcdir"/intel-oneDNN-$_onednn_cpu_commit src/plugins/intel_cpu/thirdparty/onednn
+    rm -rf src/plugins/intel_gpu/thirdparty/onednn_gpu && mv "$srcdir"/oneDNN-$_onednn_gpu_commit src/plugins/intel_gpu/thirdparty/onednn_gpu
     rm -rf thirdparty/gflags/gflags && mv "$srcdir"/gflags-$_gflags_commit thirdparty/gflags/gflags
     rm -rf thirdparty/gtest/gtest && mv "$srcdir"/googletest-$_gtest_commit thirdparty/gtest/gtest
     rm -rf thirdparty/ittapi/ittapi && mv "$srcdir"/ittapi-$_ittapi_commit thirdparty/ittapi/ittapi
@@ -108,6 +106,7 @@ build() {
 
     export CMAKE_ARGS="-DQNX=1"
 
+    # _FORTIFY_SOURCE checks trip false positives in bundled oneDNN/xbyak JIT code
     cmake -B build -G Ninja \
         -DCMAKE_C_FLAGS="$CFLAGS -U_FORTIFY_SOURCE" \
         -DCMAKE_CXX_FLAGS="$CXXFLAGS -U_FORTIFY_SOURCE" \
@@ -136,6 +135,8 @@ build() {
 }
 
 check() {
+    # vectorized: needs AVX-512 (SIGILL on CI hardware)
+    # gpu: no Intel OpenCL GPU driver/iGPU passthrough on QNX
     ctest --test-dir build -R "^ov_.*_unit_tests_.*" -E "gpu|vectorized"
 }
 
@@ -148,22 +149,19 @@ package() {
     mv "$pkgdir"/usr/runtime/lib/*/* "$pkgdir"/usr/lib/
     mv "$pkgdir"/usr/runtime/cmake/* "$pkgdir"/usr/lib/cmake/
 
-    rm -rf "$pkgdir"/usr/licenses
+    mkdir -p "$pkgdir"/usr/share/licenses
+    mv "$pkgdir"/usr/licenses "$pkgdir"/usr/share/licenses/$pkgname
     rm -rf "$pkgdir"/usr/runtime
     rm -rf "$pkgdir"/usr/python
     rm -rf "$pkgdir"/usr/samples
     rm -f "$pkgdir"/usr/setupvars.sh
 
-    python3 -m pip install \
-        --prefix=/usr \
-        --root="$pkgdir" \
-        --no-deps \
-        build/wheels/openvino*.whl
+    python3 -m installer -d "$pkgdir" build/wheels/openvino*.whl
 }
 
 python3_openvino() {
     pkgdesc="Python 3 bindings for OpenVINO"
-    depends="$pkgname python3"
+    depends="$pkgname=$pkgver-r$pkgrel python3"
 
     mkdir -p "$subpkgdir"/usr/lib
     mv "$pkgdir"/usr/lib/python3* "$subpkgdir"/usr/lib/
@@ -171,19 +169,19 @@ python3_openvino() {
 
 tools() {
     pkgdesc="OpenVINO benchmarking and conversion tools"
-    depends="$pkgname"
+    depends="$pkgname=$pkgver-r$pkgrel"
 
     mkdir -p "$subpkgdir"/usr
     mv "$pkgdir"/usr/bin "$subpkgdir"/usr/
 }
 
 sha512sums="
-d884118fc24087703798584f66d762bd35fabfedca3f456224eb39a527760620ecd5d6d66032bc28893f8745db07adff5f4fd9c095dec1a902655c4978c3553f  openvino-2026.1.2.tar.gz
+899e9ee77ba419030958515102f770311097d5c87e02199ebbde2f955962e69937153acf1d14a5083ae3f02340a45bf34af09fc99ac5cece0e0d5e7ddeba2061  openvino-2026.1.2_p0.tar.gz
 09cdea7a219be8a23a2991ba88219c27573d10a1aaae2c78771d1a9ad6b040c0d9a342443c05a30c1226d51bfd15c8aad500ccd8fce840dc8fb5290ffdcae8d4  kleidiai-7d82645ca2f3c3d58a5c0b1a96905e53916c8ff8.tar.gz
 793afd3897e456e1cea6513ab65c31c5f0508ba4372253f191be18025abe20ae205640e45b3e9a1a2a559b5b6f818299d78b2b2d539d934bc3d370eca425527a  libxsmm-13df674c4b73a1b84f6456de8595903ebfbb43e0.tar.gz
-316e4272b57443ac5f8f8761aedd068c75e246d00b33f03820fa030e6bffcabe5ce35c295b6197b7823632fb0868d70d45e20142085105baac96a7ea79d81bba  mlas-qnx-openvino-2026.1.2-d1bc25ec4660cddd87804fcf03b2411b5dfb2e94.tar.gz
-0924851206c9cf673226a05db319101563f712076a25d2cc1ba608030df1d08793da627ed41f46bb3bd22d1162acbfa3d8b00e9fbb6497ac3e1d6c29d6f7e9c7  onednn_cpu-qnx-openvino-2026.1.2-6b6492b1ea9ef5ca9ff3c5c59ed71dcca683a446.tar.gz
-387ed0e307ccdb61b9efe1c8540deaced849fd6e261d56daab56e4140885ec9a42c5433c3b950656d0f78fc07dedcb1bb73fbc351ade329f3138c853732a0349  onednn_gpu-qnx-openvino-2026.1.2-470e87eb07bdc805937a9f6d45d5c3a0fe4d27e7.tar.gz
+399ff0acd2b110107655266ea5117bf85a97e8ac645e9af52b5c7c72cf11da06790eb80da0bacba06e3c6e77a6ec3f59bb9a6b1bd917941b1cc5d05a7e5543bf  mlas-c77eb1715665d201714bb69c5b662744af93b51f.tar.gz
+35b526b04b3a877f9978522a291de6ee581918db9d4fadf3c4f22aaaf6f3ca570a6de2917f7b38f15c12ff367e2bebbb4fd53eeb92a0836deff14455c135afc4  onednn_cpu-1317aa45cae85d6f6f805adab243739b120d586c.tar.gz
+2bca795b51da3c1be601a4ee83e35c15faf126594838ae63021a985121590afa60eb9a64ba6408ca77c7e641f72a81bc4591ae0039cf1881733c7548a7d94bd8  onednn_gpu-c1599bae05ef73b51736ee1f12730dec0e3b1a45.tar.gz
 4f0a6bd1d3f2d41345d0203eaaac7d68c606b4f8206a46d615393778bb6f7fae575231d82d47d170d067b52af851646c4cb869b848dc5bb9397f1c357590b08c  gflags-e171aa2d15ed9eb17054558e0b3a6a413bb01067.tar.gz
 f762bec23cf47ac27b9661663ff0df4a5da98597bd1cd4d445908c4da6bdd9900e19452daae24d2dd55a6241775257d921bf7bc38d3b9e361d0405b214d918fe  gtest-99760ac1776430f3df65947992bf4e8ebc0d7660.tar.gz
 d1af8be98e03123b96bf1cebafe50527d0c673aa5fd6fa9921a3589b2ede827f646c81abacc4fe643a1445ae21f190109044a8be53304149b2d2820460e4a05e  ittapi-ca45fef1a12cef3316e6ff362a4d36571270e392.tar.gz
