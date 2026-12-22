@@ -1,25 +1,37 @@
 # Maintainer: Terence Ang <taang@qnx.com>
 pkgname=daqp
-pkgver=0.10.0
+pkgver=0.11.1_git20261117
+_daqp_commit=ce436f77d5ebcc6cb415cc00c372c3ac87a1c529
 pkgrel=0
 pkgdesc="A dual active-set algorithm for convex quadratic programming"
 url="https://github.com/darnstrom/daqp"
 arch="all"
 license="MIT"
+depends="
+    blasfeo
+    qnx-io-sock
+    qnx-fd-notify
+"
 makedepends="
     cmake
     ninja
+    qnx-io-sock-dev
+    qnx-fd-notify-dev
+    python3-gpep517
+    python3-installer
     python3-pip
     python3-dev
     cython
     libc++-dev
+    blasfeo-dev
 "
 subpackages="
     python3-$pkgname:py3
     $pkgname-static
     $pkgname-dev
 "
-source="$pkgname-$pkgver.tar.gz::https://github.com/darnstrom/daqp/archive/refs/tags/v$pkgver.tar.gz"
+source="$pkgname-$_daqp_commit.tar.gz::https://github.com/darnstrom/daqp/archive/$_daqp_commit.tar.gz"
+builddir="$srcdir/$pkgname-$_daqp_commit"
 
 prepare() {
     default_prepare
@@ -41,22 +53,22 @@ build() {
         -DEIGEN=OFF \
         -DPYTHON=ON \
         -DJULIA=OFF \
+        -DDAQP_MULTISTAGE=ON \
         -DMATLAB=OFF
 
     cmake --build build
+
+    cd "$builddir/interfaces/daqp-python"
+    gpep517 build-wheel \
+       --wheel-dir .dist \
+       --output-fd 3 3>&1 >&2
 }
 
 package() {
     DESTDIR="$pkgdir" cmake --install build
 
     cd "$builddir/interfaces/daqp-python"
-
-    python3 -m pip install \
-        --no-deps \
-        --no-build-isolation \
-        --root="$pkgdir" \
-        --prefix=/usr \
-        .
+    python3 -m installer -d "$pkgdir" "$builddir"/interfaces/daqp-python/.dist/*.whl
 }
 
 py3() {
@@ -65,6 +77,15 @@ py3() {
     amove usr/lib/python*/site-packages
 }
 
+dev() {
+    default_dev
+    depends="
+        $depends
+        $pkgname=$pkgver-r$pkgrel
+        $pkgname-static=$pkgver-r$pkgrel
+    "
+}
+
 sha512sums="
-c6a648cff2d669d95e00fee192955be6b141baafa3c1230fd37d151f64baf53a0c2f4866ef08c870996475dae546c710986def51d53cbf0a484f9f0849d8f4b1  daqp-0.10.0.tar.gz
+3bad1a78dd69d3ec6a0c36219f5393cad08e0f59e5ac90cd740b4d734e68d9fedc7651f9d1e962e1f801b75986a1980ad797d9dafe7ecf0cca15b652457bee58  daqp-ce436f77d5ebcc6cb415cc00c372c3ac87a1c529.tar.gz
 "
