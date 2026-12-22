@@ -18,7 +18,15 @@
  set(C_FLAGS_BLAS_BLIS     "-DEXTERNAL_BLAS_BLIS -std=gnu99 -I/opt/blis/include/blis")
  set(C_FLAGS_BLAS_NETLIB   "-DEXTERNAL_BLAS_NETLIB -I/opt/netlib/include")
  set(C_FLAGS_BLAS_MKL      "-DEXTERNAL_BLAS_MKL -std=c99 -m64 -DMKL_DIRECT_CALL_SEQ -I/opt/intel/mkl/include")
-@@ -1471,7 +1471,7 @@
+@@ -806,6 +806,7 @@
+ 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_ddot_lib.c
+ 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_daxpy_lib.c
+ 	${PROJECT_SOURCE_DIR}/kernel/avx/kernel_d_aux_lib.S
++	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_sgemv_4_lib.c
+ 	)
+
+ file(GLOB KERNEL_SP_SRC
+@@ -1471,7 +1472,7 @@
  # XXX hard encode link to external blas installation
  # TODO use find BLAS instead !!!
  if(${EXTERNAL_BLAS} MATCHES OPENBLAS)

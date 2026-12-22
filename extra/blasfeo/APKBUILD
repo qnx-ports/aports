@@ -31,6 +31,7 @@ build() {
 	return 1
 	fi
 
+	LDFLAGS="$LDFLAGS -Wl,--no-undefined" \
 	cmake -B build -S . \
 		-DCMAKE_INSTALL_PREFIX=/usr \
 		-DBLASFEO_HEADERS_INSTALLATION_DIRECTORY=include/blasfeo \
