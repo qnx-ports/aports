@@ -1,0 +1,53 @@
+# Alpine-Maintainer: Bart Ribbers <bribbers@disroot.org>
+# Maintainer: Felix Lionardo <flionardo@qnx.com>
+pkgname=qt5-quickcontrols
+_pkgname=qt5-qtquickcontrols
+pkgver=5.15.18_git20250330
+pkgrel=0
+_module="${_pkgname#qt5-}"
+_pkgver=0c3c18bf8bdac1ef1afdb8aade903edb5c2bc041
+_fullname=$_module-$_pkgver
+pkgdesc="Qt5 - module with set of QtQuick controls"
+url="https://www.qt.io/developers/"
+arch="all"
+license="LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only WITH Qt-GPL-exception-1.0"
+depends="qt5-base qt5-declarative"
+makedepends="
+	qt5-base-dev
+	qt5-declarative-dev
+	"
+source="https://dev.alpinelinux.org/archive/qt/$_fullname.tar.xz"
+builddir="$srcdir/$_fullname"
+
+prepare() {
+	default_prepare
+
+	# We need to make the build system think we're running in a git repository
+	# so it correctly symlinks during the build
+	mkdir .git
+}
+
+build() {
+	qmake-qt5
+	make
+}
+
+check() {
+	make check
+}
+
+package() {
+	make INSTALL_ROOT="$pkgdir" install
+
+	# Drop QMAKE_PRL_BUILD_DIR because reference the build dir
+	find "$pkgdir/usr/lib" -type f -name '*.prl' \
+		-exec sed -i -e '/^QMAKE_PRL_BUILD_DIR/d' {} \;
+
+	install -d "$pkgdir"/usr/share/licenses
+	ln -s qt5-base "$pkgdir"/usr/share/licenses/$pkgname
+}
+
+sha512sums="
+393ffd2fcc924542c49a3173204bd8d77daf08ba905c67250c8d2b9a51eb895239a31898d6d189ee067bdf99a9ffb1d66c86d2e4d865cde4b4ea85dc7e1e1a68  qtquickcontrols-0c3c18bf8bdac1ef1afdb8aade903edb5c2bc041.tar.xz
+"
+
