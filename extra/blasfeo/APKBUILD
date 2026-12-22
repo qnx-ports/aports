@@ -24,6 +24,7 @@ builddir="$srcdir/$pkgname-$_commit"
 build() {
     cmake -B build -S . \
         -DCMAKE_INSTALL_PREFIX=/usr \
+        -DBLASFEO_HEADERS_INSTALLATION_DIRECTORY=include/blasfeo \
         -DCMAKE_INSTALL_DATAROOTDIR=lib \
         -DBUILD_SHARED_LIBS=ON \
         -DEXTERNAL_BLAS=OPENBLAS \
