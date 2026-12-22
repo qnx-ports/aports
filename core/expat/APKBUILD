@@ -1,5 +1,7 @@
+# Alpine-Maintainer: Carlo Landmeter <clandmeter@alpinelinux.org>
+# Maintainer: Deep Chordia <dchordia@qnx.com>
 pkgname=expat
-pkgver=2.7.3
+pkgver=2.11.0
 _tagver=R_${pkgver//./_}
 pkgrel=0
 pkgdesc="XML Parser library written in C"
@@ -22,7 +24,8 @@ build() {
         --host=$CHOST \
         --prefix=/usr \
         --mandir=/usr/share/man \
-        --enable-static
+        --enable-static \
+        --with-dev-urandom # no getrandom/getentropy/arc4random; use /dev/urandom
     make
 }
 
@@ -35,5 +38,5 @@ package() {
 }
 
 sha512sums="
-92dd8a31a88ca73d5d8890be40c231ec037d8d13f6059a88bcf7bfaaa77c1c94dc2874f2dae508c0d077a3798bc006cfe9d7d0a918e08a67149d332c7fce4d23  expat-2.7.3.tar.bz2
+0c8b4d8061e3aa43f8b6c05886d75eb95822090542998455d74d7cfb8874f5af128b6ac9c342b958a7182f518eea268976d0dd87bc092ba3d33d197006e4030d  expat-2.11.0.tar.bz2
 "
