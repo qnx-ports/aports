@@ -38,20 +38,6 @@ package() {
     DESTDIR="$pkgdir" cmake --install build
 }
 
-something() {
-    mv "$pkgdir"/usr/include/ "$pkgdir"/usr/include.tmp
-    mkdir -p "$pkgdir/usr/include/hpipm"
-    mv "$pkgdir"/usr/include.tmp "$pkgdir"/usr/include/hpipm
-    mv "$pkgdir"/usr/include/hpipm/include.tmp "$pkgdir"/usr/include/hpipm/include
-
-    header_list=$(find "$pkgdir"/usr/include/hpipm/include -type f)
-    cd "$pkgdir"/usr/include
-    for i in $header_list; do
-       file_name=$(basename $i)
-       ln -sf /usr/include/hpipm/include/$file_name $file_name
-    done
-}
-
 dev() {
     default_dev
     depends="
