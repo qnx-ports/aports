@@ -33,7 +33,7 @@ _ver=${_a}${_b}${_c}$_d
 # these variables depend on _ver being set
 builddir="$srcdir/$pkgname-autoconf-$_ver"
 source="https://www.sqlite.org/2026/sqlite-autoconf-$_ver.tar.gz
-        $pkgname-$_ver-LICENSE.md::https://www.sqlite.org/src/raw?name=LICENSE.md&ci=version-$pkgver
+        https://www.sqlite.org/2026/sqlite-src-$_ver.zip
         "
 options="!check" # no tests included
 
@@ -91,11 +91,11 @@ check() {
 package() {
         make DESTDIR="$pkgdir" install
 
-        install -Dvm644 "$srcdir"/$pkgname-$_ver-LICENSE.md \
+        install -Dvm644 "$srcdir"/$pkgname-src-$_ver/LICENSE.md \
                 "$pkgdir"/usr/share/licenses/$pkgname/LICENSE.md
 }
 
 sha512sums="
 442141e24bd3b0eac045c876faaefede5033b2e8517aaf3bc66e57cf0b391c3688c891dd27756040a738892d759500a5f2effca45ed84c768ca0f768d4249867  sqlite-autoconf-3550000.tar.gz
-4fc0949981721bba4e39632b0dacfbf47a0730b7908dd7e1a2f3c6f34b1f3fc72b6b68464b050f01f9eba0bdf61eb3767de9a6067e6b644be46f74684312c8a0  sqlite-3550000-LICENSE.md
+baa5202363cce1f38c90f9671487191c173e95e3dd0bcf2dacb5238cf1bc031d1846d9ad6a80f368dddbd06bf61ee7f409e284cd63fdc368d402a27145f50bf9  sqlite-src-3550000.zip
 "
