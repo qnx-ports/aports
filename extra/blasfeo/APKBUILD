@@ -27,6 +27,7 @@ build() {
         -DCMAKE_INSTALL_DATAROOTDIR=lib \
         -DBUILD_SHARED_LIBS=ON \
         -DEXTERNAL_BLAS=OPENBLAS \
+        -DCMAKE_BUILD_TYPE=Release \
         -DTARGET=GENERIC
 
     cmake --build build
