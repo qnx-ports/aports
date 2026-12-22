@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Arthur Clark <mydevstuff@mail.com>
+Date: Fri, 4 Sep 2026 18:10:00 +0000
+Subject: [PATCH 37/37] QNX: skip orcus's boost library autodetection
+
+With --with-system-boost, liborcus 0.20's configure runs AX_BOOST_SYSTEM,
+which fails on QNX: Boost 1.91 ships boost_system header-only (no
+libboost_system to link) and the QNX grep rejects the boost.m4 probe regex
+("bad regex '^ *+'"). Pass the boost_cv_lib_* cache variables unconditionally
+so the checks are skipped -- matching the bundled-boost branch already here,
+and upstream, which dropped orcus's boost_system dependency after this release.
+
+Change-Id: I0000000000000000000000000000000000000037
+---
+ external/liborcus/ExternalProject_liborcus.mk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/external/liborcus/ExternalProject_liborcus.mk b/external/liborcus/ExternalProject_liborcus.mk
+--- a/external/liborcus/ExternalProject_liborcus.mk
++++ b/external/liborcus/ExternalProject_liborcus.mk
+@@ -110,6 +110,7 @@
+ 				boost_cv_lib_system=yes \
+ 				boost_cv_lib_filesystem=yes \
+ 			) \
++			boost_cv_lib_iostreams=yes boost_cv_lib_system=yes boost_cv_lib_filesystem=yes \
+ 			$(gb_CONFIGURE_PLATFORMS) \
+ 		&& $(if $(verbose),V=1) \
+ 		   $(MAKE) \
+--
+2.51.0
