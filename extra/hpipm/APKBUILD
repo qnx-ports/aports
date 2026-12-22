@@ -31,7 +31,7 @@ build() {
         -DTARGET=GENERIC \
         -DBLASFEO_PATH=/usr
 
-    cmake --build build -j"$nproc"
+    cmake --build build
 }
 
 package() {
