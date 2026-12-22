@@ -11,69 +11,69 @@ makedepends="cmake openblas-dev"
 checkdepends="python3-jinja2 openblas-dev"
 subpackages="$pkgname-dev"
 source="
-    $pkgname-$_commit.tar.gz::https://github.com/giaf/blasfeo/archive/$_commit.tar.gz
-    0001-CMakeLists_txt.patch
-    0002-Makefile_rule.patch
-    0003-Makefile_external_blas.patch
-    0004-testset_json.patch
-    0005-Fix-dgetrf-with-K_MAX_STACK-0.patch
-    0006-fix-m1-n1-order-in-dtrmm_nn_rl_4x4_tran_vs_lib4c4c.patch
+	$pkgname-$_commit.tar.gz::https://github.com/giaf/blasfeo/archive/$_commit.tar.gz
+	0001-CMakeLists_txt.patch
+	0002-Makefile_rule.patch
+	0003-Makefile_external_blas.patch
+	0004-testset_json.patch
+	0005-Fix-dgetrf-with-K_MAX_STACK-0.patch
+	0006-fix-m1-n1-order-in-dtrmm_nn_rl_4x4_tran_vs_lib4c4c.patch
 "
 builddir="$srcdir/$pkgname-$_commit"
 
 build() {
-    cmake -B build -S . \
-        -DCMAKE_INSTALL_PREFIX=/usr \
-        -DBLASFEO_HEADERS_INSTALLATION_DIRECTORY=include/blasfeo \
-        -DCMAKE_INSTALL_DATAROOTDIR=lib \
-        -DBUILD_SHARED_LIBS=ON \
-        -DEXTERNAL_BLAS=OPENBLAS \
-        -DCMAKE_BUILD_TYPE=Release \
-        -DTARGET=GENERIC
+	cmake -B build -S . \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DBLASFEO_HEADERS_INSTALLATION_DIRECTORY=include/blasfeo \
+		-DCMAKE_INSTALL_DATAROOTDIR=lib \
+		-DBUILD_SHARED_LIBS=ON \
+		-DEXTERNAL_BLAS=OPENBLAS \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DTARGET=GENERIC
 
-    cmake --build build
-    install -Dm644 LICENSE.txt "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+	cmake --build build
+	install -Dm644 LICENSE.txt "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
 }
 
 package() {
-    DESTDIR="$pkgdir" cmake --install build
+	DESTDIR="$pkgdir" cmake --install build
 }
 
 check() {
-    if [ "$CARCH" = "x86_64" ]; then
-        test_arch=amd64
-    elif [ "$CARCH" = "aarch64" ]; then
-        test_arch=arm64
-    else
-        echo "Incorrect architecture"
+	if [ "$CARCH" = "x86_64" ]; then
+		test_arch=amd64
+	elif [ "$CARCH" = "aarch64" ]; then
+		test_arch=arm64
+	else
+		echo "Incorrect architecture"
 	return 1
-    fi
+	fi
 
-    cd tests
-    passed=""
-    failed=""
-    json_list=$(find . -type f -name "testset_ci_*$test_arch*.json")
-    for test in $json_list; do
-        python tester.py "$test" && {
-            passed="$passed $test"
-        } || {
-            failed="$failed $test"
-            true
-        }
-    done
+	cd tests
+	passed=""
+	failed=""
+	json_list=$(find . -type f -name "testset_ci_*$test_arch*.json")
+	for test in $json_list; do
+		python tester.py "$test" && {
+			passed="$passed $test"
+		} || {
+			failed="$failed $test"
+			true
+		}
+	done
 
-    echo "Test summary:"
-    for i in $passed; do
-        echo "PASSED: $i"
-    done
+	echo "Test summary:"
+	for i in $passed; do
+		echo "PASSED: $i"
+	done
 
-    for i in $failed; do
-        echo "FAILED: $i"
-    done
+	for i in $failed; do
+		echo "FAILED: $i"
+	done
 
-    if [ -n "$failed" ]; then
-        return 1
-    fi
+	if [ -n "$failed" ]; then
+		return 1
+	fi
 }
 
 sha512sums="
