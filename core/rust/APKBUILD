@@ -49,15 +49,6 @@ package() {
     rm -v "$pkgdir"/usr/lib/rustlib/manifest-*
 }
 
-src() {
-    pkgdesc="$pkgdesc (source code)"
-    license="($license) AND OFL-1.1 AND GPL-3.0-or-later AND GPL-3.0-with-GCC-exception AND CC-BY-SA-3.0 AND LGPL-3.0"
-    url="https://github.com/rust-lang/rust/tree/$pkgver"
-    depends="$pkgname=$pkgver-r$pkgrel"
-
-    amove usr/lib/rustlib/src
-}
-
 rustfmt() {
     pkgdesc="Rust Code Formatter"
     license="Apache-2.0 OR MIT"
