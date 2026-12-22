@@ -13,8 +13,8 @@ arch="all"
 license="LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only WITH Qt-GPL-exception-1.0"
 depends="qt5-base qt5-declarative"
 makedepends="
-	qt5-qtbase-dev
-	qt5-qtdeclarative-dev
+	qt5-base-dev
+	qt5-declarative-dev
 	"
 source="https://dev.alpinelinux.org/archive/qt/$_fullname.tar.xz"
 builddir="$srcdir/$_fullname"
