@@ -74,6 +74,10 @@ check() {
     for i in $failed; do
         echo "FAILED: $i"
     done
+
+    if [ -n "$failed" ]; then
+        return 1
+    fi
 }
 
 
