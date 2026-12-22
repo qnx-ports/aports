@@ -29,7 +29,8 @@ build() {
         -DBUILD_SHARED_LIBS=ON \
         -DHPIPM_TESTING=ON \
         -DTARGET=GENERIC \
-        -DBLASFEO_PATH=/usr
+        -DBLASFEO_PATH=/usr \
+        -DBLASFEO_INCLUDE_DIR=/usr/include/blasfeo
 
     cmake --build build
 }
