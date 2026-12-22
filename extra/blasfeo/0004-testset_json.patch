@@ -1,27 +1,5 @@
---- a/tests/testset_ci_blas_cm_double_amd64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blas_cm_double_amd64.json	2026-12-18 13:44:12.000000000 +0000
-@@ -15,7 +15,7 @@
-   "blasfeo_flags":{
-     "BLASFEO_REF_API": 1,
-     "BLAS_API": 1,
--    "EXTERNAL_BLAS": "SYSTEM"
-+    "EXTERNAL_BLAS": "OPENBLAS"
-   },
-   "precisions": [
-     "double"
---- a/tests/testset_ci_blas_cm_double_arm64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blas_cm_double_arm64.json	2026-12-18 13:44:12.000000000 +0000
-@@ -15,7 +15,7 @@
-   "blasfeo_flags":{
-     "BLASFEO_REF_API": 1,
-     "BLAS_API": 1,
--    "EXTERNAL_BLAS": "SYSTEM"
-+    "EXTERNAL_BLAS": "OPENBLAS"
-   },
-   "precisions": [
-     "double"
---- a/tests/testset_ci_blas_cm_single_amd64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blas_cm_single_amd64.json	2026-12-18 13:44:12.000000000 +0000
+--- a/tests/testset_ci_blas_cm_single_amd64.json
++++ b/tests/testset_ci_blas_cm_single_amd64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -31,8 +9,17 @@
    },
    "precisions": [
      "single"
---- a/tests/testset_ci_blas_cm_single_arm64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blas_cm_single_arm64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blas_cm_single_arm64.json
++++ b/tests/testset_ci_blas_cm_single_arm64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -42,8 +29,17 @@
    },
    "precisions": [
      "single"
---- a/tests/testset_ci_blas_pm_double_amd64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blas_pm_double_amd64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blas_pm_double_amd64.json
++++ b/tests/testset_ci_blas_pm_double_amd64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -53,8 +49,17 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_ci_blas_pm_double_arm64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blas_pm_double_arm64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blas_pm_double_arm64.json
++++ b/tests/testset_ci_blas_pm_double_arm64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -64,8 +69,17 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_ci_blas_pm_single_amd64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blas_pm_single_amd64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blas_pm_single_amd64.json
++++ b/tests/testset_ci_blas_pm_single_amd64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -75,8 +89,17 @@
    },
    "precisions": [
      "single"
---- a/tests/testset_ci_blas_pm_single_arm64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blas_pm_single_arm64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blas_pm_single_arm64.json
++++ b/tests/testset_ci_blas_pm_single_arm64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -86,8 +109,17 @@
    },
    "precisions": [
      "single"
---- a/tests/testset_ci_blasfeo_cm_double_amd64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_cm_double_amd64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blasfeo_cm_double_amd64.json
++++ b/tests/testset_ci_blasfeo_cm_double_amd64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -97,8 +129,17 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_ci_blasfeo_cm_double_amd64_packalg.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_cm_double_amd64_packalg.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blasfeo_cm_double_amd64_packalg.json
++++ b/tests/testset_ci_blasfeo_cm_double_amd64_packalg.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -108,8 +149,8 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_ci_blasfeo_cm_double_arm64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_cm_double_arm64.json	2026-12-18 13:44:12.000000000 +0000
+--- a/tests/testset_ci_blasfeo_cm_double_arm64.json
++++ b/tests/testset_ci_blasfeo_cm_double_arm64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -119,8 +160,17 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_ci_blasfeo_cm_double_arm64_packalg.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_cm_double_arm64_packalg.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blasfeo_cm_double_arm64_packalg.json
++++ b/tests/testset_ci_blasfeo_cm_double_arm64_packalg.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -130,8 +180,8 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_ci_blasfeo_cm_single_amd64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_cm_single_amd64.json	2026-12-18 13:44:12.000000000 +0000
+--- a/tests/testset_ci_blasfeo_cm_single_amd64.json
++++ b/tests/testset_ci_blasfeo_cm_single_amd64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -141,8 +191,17 @@
    },
    "precisions": [
      "single"
---- a/tests/testset_ci_blasfeo_cm_single_arm64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_cm_single_arm64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blasfeo_cm_single_arm64.json
++++ b/tests/testset_ci_blasfeo_cm_single_arm64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -152,8 +211,17 @@
    },
    "precisions": [
      "single"
---- a/tests/testset_ci_blasfeo_pm_double_amd64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_pm_double_amd64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blasfeo_pm_double_amd64.json
++++ b/tests/testset_ci_blasfeo_pm_double_amd64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -163,8 +231,17 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_ci_blasfeo_pm_double_arm64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_pm_double_arm64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blasfeo_pm_double_arm64.json
++++ b/tests/testset_ci_blasfeo_pm_double_arm64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -174,8 +251,17 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_ci_blasfeo_pm_single_amd64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_pm_single_amd64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blasfeo_pm_single_amd64.json
++++ b/tests/testset_ci_blasfeo_pm_single_amd64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -185,8 +271,17 @@
    },
    "precisions": [
      "single"
---- a/tests/testset_ci_blasfeo_pm_single_arm64.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_ci_blasfeo_pm_single_arm64.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blasfeo_pm_single_arm64.json
++++ b/tests/testset_ci_blasfeo_pm_single_arm64.json
 @@ -15,7 +15,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -196,8 +291,17 @@
    },
    "precisions": [
      "single"
---- a/tests/testset_debug.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_debug.json	2026-12-18 13:44:12.000000000 +0000
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_debug.json
++++ b/tests/testset_debug.json
 @@ -16,7 +16,7 @@
    "blasfeo_flags":{
      "BLASFEO_REF_API": 1,
@@ -207,8 +311,8 @@
    },
    "precisions": [
      "double"
---- a/tests/testset_default.json	2026-10-13 17:09:50.000000000 +0000
-+++ b/tests/testset_default.json	2026-12-18 13:44:12.000000000 +0000
+--- a/tests/testset_default.json
++++ b/tests/testset_default.json
 @@ -15,7 +15,7 @@
      "CC": "gcc",
      "BLASFEO_REF_API": 1,
@@ -218,3 +322,43 @@
    },
    "precisions": [
      "double"
+--- a/tests/testset_ci_blas_cm_double_arm64.json
++++ b/tests/testset_ci_blas_cm_double_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+--- a/tests/testset_ci_blas_cm_double_amd64.json
++++ b/tests/testset_ci_blas_cm_double_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
