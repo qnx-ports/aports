@@ -18,40 +18,7 @@
  set(C_FLAGS_BLAS_BLIS     "-DEXTERNAL_BLAS_BLIS -std=gnu99 -I/opt/blis/include/blis")
  set(C_FLAGS_BLAS_NETLIB   "-DEXTERNAL_BLAS_NETLIB -I/opt/netlib/include")
  set(C_FLAGS_BLAS_MKL      "-DEXTERNAL_BLAS_MKL -std=c99 -m64 -DMKL_DIRECT_CALL_SEQ -I/opt/intel/mkl/include")
-@@ -1026,17 +1026,12 @@
- 	${PROJECT_SOURCE_DIR}/kernel/armv8a/kernel_dgemv_4_lib4.S
- 	${PROJECT_SOURCE_DIR}/kernel/armv8a/kernel_dgetr_lib.S
- 	${PROJECT_SOURCE_DIR}/kernel/armv8a/kernel_dger_lib4.S
--	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dgemm_4x4_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dgemm_diag_lib4.c
--	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dgemv_4_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dsymv_4_lib4.c
--	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dgetrf_pivot_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dgeqrf_4_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dgecp_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dgetr_lib4.c
--	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dpack_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dpack_buffer_lib4.c
--	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dger_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_ddot_lib.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_daxpy_lib.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_dgetr_lib.c
-@@ -1051,14 +1046,11 @@
- 	${PROJECT_SOURCE_DIR}/kernel/armv8a/kernel_sgemm_4x4_lib4.S
- 	${PROJECT_SOURCE_DIR}/kernel/armv8a/kernel_sgemv_4_lib4.S
- 	${PROJECT_SOURCE_DIR}/kernel/armv8a/kernel_spack_lib4.S
--	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_sgemm_4x4_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_sgemm_diag_lib4.c
--	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_sgemv_4_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_ssymv_4_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_sgetrf_pivot_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_sgecp_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_sgetr_lib4.c
--	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_spack_lib4.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_sdot_lib.c
- 	${PROJECT_SOURCE_DIR}/kernel/generic/kernel_saxpy_lib.c
- 	)
-@@ -1471,7 +1463,7 @@
+@@ -1471,7 +1471,7 @@
  # XXX hard encode link to external blas installation
  # TODO use find BLAS instead !!!
  if(${EXTERNAL_BLAS} MATCHES OPENBLAS)

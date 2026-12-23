@@ -16,8 +16,6 @@ source="
 	0002-Makefile_rule.patch
 	0003-Makefile_external_blas.patch
 	0004-testset_json.patch
-	0005-Fix-dgetrf-with-K_MAX_STACK-0.patch
-	0006-fix-m1-n1-order-in-dtrmm_nn_rl_4x4_tran_vs_lib4c4c.patch
 	0007-Makefile.patch
 	0008-kernel_dgetrf_pivot_lib4_c.patch
 "
