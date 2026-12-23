@@ -2,7 +2,7 @@
 # Maintainer: Felix Lionardo <flionardo@qnx.com>
 pkgname=ros2-jazzy
 pkgver=20260128
-pkgrel=1
+pkgrel=2
 pkgdesc="ROS 2 Jazzy desktop package"
 url="https://docs.ros.org/en/jazzy/index.html"
 arch="aarch64 x86_64"
@@ -23,7 +23,7 @@ source="
     cyclonedds.tar.gz::https://github.com/eclipse-cyclonedds/cyclonedds/archive/refs/tags/0.10.5.tar.gz
     iceoryx.tar.gz::https://github.com/eclipse-iceoryx/iceoryx/archive/refs/tags/v2.0.6.tar.gz
     gz_cmake_vendor.tar.gz::https://github.com/gazebo-release/gz_cmake_vendor/archive/refs/tags/0.0.10.tar.gz
-    gz_math_vendor.tar.gz::https://github.com/gazebo-release/gz_math_vendor/archive/refs/tags/0.0.8.tar.gz
+    gz_math_vendor.tar.gz::https://github.com/gazebo-release/gz_math_vendor/archive/refs/tags/0.0.11.tar.gz
     gz_utils_vendor.tar.gz::https://github.com/gazebo-release/gz_utils_vendor/archive/refs/tags/0.0.5.tar.gz
     osrf_pycommon.tar.gz::https://github.com/osrf/osrf_pycommon/archive/refs/tags/2.1.7.tar.gz
     osrf_testing_tools_cpp.tar.gz::https://github.com/osrf/osrf_testing_tools_cpp/archive/refs/tags/2.0.0.tar.gz
@@ -107,7 +107,7 @@ source="
     rosidl_typesupport.tar.gz::https://github.com/ros2/rosidl_typesupport/archive/refs/tags/3.2.2.tar.gz
     rosidl_typesupport_fastrtps.tar.gz::https://github.com/ros2/rosidl_typesupport_fastrtps/archive/refs/tags/3.6.3.tar.gz
     rpyutils.tar.gz::https://github.com/ros2/rpyutils/archive/refs/tags/0.4.2.tar.gz
-    rviz.tar.gz::https://github.com/ros2/rviz/archive/refs/tags/14.1.19.tar.gz
+    rviz.tar.gz::https://github.com/qnx-ports/rviz/archive/refs/tags/r14.1.19_qnx-r9.tar.gz
     spdlog_vendor.tar.gz::https://github.com/ros2/spdlog_vendor/archive/refs/tags/1.6.1.tar.gz
     sros2.tar.gz::https://github.com/ros2/sros2/archive/refs/tags/0.13.5.tar.gz
     system_tests.tar.gz::https://github.com/ros2/system_tests/archive/refs/tags/0.20.4.tar.gz
@@ -124,6 +124,7 @@ source="
     rclcpp.patch
     rcutils.patch
     rosidl_typesupport.patch
+    python_qt_binding.patch
 "
 
 unpack() {
@@ -148,6 +149,16 @@ depends="
         qnx-fs-notify
         qnx-fs-core
         qnx-fs-gpt
+        wayland
+        wayland-protocols
+        libpng
+        sdl3
+        sdl2-compat
+        freetype
+        bullet
+        gtest
+        freeimage
+        pugixml
         python3-numpy
         python3-pip
         python3-argcomplete
@@ -195,6 +206,17 @@ depends="
         python3-pytest-rerunfailures
         python3-tomli
         python3-yaml
+        python3-sip
+        python3-qt5
+        python3-pyqt5-sip
+        python3-pyqt-builder
+        qt5-base
+        qt5-declarative
+        qt5-graphicaleffects
+        qt5-quickcontrols2
+        qt5-wayland
+	qt5-svg
+        yaml
 "
 makedepends="
         boost-dev
@@ -204,7 +226,21 @@ makedepends="
         qnx-fs-notify-dev
         qnx-fs-core-dev
         qnx-fs-gpt-dev
+        qnx-microkernel-dev
         liblocale-shim-dev
+        libpng-dev
+        egl-headers
+        gles-headers
+        wayland-dev
+        sdl3-dev
+        sdl2-compat-dev
+        sdl2-compat-static
+        freetype-dev
+        freetype-static
+        bullet-dev
+        gtest-dev
+        freeimage-dev
+        pugixml-dev
         python3-dev
         python3-pip
         python3-numpy-dev
@@ -252,10 +288,20 @@ makedepends="
         python3-pytest-rerunfailures
         python3-tomli
         python3-yaml
+        python3-sip
+        python3-qt5
+        python3-pyqt5-sip
+        python3-pyqt-builder
+        qt5-base-dev
+        qt5-declarative-dev
+        qt5-quickcontrols2-dev
+        qt5-wayland-dev
+	qt5-svg-dev
         cmake
         ninja
         vcstool
         ca-certificates
+        yaml-dev
 "
 
 prepare() {
@@ -264,8 +310,8 @@ prepare() {
 
     _apply_qnx_patch() {
         local _dir="$1"
-            local _patch="$2"
-            git -C "$builddir/$_dir" apply --whitespace=nowarn "$srcdir/$_patch"
+        local _patch="$2"
+        git -C "$builddir/$_dir" apply --whitespace=nowarn "$srcdir/$_patch"
     }
 
     _apply_qnx_patch src/cyclonedds cyclonedds.patch
@@ -275,6 +321,7 @@ prepare() {
     _apply_qnx_patch src/rcl rcl.patch
     _apply_qnx_patch src/rclcpp rclcpp.patch
     _apply_qnx_patch src/rosidl_typesupport rosidl_typesupport.patch
+    _apply_qnx_patch src/python_qt_binding python_qt_binding.patch
 }
 
 build() {
@@ -293,11 +340,11 @@ build() {
 			-DCMAKE_EXE_LINKER_FLAGS="$LDFLAGS" \
 			-DCMAKE_SHARED_LINKER_FLAGS="$LDFLAGS" \
 			-DTRACETOOLS_TRACEPOINTS_EXCLUDED=ON \
-		--packages-skip-by-dep qt_gui rttest lttngpy rviz2 my-test-package \
-			rviz_ogre_vendor rviz_assimp_vendor tf2_bullet \
-		--packages-skip qt_gui mimick_vendor rttest lttngpy intra_process_demo \
-			turtlesim image_tools rviz2 my-test-package rviz_ogre_vendor \
-			rviz_assimp_vendor tf2_bullet
+		--packages-skip-by-dep rttest lttngpy \
+			tf2_bullet \
+		--packages-skip mimick_vendor rttest lttngpy intra_process_demo \
+			image_tools \
+			tf2_bullet
 }
 
 package() {
@@ -310,8 +357,13 @@ package() {
             [[ -f "$pkgdir"/$dest/$_f ]] && rm "$pkgdir"/$dest/$_f
         done
 
-        sed -i "s|$builddir/install|$dest|g" "$pkgdir/$dest/setup.sh"
-        sed -i "s|$builddir/install|$dest|g" "$pkgdir/$dest/local_setup.sh"
+	grep -rlI "$builddir/install" "$pkgdir/$dest" | while IFS= read -r _f; do
+            sed -i "s|$builddir/install|$dest|g" "$_f"
+        done
+	_media="$pkgdir"/$dest/share/rviz_rendering/ogre_media
+        cd $_media
+        ln -sfn ../../../opt/rviz_ogre_vendor/share/OGRE-14.6/Media/Main
+        ln -sfn ../../../opt/rviz_ogre_vendor/share/OGRE-14.6/Media/RTShaderLib
 }
 
 sha512sums="
@@ -328,7 +380,7 @@ f70e6e0a030345d062cc5d0f531c143e8f21ba9664a5df0e09dda541cc06cc6f4f5eb2799a449435
 de63a7207c36ff1b185b1a108d697d37675078ac15c34a940429b619b048593056dd8c4c920fb708235b972f94536452973eb40a8e66da1d57cb9b9b03005f30  cyclonedds.tar.gz
 708c113f8b4e5a23830172cd67414cb6fa389f9bc34a5979b27131c3180d6758ca50257baa86cb6f74bcff71b24237cffc0e697964a7c0326e9018fbf7885c09  iceoryx.tar.gz
 6424161b664be5ba6b51f9dd8a6a169916fab67459b2096ce022984eac1cec1765c7c2823e55d217a83615ddd9b53a80a5f5b6c1d4bce90752ce1380893775e6  gz_cmake_vendor.tar.gz
-ad3eee8564b9c28bd9d25e9107175d0a50433a8e122a7bd28e21de970318721ff00307687a5308f4bd628da4c4c11d95c3575c75735e02d89dff1477fb78ccf0  gz_math_vendor.tar.gz
+a6ba1cbcde8faef82e1a5de162032f4606c9fda70d9562e5df1f527f6460346c9041ad3ef0e7f39c6f58b4adfde610aa3c02fb62ea34ed47904a5b1986f12609  gz_math_vendor.tar.gz
 1c7a07fdd0c75df5008c5ee4ffe868f3f6ef09619f8d056773c11f061cff28dd6dc0dafbc49d060ca4f1d4781e243ad636e361359c54b82cdcb35c7365760e0a  gz_utils_vendor.tar.gz
 2a0669e140eaacc5dd4ea9295814ce07f32af15a66274e8924828e175549febfe2c561de99571fc6f78d9454faf23757255ae601a0fddfccf8102419a96f3350  osrf_pycommon.tar.gz
 95b2b179a3d1341fb7b4587652c25f595a799ced1e0da68384caa1faaff175708e70eebb6156712a4d112216085ad02d03e82c7a5419b48d338776be9319ee0b  osrf_testing_tools_cpp.tar.gz
@@ -412,7 +464,7 @@ cfa89f04bfae8ce96499f4ebf04c741ed18535f40d8235ef302b55a0f622c7449ab91a761beb3d42
 f8db2be823d9ccfb600d80842940430a90a8828d154f13d364f7b16340b8763f51e120275339e4e34f250f0aecc3170f1dded177ddc1e9f372d2e408bac738ec  rosidl_typesupport.tar.gz
 9497a1e34fcfee070b00190f6d2474bc9e370468b7c714082585e497b6b84595ed0b77c6a5d5e70001fc775d38a3857b427ed2eb655d421c4d2568228197a56d  rosidl_typesupport_fastrtps.tar.gz
 d5cdf160430661dccde8aaafddf76560e383139c33d4f4abc9e7229a72d23c9ea59a71923f47dcd25f02b4fbe2e021649ec7f8e5a8f1b2e1e832e66db5f78d46  rpyutils.tar.gz
-e976571860d8195df5619f00cca1b4a8b314de44377420abbad573defad223540ba57e95b5728a6d3e6da550eff4b0fea967aa234db93386f4e2bb22b991c956  rviz.tar.gz
+9112612e246cb61acf9f9bb695ea1e06768fdbaac8a1043d2def26bf8a720c11008ca8815862e97db44094fc8a210b03badea3a307f6477355459ef760eaf37c  rviz.tar.gz
 d7aecd0204aac2fdd06b7c1b1aa24f38f1b9125886a92f49c3319d44b23292e966651b6e604037c183ca7952b5c5399c39e885a539e4c7e3001f9f3a50121d41  spdlog_vendor.tar.gz
 485a3ba6c70f67ed3cb590adb0bee73cb90dd54cb374a3b5bd6840e3a8173fbb2bff9d72208632556be9df11c5c6b5608fdb6bbce56f4c18834ea03102f5d51d  sros2.tar.gz
 0bc39bfc4371b227d3436de735e71edaaeda2e8f7abafd156317b8b5c93d76ca72c16975a2070a86def307d677a57d17f0fdc37e9606f716688d0b2bede12ef4  system_tests.tar.gz
@@ -429,4 +481,5 @@ d1dd3d0b2b52af53ec0d4a3ba96f671e9f9e07efb0f070737c9748e7d52ab38f864ed7a4c13874e5
 bc7bb061d162c8cc321e49ad65bc9b72f76be3df0c87b135e333c166bdd1307af8f016cc18160107fd1d95fe16518aa2b79899173cd8e2bb4b5c27614db250f2  rclcpp.patch
 436e16a841ee5f88da1ac82bd70cf4e7f9020e4388180763baec89de6bb9ced2ff970569a97880a50ed59717a327bfbe872493977e287811afe3009348bab337  rcutils.patch
 c44bec9bd0f89f5da1e0dba6a9623c44da238a2a990ae6bbda7b3eec19b20e31ffa793adfd057608c0728c4032e1585ac2867e2b517706543f6114970fd71f8d  rosidl_typesupport.patch
+371b6dee28a72de62348380bda1b29f3c0c385df1ddf6410dfc7631e8890652fe9948e19e1a607aff9a2194a926971e5e7f68fdbea51ce88081a35018a377958  python_qt_binding.patch
 "
