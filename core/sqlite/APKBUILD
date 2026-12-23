@@ -4,15 +4,15 @@
 # Maintainer: Leo Shen <yishen@qnx.com>
 pkgname=sqlite
 # NOTE: pkgver needs to correspond with sqlite-tools
-pkgver=3.51.0
-pkgrel=1
+pkgver=3.55.0
+pkgrel=0
 pkgdesc="C library that implements an SQL database engine"
 url="https://www.sqlite.org/"
 arch="all"
 license="blessing"
-depends="readline qnx-io-sock"
+depends="readline qnx-io-sock zlib-ng"
 depends_dev="$pkgname=$pkgver-r$pkgrel"
-makedepends_host="readline-dev qnx-fs-core-dev qnx-fs-gpt-dev qnx-io-sock-dev clang libc++-dev"
+makedepends_host="readline-dev qnx-fs-core-dev qnx-fs-gpt-dev qnx-io-sock-dev clang libc++-dev zlib-ng-dev"
 subpackages="$pkgname-static $pkgname-doc $pkgname-dev $pkgname-libs"
 
 # compute _ver
@@ -32,8 +32,8 @@ _ver=${_a}${_b}${_c}$_d
 
 # these variables depend on _ver being set
 builddir="$srcdir/$pkgname-autoconf-$_ver"
-source="https://www.sqlite.org/2025/sqlite-autoconf-$_ver.tar.gz
-        $pkgname-$_ver-LICENSE.md::https://www.sqlite.org/src/raw?name=LICENSE.md&ci=version-$pkgver
+source="https://www.sqlite.org/2026/sqlite-autoconf-$_ver.tar.gz
+        https://www.sqlite.org/2026/sqlite-src-$_ver.zip
         "
 options="!check" # no tests included
 
@@ -91,11 +91,11 @@ check() {
 package() {
         make DESTDIR="$pkgdir" install
 
-        install -Dvm644 "$srcdir"/$pkgname-$_ver-LICENSE.md \
+        install -Dvm644 "$srcdir"/$pkgname-src-$_ver/LICENSE.md \
                 "$pkgdir"/usr/share/licenses/$pkgname/LICENSE.md
 }
 
 sha512sums="
-44aec8688ed017f694854fed9250cdeb68c853e74b0e0f78d5e3ccb271dde5c1dbed701fba188489e4f220c969c9ed61dc328242e39829ed151d185d7b58829b  sqlite-autoconf-3510000.tar.gz
-ceb0268d8171413457f8374f78d6f103ed0a5f584e151b9715c73d30a2d5c49a90b78b26efb5a60f23a5bdadb6a283f614b4124c30c09268549ef33eb5bf9677  sqlite-3510000-LICENSE.md
+442141e24bd3b0eac045c876faaefede5033b2e8517aaf3bc66e57cf0b391c3688c891dd27756040a738892d759500a5f2effca45ed84c768ca0f768d4249867  sqlite-autoconf-3550000.tar.gz
+baa5202363cce1f38c90f9671487191c173e95e3dd0bcf2dacb5238cf1bc031d1846d9ad6a80f368dddbd06bf61ee7f409e284cd63fdc368d402a27145f50bf9  sqlite-src-3550000.zip
 "
