@@ -21,7 +21,8 @@ build() {
     cmake -B build -S . \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
-        -DBUILD_TESTS=OFF
+        -DBUILD_TESTS=OFF \
+        -Dpybind11_DIR=/usr/share/cmake/pybind11
 
     cmake --build build
 }
