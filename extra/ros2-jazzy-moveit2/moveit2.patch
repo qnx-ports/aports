@@ -141,30 +141,6 @@ index 30817cf00..66d025af4 100644
    filesystem
    date_time
    program_options
-diff --git a/moveit_ros/moveit_ros/package.xml b/moveit_ros/moveit_ros/package.xml
-index bbb297739..afe32bc3f 100644
---- a/moveit_ros/moveit_ros/package.xml
-+++ b/moveit_ros/moveit_ros/package.xml
-@@ -30,7 +30,6 @@
-   <exec_depend>moveit_ros_benchmarks</exec_depend>
-   <exec_depend>moveit_ros_robot_interaction</exec_depend>
-   <exec_depend>moveit_ros_planning_interface</exec_depend>
--  <exec_depend>moveit_ros_visualization</exec_depend>
-   <exec_depend>moveit_ros_move_group</exec_depend>
- 
-   <export>
-diff --git a/moveit_ros/moveit_servo/package.xml b/moveit_ros/moveit_servo/package.xml
-index 0f00c9ec3..66e36279d 100644
---- a/moveit_ros/moveit_servo/package.xml
-+++ b/moveit_ros/moveit_servo/package.xml
-@@ -45,7 +45,6 @@
-   <exec_depend>joy</exec_depend>
-   <exec_depend>launch_param_builder</exec_depend>
-   <exec_depend>moveit_configs_utils</exec_depend>
--  <exec_depend>moveit_ros_visualization</exec_depend>
-   <exec_depend>robot_state_publisher</exec_depend>
-   <exec_depend>tf2_ros</exec_depend>
- 
 diff --git a/moveit_ros/perception/CMakeLists.txt b/moveit_ros/perception/CMakeLists.txt
 index 0452e0485..dbaf6382d 100644
 --- a/moveit_ros/perception/CMakeLists.txt
@@ -231,6 +207,71 @@ index ead7aa044..464d6fbf0 100644
        return std::move(cached);  // pass on unique instance
  
      // create a new instance and store in instances_
+diff --git a/moveit_ros/planning/plan_execution/src/plan_execution.cpp b/moveit_ros/planning/plan_execution/src/plan_execution.cpp
+index d6f67e89f..dad3f71ba 100644
+--- a/moveit_ros/planning/plan_execution/src/plan_execution.cpp
++++ b/moveit_ros/planning/plan_execution/src/plan_execution.cpp
+@@ -286,15 +286,20 @@ bool plan_execution::PlanExecution::isRemainingPathValid(const ExecutableMotionP
+     moveit::core::RobotState start_state = plan.planning_scene->getCurrentState();
+     std::map<std::string, const moveit::core::AttachedBody*> current_attached_objects, waypoint_attached_objects;
+     start_state.getAttachedBodies(current_attached_objects);
+-    if (plan_components_attached_objects_.size() > static_cast<size_t>(path_segment.first))
+-      waypoint_attached_objects = plan_components_attached_objects_[path_segment.first];
++    const bool have_cached_attached_objects =
++        static_cast<std::size_t>(path_segment.first) < plan_components_attached_objects_.size() &&
++        !plan_components_attached_objects_[path_segment.first].empty();
+     moveit::core::RobotState waypoint_state(start_state);
+     for (std::size_t i = std::max(path_segment.second - 1, 0); i < wpc; ++i)
+     {
+       collision_detection::CollisionResult res;
+       waypoint_attached_objects.clear();  // clear out the last waypoints attached objects
+       waypoint_state = t.getWayPoint(i);
+-      if (plan_components_attached_objects_[path_segment.first].empty())
++      if (have_cached_attached_objects)
++      {
++        waypoint_attached_objects = plan_components_attached_objects_[path_segment.first];
++      }
++      else
+       {
+         waypoint_state.getAttachedBodies(waypoint_attached_objects);
+       }
+@@ -454,15 +459,6 @@ moveit_msgs::msg::MoveItErrorCodes plan_execution::PlanExecution::executeAndMoni
+   if (trajectory_monitor_)
+     trajectory_monitor_->startTrajectoryMonitor();
+ 
+-  // start a trajectory execution thread
+-  trajectory_execution_manager_->execute(
+-      [this](const moveit_controller_manager::ExecutionStatus& status) { doneWithTrajectoryExecution(status); },
+-      [this, &plan](std::size_t index) { successfulTrajectorySegmentExecution(plan, index); });
+-  // wait for path to be done, while checking that the path does not become invalid
+-  rclcpp::WallRate r(100);
+-  path_became_invalid_ = false;
+-  bool preempt_requested = false;
+-
+   // Check that attached objects remain consistent throughout the trajectory and store them.
+   // This avoids querying the scene for attached objects at each waypoint whenever possible.
+   // If a change in attached objects is detected, they will be queried at each waypoint.
+@@ -486,10 +482,18 @@ moveit_msgs::msg::MoveItErrorCodes plan_execution::PlanExecution::executeAndMoni
+         }
+       }
+     }
+-    if (!trajectory_attached_objects.empty())
+-      plan_components_attached_objects_.push_back(trajectory_attached_objects);
++    plan_components_attached_objects_.push_back(trajectory_attached_objects);
+   }
+ 
++  // start a trajectory execution thread
++  trajectory_execution_manager_->execute(
++      [this](const moveit_controller_manager::ExecutionStatus& status) { doneWithTrajectoryExecution(status); },
++      [this, &plan](std::size_t index) { successfulTrajectorySegmentExecution(plan, index); });
++  // wait for path to be done, while checking that the path does not become invalid
++  rclcpp::WallRate r(100);
++  path_became_invalid_ = false;
++  bool preempt_requested = false;
++
+   while (rclcpp::ok() && !execution_complete_ && !path_became_invalid_)
+   {
+     r.sleep();
 diff --git a/moveit_ros/planning_interface/ConfigExtras.cmake b/moveit_ros/planning_interface/ConfigExtras.cmake
 index 63a5f425e..05ffe2fb2 100644
 --- a/moveit_ros/planning_interface/ConfigExtras.cmake
@@ -263,6 +304,15 @@ index 15b8d0c84..35c859bda 100644
        state_ = std::make_shared<moveit::core::RobotState>(*state_);
  
      modify(state_.get());
+diff --git a/moveit_ros/visualization/ConfigExtras.cmake b/moveit_ros/visualization/ConfigExtras.cmake
+index ddda76085..3b7b9699c 100644
+--- a/moveit_ros/visualization/ConfigExtras.cmake
++++ b/moveit_ros/visualization/ConfigExtras.cmake
+@@ -1,3 +1,3 @@
+ # Extras module needed for dependencies to find boost components
+ 
+-find_package(Boost REQUIRED thread date_time system filesystem)
++find_package(Boost REQUIRED thread date_time filesystem)
 diff --git a/moveit_ros/warehouse/ConfigExtras.cmake b/moveit_ros/warehouse/ConfigExtras.cmake
 index 22f3754b5..aafdf62f8 100644
 --- a/moveit_ros/warehouse/ConfigExtras.cmake
