@@ -6,7 +6,7 @@ pkgdesc="COIN-OR Interior Point Optimizer"
 url="https://github.com/coin-or/Ipopt"
 arch="all"
 license="EPL-2.0"
-depends="mumps openblas"
+depends="mumps openblas libunwind libc++"
 depends_dev="mumps-dev openblas-dev"
 makedepends="
     $depends_dev
