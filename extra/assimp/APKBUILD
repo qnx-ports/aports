@@ -1,8 +1,8 @@
 # Alpine-Contributor: Russ Webber <russ@rw.id.au>
 # Alpine-Maintainer: Russ Webber <russ@rw.id.au>
-# Maintainer: Felix Xing <fxing@qnx.com>
+# Maintainer: Deep Chordia <dchordia@qnx.com>
 pkgname=assimp
-pkgver=6.0.2
+pkgver=6.0.6
 pkgrel=0
 pkgdesc="Open Asset Import Library imports and exports 3D model formats"
 url="https://www.assimp.org/"
@@ -23,8 +23,6 @@ build() {
     _extra_flags="-U_FORTIFY_SOURCE -D_LARGEFILE64_SOURCE=1"
     _warn="-Wno-character-conversion"
 
-    export CC=clang
-    export CXX=clang++
     export CFLAGS="$_extra_flags $_warn"
     export CXXFLAGS="$_extra_flags $_warn"
 
@@ -55,5 +53,5 @@ package() {
 }
 
 sha512sums="
-dc9637b183a1ab4c87d3548b1cacf4278fc5d30ffa4ca35436f94723c20b916932791e8e2c2f0d2a63786078457e61a42fb7aac8462551172f7f5bd2582ad9a9  assimp-v6.0.2.tar.gz
+58c34e74721feb4cd2951c317ec08653e574d1d9fd9551c2752f0733482b602e51b27da379d3ff3a596eba77a6366efb02e6d98cc3f244faa946b7634acaff60  assimp-v6.0.6.tar.gz
 "
