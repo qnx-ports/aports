@@ -1,0 +1,41 @@
+# Alpine-Contributor: Leo <thinkabit.ukim@gmail.com>
+# Alpine-Maintainer: Michał Polański <michal@polanski.me>
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=python3-tomlkit
+_realname=tomlkit
+pkgver=0.15.3
+pkgrel=0
+pkgdesc="Style-preserving TOML library for Python"
+url="https://github.com/sdispater/tomlkit"
+arch="noarch"
+license="MIT"
+makedepends="
+	python3-gpep517
+	python3-installer
+	python3-poetry-core
+"
+checkdepends="
+	python3-pytest
+	python3-yaml
+"
+source="https://files.pythonhosted.org/packages/source/${_realname:0:1}/$_realname/$_realname-$pkgver.tar.gz"
+builddir="$srcdir/$_realname-$pkgver"
+
+build() {
+	gpep517 build-wheel \
+		--wheel-dir .dist \
+		--output-fd 3 3>&1 >&2
+}
+
+check() {
+	pytest
+}
+
+package() {
+	python3 -m installer -d "$pkgdir" .dist/tomlkit-$pkgver-py3-none-any.whl
+}
+
+
+sha512sums="
+11d2733cb451927d11d1ae4b62628f234999b0fee73576a4650805e6aebe2aef78ccd83e972584966bd93db7325d4de148ecae77cbdfd550281998f3656aafcb  tomlkit-0.15.3.tar.gz
+"
