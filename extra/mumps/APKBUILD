@@ -1,6 +1,6 @@
 # Maintainer: Terence Ang <taang@qnx.com>
 pkgname=mumps
-pkgver=5.9.0
+pkgver=5.9.2
 pkgrel=0
 pkgdesc="MUltifrontal Massively Parallel sparse direct Solver"
 url="https://mumps-solver.org/"
