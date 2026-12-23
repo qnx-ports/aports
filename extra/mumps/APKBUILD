@@ -67,8 +67,7 @@ package() {
     install -m644 PORD/include/*.h "$pkgdir/usr/include/mumps/PORD"
 }
 
-
 sha512sums="
-0f90a4976ff066ce8872087ad5377690fa0907533425a6285dcf8855b78c0a66b4f0e8488dffb9433e35666570de5de1d056b72f0d701a10fea58d5287d89dde  mumps_5.9.0.orig.tar.gz
+0e3268062f73ce6763d08f50ef6140a0e05db85c67a39565909f2281e52a2fb0a064343898e7a05bb8c30af175625fc3fd2bc75f522e626cc9ccbe27fff37fde  mumps_5.9.2.orig.tar.gz
 e6a8068697727381e157a06f1f5b65beaab72b79c31ffce68f2da3e09ae41aebecc18b5b4dfb3be435d9b52543b15c62d9286c8cdc1d7ab92a35d24f08a3c661  Makefile.inc
 "
