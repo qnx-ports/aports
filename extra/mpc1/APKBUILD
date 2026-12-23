@@ -2,7 +2,7 @@
 # Maintainer: Elliott Mazzuca <emazzuca@qnx.com>
 pkgname=mpc1
 pkgver=1.3.1
-pkgrel=0
+pkgrel=1
 pkgdesc="Multiple precision complex arithmetic library"
 url="https://www.multiprecision.org/mpc/"
 arch="all"
@@ -11,7 +11,7 @@ depends="gmp mpfr"
 depends_dev="gmp-dev mpfr-dev"
 makedepends="$depends_dev"
 subpackages="$pkgname-dev $pkgname-doc"
-source="https://ftp.gnu.org/gnu/mpc/mpc-$pkgver.tar.gz"
+source="https://mirror.csclub.uwaterloo.ca/gnu/mpc/mpc-$pkgver.tar.gz"
 builddir="$srcdir/mpc-$pkgver"
 
 build() {

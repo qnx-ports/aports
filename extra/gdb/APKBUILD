@@ -2,7 +2,7 @@
 # Maintainer: Felix Xing <fxing@qnx.com>
 pkgname=gdb
 pkgver=14.2
-pkgrel=1
+pkgrel=2
 pkgdesc="The GNU Debugger"
 url="https://www.gnu.org/software/gdb/"
 arch="all"
@@ -43,7 +43,7 @@ makedepends="
     "
 options="!check"
 subpackages="$pkgname-dbg $pkgname-doc"
-source="https://ftp.gnu.org/gnu/gdb/gdb-$pkgver.tar.xz
+source="https://mirror.csclub.uwaterloo.ca/gnu/gdb/gdb-$pkgver.tar.xz
         0001-qnx-gdb-changes.patch
 	0002-qnx-fix-registers.patch
     "

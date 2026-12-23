@@ -1,6 +1,6 @@
 pkgname=ncurses
 pkgver=6.6
-pkgrel=1
+pkgrel=2
 pkgdesc="Console display library"
 url="https://invisible-island.net/ncurses/"
 arch="all"
@@ -16,7 +16,7 @@ subpackages="
 depends="libc++"
 makedepends="clang libc++-dev"
 source="
-    https://ftp.gnu.org/gnu/ncurses/ncurses-$pkgver.tar.gz
+    https://mirror.csclub.uwaterloo.ca/gnu/ncurses/ncurses-$pkgver.tar.gz
     config.qnx
     0001-drop-ext-qnx-fix.patch
     0002-fix-qnx.patch

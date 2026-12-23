@@ -1,13 +1,13 @@
 pkgname=automake
 pkgver=1.18
-pkgrel=0
+pkgrel=1
 pkgdesc="GNU tool for automatically creating Makefiles"
 url="https://www.gnu.org/software/automake"
 arch="all"
 depends="perl autoconf"
 license="GPL-2.0-or-later"
 subpackages="$pkgname-doc"
-source="https://ftp.gnu.org/gnu/automake/automake-$pkgver.tar.xz"
+source="https://mirror.csclub.uwaterloo.ca/gnu/automake/automake-$pkgver.tar.xz"
 
 build() {
    if [[ $CBUILD = $CHOST ]]; then
