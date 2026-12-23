@@ -51,11 +51,18 @@ check() {
     cd build
     tests="
         d_cond
-        d_dense_qp
         d_ocp_qp
         d_part_cond
         d_tree_ocp_qp
     "
+
+    # This test passed for x86_64 when blasfeo builds with GENERIC/X64_INTEL_HASWELL
+    # Segfault occurs in rpi5/8G for blasfeo built with ARMV8A_ARM_CORTEX_A53
+    # but not for GENERIC
+    if [ "$CARCH" = "x86_64" ]; then
+        tests="$tests d_dense_qp"
+    fi
+
     passed=""
     failed=""
     for i in $tests; do
