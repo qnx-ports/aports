@@ -1,0 +1,20 @@
+--- a/Makefile.rule
++++ b/Makefile.rule
+@@ -198,7 +198,7 @@
+ # Select operating system (automatic selection for LINUX and MAC)
+ #
+ UNAME_S := $(shell uname -s)
+-ifeq ($(UNAME_S), Linux)
++ifneq ($(filter Linux QNX,$(UNAME_S)),)
+     OS = LINUX
+ endif
+ ifeq ($(UNAME_S), Darwin)
+@@ -474,7 +474,7 @@
+ CFLAGS += -DPRINT_NAME
+ endif
+ 
+-ifeq ($(OS), LINUX)
++ifneq ($(filter LINUX QNX,$(OS)),)
+ CFLAGS  += -DOS_LINUX
+ ASFLAGS += -DOS_LINUX
+ endif

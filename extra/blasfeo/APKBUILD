@@ -1,0 +1,97 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=blasfeo
+pkgver=0.1.4.3_git20261013
+_commit="0a3df8683c6bf9d98168d616e0c5d05938c9d51c"
+pkgrel=0
+pkgdesc="Basic linear algebra subroutines for embedded optimization"
+url="https://github.com/giaf/blasfeo"
+arch="all"
+license="BSD-2-Clause"
+makedepends="cmake openblas-dev"
+checkdepends="python3-jinja2 openblas-dev"
+subpackages="$pkgname-dev"
+source="
+	$pkgname-$_commit.tar.gz::https://github.com/giaf/blasfeo/archive/$_commit.tar.gz
+	0001-CMakeLists_txt.patch
+	0002-Makefile_rule.patch
+	0003-Makefile_external_blas.patch
+	0004-testset_json.patch
+	0007-Makefile.patch
+	0008-kernel_dgetrf_pivot_lib4_c.patch
+"
+builddir="$srcdir/$pkgname-$_commit"
+
+build() {
+	if [ "$CARCH" = "x86_64" ]; then
+		target="X64_INTEL_HASWELL"
+	elif [ "$CARCH" = "aarch64" ]; then
+		target="ARMV8A_ARM_CORTEX_A53"
+	else
+		echo "Incompatible target=$CARCH"
+	return 1
+	fi
+
+	LDFLAGS="$LDFLAGS -Wl,--no-undefined" \
+	cmake -B build -S . \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DBLASFEO_HEADERS_INSTALLATION_DIRECTORY=include/blasfeo \
+		-DBLASFEO_EXAMPLES=OFF \
+		-DCMAKE_INSTALL_DATAROOTDIR=lib \
+		-DBUILD_SHARED_LIBS=ON \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DTARGET=$target
+
+	cmake --build build
+	install -Dm644 LICENSE.txt "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+}
+
+check() {
+	if [ "$CARCH" = "x86_64" ]; then
+		test_arch=amd64
+	elif [ "$CARCH" = "aarch64" ]; then
+		test_arch=arm64
+	else
+		echo "Incorrect architecture"
+	return 1
+	fi
+
+	cd tests
+	passed=""
+	failed=""
+	json_list=$(find . -type f -name "testset_ci_*$test_arch*.json")
+	for test in $json_list; do
+		python tester.py "$test" && {
+			passed="$passed $test"
+		} || {
+			failed="$failed $test"
+			true
+		}
+	done
+
+	echo "Test summary:"
+	for i in $passed; do
+		echo "PASSED: $i"
+	done
+
+	for i in $failed; do
+		echo "FAILED: $i"
+	done
+
+	if [ -n "$failed" ]; then
+		return 1
+	fi
+}
+
+sha512sums="
+14c07d2267b4383a1e1b5571f1c02af6c276346f1980a4aa21a18efe9e9d15f0134f1dfe575bf73d365d040b4252cc8605eceef26610f56725f7e6536259a8ec  blasfeo-0a3df8683c6bf9d98168d616e0c5d05938c9d51c.tar.gz
+6fa1849212866a9f6f408683898a5be3d64c53870dec6edaa0e7f901ceb37187ecbe87abcf7dc90bfa22461d0653a409eaab2e0766e14c0235f14a9d8aa3ceb5  0001-CMakeLists_txt.patch
+48679868b8983fc9256238e95cec71bb789e0615309e7cd86203a5a65918d9553e38d42433e8a9e67a53195bcca15f20b7ce71a4b1c0d05dd199e5d1fc14a40e  0002-Makefile_rule.patch
+624af1b21a1b3f33c379c0b9dc249ff12360783f09f942897129f3b4b64e50349b21e3e56026561e25684d67a4d24d4ecc9219b782114363f769ba5071d331ab  0003-Makefile_external_blas.patch
+c5c1812aac30ef6eb79399d390c65d3517b469570daffd4f8ebe656f0f97f2e1db4d624affe9c3e281884ac8cb26ba5db3fcda4e2a606695a4b22b02e0ce0691  0004-testset_json.patch
+922fb68a9b257233be0319a9efd4343d7d60ba0013be72752527354ddbf2aa05b7ce1d40b6a37c2be01b3f05396ea87ae624a47bf62f69247ae4f861c7e2e91e  0007-Makefile.patch
+57f27728a0e56d4303bcd5a981f9bf3ce3fc6ad136856ceaa63ec57db915d2bd138cca294e01fbb3ebd9658c2fb194edbf7dd9fcdc8fb8692a3413df5d1558e7  0008-kernel_dgetrf_pivot_lib4_c.patch
+"

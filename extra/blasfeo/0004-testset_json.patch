@@ -1,0 +1,573 @@
+--- a/tests/testset_ci_blas_cm_double_amd64.json
++++ b/tests/testset_ci_blas_cm_double_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,10 +33,7 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE"
+--- a/tests/testset_ci_blas_cm_double_arm64.json
++++ b/tests/testset_ci_blas_cm_double_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,8 +33,6 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blas_cm_single_amd64.json
++++ b/tests/testset_ci_blas_cm_single_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "single"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,10 +33,7 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE"
+--- a/tests/testset_ci_blas_cm_single_arm64.json
++++ b/tests/testset_ci_blas_cm_single_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "single"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,8 +33,6 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blas_pm_double_amd64.json
++++ b/tests/testset_ci_blas_pm_double_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,9 +33,6 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_SANDY_BRIDGE",
+     "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blas_pm_double_arm64.json
++++ b/tests/testset_ci_blas_pm_double_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,8 +33,6 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blas_pm_single_amd64.json
++++ b/tests/testset_ci_blas_pm_single_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "single"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,10 +33,7 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE"
+--- a/tests/testset_ci_blas_pm_single_arm64.json
++++ b/tests/testset_ci_blas_pm_single_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "single"
+@@ -24,7 +24,7 @@
+     "blas"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,8 +33,6 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blasfeo_cm_double_amd64.json
++++ b/tests/testset_ci_blasfeo_cm_double_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,10 +33,7 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE",
+--- a/tests/testset_ci_blasfeo_cm_double_amd64_packalg.json
++++ b/tests/testset_ci_blasfeo_cm_double_amd64_packalg.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -36,10 +36,7 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE"
+--- a/tests/testset_ci_blasfeo_cm_double_arm64.json
++++ b/tests/testset_ci_blasfeo_cm_double_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,8 +33,6 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blasfeo_cm_double_arm64_packalg.json
++++ b/tests/testset_ci_blasfeo_cm_double_arm64_packalg.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -36,8 +36,6 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blasfeo_cm_single_amd64.json
++++ b/tests/testset_ci_blasfeo_cm_single_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "single"
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,10 +33,7 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE"
+--- a/tests/testset_ci_blasfeo_cm_single_arm64.json
++++ b/tests/testset_ci_blasfeo_cm_single_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "single"
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,8 +33,6 @@
+     "COLMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blasfeo_pm_double_amd64.json
++++ b/tests/testset_ci_blasfeo_pm_double_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,10 +33,7 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE"
+--- a/tests/testset_ci_blasfeo_pm_double_arm64.json
++++ b/tests/testset_ci_blasfeo_pm_double_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,8 +33,6 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_ci_blasfeo_pm_single_amd64.json
++++ b/tests/testset_ci_blasfeo_pm_single_amd64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "single"
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,10 +33,7 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "X64_INTEL_CORE",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE"
+--- a/tests/testset_ci_blasfeo_pm_single_arm64.json
++++ b/tests/testset_ci_blasfeo_pm_single_arm64.json
+@@ -15,7 +15,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "single"
+@@ -24,7 +24,7 @@
+     "blasfeo"
+   ],
+   "K_MAX_STACK":[
+-    0, 500
++    0, 300, 500
+   ],
+   "PACKING_ALG":[
+     "AUTO"
+@@ -33,8 +33,6 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "GENERIC",
+-    "ARMV8A_ARM_CORTEX_A57",
+     "ARMV8A_ARM_CORTEX_A53"
+   ],
+   "LA": [
+--- a/tests/testset_debug.json
++++ b/tests/testset_debug.json
+@@ -16,7 +16,7 @@
+   "blasfeo_flags":{
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 0,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+--- a/tests/testset_default.json
++++ b/tests/testset_default.json
+@@ -15,7 +15,7 @@
+     "CC": "gcc",
+     "BLASFEO_REF_API": 1,
+     "BLAS_API": 1,
+-    "EXTERNAL_BLAS": "SYSTEM"
++    "EXTERNAL_BLAS": "OPENBLAS"
+   },
+   "precisions": [
+     "double"
+@@ -33,8 +33,7 @@
+     "PANELMAJ"
+   ],
+   "TARGET": [
+-    "X64_INTEL_HASWELL",
+-    "GENERIC"
++    "X64_INTEL_HASWELL"
+   ],
+   "LA": [
+     "HIGH_PERFORMANCE"
+@@ -47,10 +46,7 @@
+   ],
+   "buffer": [
+     "blasfeo",
+-    "X64_INTEL_HASWELL",
+-    "X64_INTEL_SANDY_BRIDGE",
+-    "X64_INTEL_CORE",
+-    "GENERIC",
++    "X64_INTEL_HASWELL"
+     "gemm_nt",
+     "gemm_tt",
+     "trsm_llnu",
