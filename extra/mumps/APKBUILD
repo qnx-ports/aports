@@ -29,7 +29,7 @@ prepare() {
 }
 
 build() {
-    make -j"$nproc" allshared
+    make allshared
 }
 
 check() {
