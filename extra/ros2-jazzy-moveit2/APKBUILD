@@ -79,6 +79,7 @@ makedepends="
         qhull-dev
         tl-expected
 	lld22
+	qt5-hase-dev
 "
 
 prepare() {
