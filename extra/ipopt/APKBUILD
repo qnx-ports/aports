@@ -25,6 +25,7 @@ build() {
         --with-mumps=yes \
         --with-lapack-lflags="-lopenblas" \
         --with-mumps-lflags="-ldmumps -lmumps_common -lpord -lopenblas -lmpiseq" \
+        --disable-f77 \
         --without-asl \
         --disable-java \
         --disable-sipopt
