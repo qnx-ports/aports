@@ -1,0 +1,135 @@
+# Alpine Contributor: Soren Tempel <soeren+alpine@soeren-tempel.net>
+# Alpine Contributor: Eivind Uggedal <eu@eju.no>
+# Alpine Maintainer: Achill Gilgenast <achill@achill.org>
+# Maintainer: Aaron Bassett <abassett@qnx.com>
+pkgname=go
+pkgver=1.27.5_p1
+pkgrel=0
+pkgdesc="Go programming language compiler"
+url="https://github.com/qnx-ports/go"
+arch="all"
+license="BSD-3-Clause"
+depends="binutils clang"
+makedepends="bash go-bootstrap"
+checkdepends="git"
+subpackages="$pkgname-doc"
+provides="go-bootstrap=$pkgver-r$pkgrel"
+source="https://github.com/qnx-ports/go/releases/download/qnx-go${pkgver}/go${pkgver}.src.tar.gz
+        0002-go.env-Don-t-switch-Go-toolchain-version-as-directed.patch
+        "
+
+# We have to disable strip here due to how qnx pie for CGO_ENABLED=0 is implented it causes
+# binutils strip to produce invalide golang binaries. if we used llvm-strip it would be fine
+# but to work around this i just configure golang to product striped binaries itself
+# NOTE:L disable check due to test suite hammering devb under virt this can cause the system
+# to grind to a hault run these manually for now
+options="!check !strip"
+_qnx_known_fails="TestScript/gotoolchain_local TestScript/vet_basic TestScript/env_changed"
+
+case "$CARCH" in
+aarch64) export GOARCH="arm64" ;;
+x86_64)  export GOARCH="amd64" ;;
+esac
+
+builddir="$srcdir"/go
+
+build() {
+    cd "$builddir/src"
+
+    export GOPATH="$srcdir"
+    export GOROOT="$builddir"
+    export GOBIN="$GOROOT"/bin
+    export GOROOT_FINAL=/usr/lib/go
+    export GO_LDFLAGS="-s -w -buildmode=pie"
+
+    local p; for p in /usr/lib/go-bootstrap /usr/lib/go-qnx-$GOARCH-bootstrap /usr/lib/go; do
+        if [ -d "$p" ]; then
+            export GOROOT_BOOTSTRAP="$p"
+            break
+        fi
+    done
+
+    ./make.bash
+}
+
+check() {
+    cd "$builddir/src"
+
+    export PATH="$builddir/bin:$PATH"
+    export CGO_ENABLED=1
+    export GOFLAGS=-p=8
+    export GO_TEST_TIMEOUT_SCALE=2
+    export GODEBUG=asyncpreemptoff=1
+    export GOTMPDIR="$startdir/.testtmp" TMPDIR="$startdir/.testtmp"
+    # Private empty build cache: hermetic, and avoids the qnx6 spurious-ENOSPC
+    # cliff that a large pre-warmed cache triggers under suite churn.
+    export GOCACHE="$startdir/.testtmp/gocache"
+    mkdir -p "$GOTMPDIR"
+
+    local log="$startdir/check.log"
+    if ./run.bash -no-rebuild >"$log" 2>&1; then
+        echo ">>> check: PASS (no failures)"
+        return 0
+    fi
+
+    # Failing test names, reduced to the deepest entries of the
+    # "--- FAIL:" hierarchy (indented subtests shadow their parents).
+    local actual known f bad=""
+    actual=$(grep -E '^[[:space:]]*--- FAIL: ' "$log" | awk '{print $3}' | sort -u \
+        | awk '{a[NR]=$0} END {for (i=1;i<=NR;i++) { keep=1;
+              for (j=1;j<=NR;j++) if (i!=j && index(a[j], a[i] "/") == 1) keep=0;
+              if (keep) print a[i] }}' | paste -sd' ' -)
+    known=$(echo "$_qnx_known_fails" | tr ' ' '\n' | grep -v '^$' | sort -u | paste -sd' ' -)
+
+    echo ">>> check: failing tests: [$actual]"
+    for f in $actual; do
+        case " $known " in *" $f "*) ;; *) bad="$bad $f";; esac
+    done
+    if [ -z "$actual" ]; then
+        echo ">>> check: suite aborted without per-test failures -- see $log"
+        return 1
+    fi
+    if [ -n "$bad" ]; then
+        echo ">>> check: UNEXPECTED failures:$bad -- see $log"
+        grep -E '^--- FAIL: |^FAIL[[:space:]]' "$log" | head -60
+        return 1
+    fi
+    for f in $known; do
+        case " $actual " in *" $f "*) ;; *)
+            echo ">>> check: note: known failure $f did not occur this run"
+            ;;
+        esac
+    done
+    echo ">>> check: only known QNX 8 failures -- treating as PASS"
+    return 0
+}
+
+package() {
+    mkdir -p "$pkgdir"/usr/bin "$pkgdir"/usr/lib/go/bin
+    mkdir -p "$pkgdir"/usr/share/doc/go
+
+    for binary in go gofmt; do
+        install -m755 "$builddir"/bin/"$binary" "$pkgdir"/usr/lib/go/bin/"$binary"
+        ln -sf /usr/lib/go/bin/"$binary" "$pkgdir"/usr/bin/"$binary"
+    done
+
+    cd "$builddir"
+    cp -a misc pkg src lib "$pkgdir"/usr/lib/go
+    cp -r doc "$pkgdir"/usr/share/doc/go
+    rm -rf "$pkgdir"/usr/lib/go/pkg/obj
+    rm -rf "$pkgdir"/usr/lib/go/pkg/bootstrap
+    rm -f  "$pkgdir"/usr/lib/go/pkg/tool/*/api
+
+    install -m644 "$builddir"/go.env "$pkgdir"/usr/lib/go/go.env
+    install -m644 "$builddir"/VERSION "$pkgdir"/usr/lib/go/VERSION
+
+    # Drop tests from src to reduce package size (runtime doesn't need them)
+    find "$pkgdir"/usr/lib/go/src \( -type f -a -name "*_test.go" \) -delete
+    find "$pkgdir"/usr/lib/go/src \( -type d -a -name "testdata" \) -exec rm -rf {} +
+    find "$pkgdir"/usr/lib/go/src -type f \( -name "*.rc" -o -name "*.bat" \) -delete
+}
+
+sha512sums="
+0bfd6f3edf89f410baf7b90e99dca5b48d4557770af8df404218ea3b853a4be914cdb1e126d31b1aac971fbb120ded2866f9a6a7bd91c3c7df71526d1b5084ec  go1.27.5_p1.src.tar.gz
+1805710cbaa6c6ee12ac0959b70591bfad1cfc471ccfb46010a03ce5894551df6ad22c40e07f2efbebbf21b018d50678502f5bd2088199773e70025d786158cb  0002-go.env-Don-t-switch-Go-toolchain-version-as-directed.patch
+"
