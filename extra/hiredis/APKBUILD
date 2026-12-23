@@ -2,7 +2,7 @@
 # Alpine-Maintainer: Natanael Copa <ncopa@alpinelinux.org>
 # Maintainer: jscaffidi <jscaffidi@qnx.com>
 pkgname=hiredis
-pkgver=1.3.0
+pkgver=1.5.1
 pkgrel=0
 pkgdesc="Minimalistic C client library for Redis"
 url="https://github.com/redis/hiredis"
@@ -11,7 +11,7 @@ license="BSD-3-Clause"
 depends="libcrypto3 libssl3 qnx-io-sock"
 makedepends="openssl-dev>3 qnx-io-sock-dev"
 subpackages="$pkgname-ssl $pkgname-dev"
-source="$pkgname-$pkgver-99.tar.gz::https://github.com/redis/hiredis/archive/v$pkgver.tar.gz"
+source="$pkgname-$pkgver.tar.gz::https://github.com/redis/hiredis/archive/v$pkgver.tar.gz"
 options="!check" # We don't have a redis port, so we can't test
 
 build() {
@@ -28,7 +28,5 @@ ssl() {
 }
 
 sha512sums="
-e6e9f7e617bf1d03bdf64a80e74ed24816b6c71607b976757a9962ae02a3b65be7006d84fd353dd5a63c8d0ef1ed385c3b73851b4a119c5ed48f3f86437cf250  hiredis-1.3.0-99.tar.gz
+3322b676c7edcfa8c0cef4389b380f86a8870824bb13ccc068ef887fceb9b9f33c767ce5e1b957862126a12ea93c652d4c12e9170ca3e59d25740a5f428c753f  hiredis-1.5.1.tar.gz
 "
-
-
