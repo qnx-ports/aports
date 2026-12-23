@@ -1,0 +1,26 @@
+Subject: [PATCH] list_ports_posix: add QNX
+
+On QNX (sys.platform "qnx8") serial.tools.list_ports raises
+"ImportError: Sorry: no implementation for your platform ('posix')
+available", because no branch matches the platform name. QNX serial
+drivers (devc-ser8250 and friends) create /dev/ser1, /dev/ser2, ...,
+so enumerate those, in the same form as the other POSIX branches.
+
+---
+diff --git a/serial/tools/list_ports_posix.py b/serial/tools/list_ports_posix.py
+--- a/serial/tools/list_ports_posix.py
++++ b/serial/tools/list_ports_posix.py
+@@ -96,6 +96,13 @@ elif plat[:3] == 'aix':      # AIX
+             devices.extend(list_ports_common.list_links(devices))
+         return [list_ports_common.ListPortInfo(d) for d in devices]
+ 
++elif plat[:3] == 'qnx':      # QNX: devc-ser* drivers create /dev/ser1, /dev/ser2, ...
++    def comports(include_links=False):
++        devices = glob.glob('/dev/ser[0-9]*')
++        if include_links:
++            devices.extend(list_ports_common.list_links(devices))
++        return [list_ports_common.ListPortInfo(d) for d in devices]
++
+ else:
+     # platform detection has failed...
+     import serial
