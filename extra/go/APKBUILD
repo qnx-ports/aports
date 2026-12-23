@@ -38,10 +38,7 @@ build() {
     export GOROOT="$builddir"
     export GOBIN="$GOROOT"/bin
     export GOROOT_FINAL=/usr/lib/go
-
-    case "$CARCH" in
-    x86_64|s390x|aarch64) export GO_LDFLAGS="-s -w -buildmode=pie" ;;
-    esac
+    export GO_LDFLAGS="-s -w -buildmode=pie"
 
     local p; for p in /usr/lib/go-bootstrap /usr/lib/go-qnx-$GOARCH-bootstrap /usr/lib/go; do
         if [ -d "$p" ]; then
