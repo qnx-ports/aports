@@ -23,7 +23,6 @@ source="https://github.com/qnx-ports/go/releases/download/qnx-go${pkgver}/go${pk
 # but to work around this i just configure golang to product striped binaries itself
 options="!check !strip"
 _qnx_known_fails="TestScript/gotoolchain_local TestScript/vet_basic TestScript/env_changed"
-provides="go-bootstrap=$pkgver-r$pkgrel"
 
 case "$CARCH" in
 aarch64) export GOARCH="arm64" ;;
