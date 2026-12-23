@@ -1,0 +1,307 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=acados
+pkgver=0.6.2_p0
+_qpoases_e_commit="9a8f4670c2c4f7cac5cf3039ca673ea5b311cb64"
+_qpdunes_commit="4f5bdb4ff19a4a2896abe5bfd8fbde5710f34950"
+_catch1_commit="f3da715b4a4d075ea2f03b5908b360c64bff8cb0"
+pkgrel=0
+pkgdesc="Fast and embedded solvers for nonlinear optimal control and nonlinear model predictive control"
+url="https://github.com/acados/acados"
+arch="all"
+license="BSD-2-Clause"
+depends="
+    blasfeo
+    hpipm
+    openmp
+    osqp
+    daqp
+    libc++
+"
+depends_dev="
+    blasfeo-dev
+    hpipm-dev
+    openmp-dev
+    osqp-dev
+    eigen-dev
+    libc++-dev
+    daqp-dev
+"
+makedepends="
+    $depends_dev
+    qnx-microkernel-dev
+    cmake
+    python3-gpep517
+    python3-casadi
+    python3-setuptools
+    python3-numpy-dev
+    python3-dev
+    cython
+"
+depends_py3_acados_template="
+    python3-pip
+    python3-deprecated
+    python3-scipy
+    python3-matplotlib
+    python3-casadi
+    tera_renderer
+"
+depends_py3_examples="
+    qnx-microkernel-dev
+    casadi-dev
+    opencv-dev
+"
+checkdepends="
+    $depends_py3_acados_template
+    $depends_py3_examples
+    python3-jinja2
+    python3-pytest
+"
+subpackages="
+    python3-$pkgname-template:py3
+    $pkgname-examples:examples
+    $pkgname-dev
+"
+source="
+    $pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/acados/archive/refs/tags/qnx-$pkgver.tar.gz
+    qpoases-e-$_qpoases_e_commit.tar.gz::https://github.com/acados/qpOASES/archive/$_qpoases_e_commit.tar.gz
+    qpdunes-$_qpdunes_commit.tar.gz::https://github.com/acados/qpDUNES-dev/archive/$_qpdunes_commit.tar.gz
+    catch2-$_catch1_commit.tar.gz::https://github.com/catchorg/Catch2/archive/$_catch1_commit.tar.gz
+    0001-setup_py.patch
+    0002-acados_cmakelists_txt.patch
+    0003-cmake.patch
+    0004-qaoases_cmakelists_txt.patch
+    0005-qndunes_cmakelists_txt.patch
+"
+builddir="$srcdir/$pkgname-qnx-$pkgver"
+options="net"
+
+prepare() {
+    patch -p1 -i "$srcdir"/0001-setup_py.patch
+    patch -p1 -i "$srcdir"/0002-acados_cmakelists_txt.patch
+    patch -p1 -i "$srcdir"/0003-cmake.patch
+    patch -p1 -i "$srcdir"/0004-qaoases_cmakelists_txt.patch -d "$srcdir"/qpOASES-"$_qpoases_e_commit"
+    patch -p1 -i "$srcdir"/0005-qndunes_cmakelists_txt.patch -d "$srcdir"/qpDUNES-dev-"$_qpdunes_commit"
+
+    # Original sources use .gitmodules to clone
+    # blasfeo, qpdunes-dev, qpoases-e, osqp, hpipm and daqp
+
+    # We will use existing APKs for blasfeo, osqp, hpipm and daqp and map to external/
+    mkdir -p external/osqp/include
+    ln -sfn /usr/include/blasfeo external/blasfeo/include
+    ln -sfn /usr/include/daqp external/daqp/include
+    ln -sfn /usr/include/osqp external/osqp/include/public
+
+    # Unofficial forks of qpdunes-dev, qpoases-e are downloaded
+    # catch1 is downloaded for unittest. Existing catch2 APK is incompatible.
+    rm -fr external/qpoases && ln -sf "$srcdir"/qpOASES-"$_qpoases_e_commit" external/qpoases
+    rm -fr external/qpdunes && ln -sf "$srcdir"/qpDUNES-dev-"$_qpdunes_commit" external/qpdunes
+    rm -fr external/catch && ln -sfn "$srcdir"/Catch2-$_catch1_commit external/catch
+
+    # acados headers, e.g. acados/dense_qp/dense_qp_common.h, specify the path
+    # of headers in this format, say, "#include <hpipm/include/hpipm_d_ocp_qp_red.h>"
+    # instead of "#include <hpipm_d_ocp_qp_red.h>". Symlinks will be created
+    mkdir -p external/hpipm/include
+    hpipm_h_list=$(find /usr/include -type f -name 'hpipm_*h')
+    for header_path in $hpipm_h_list; do
+    header=${header_path##*/}
+        ln -sfn /usr/include/"$header" external/hpipm/include/"$header"
+    done
+
+    gitignore_list=$(find -type f -name .gitignore)
+    for i in $gitignore_list; do
+       rm $i
+    done
+}
+
+build() {
+    CFLAGS="$CFLAGS -I/usr/include/blasfeo" \
+    CXXFLAGS="$CXXFLAGS -I/usr/include/blasfeo" \
+    cmake -B build -S . \
+        -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,stack-size=8388608" \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DACADOS_WITH_SYSTEM_BLASFEO=ON \
+        -DACADOS_WITH_SYSTEM_HPIPM=ON \
+        -DACADOS_WITH_SYSTEM_OSQP=ON \
+        -DACADOS_WITH_SYSTEM_DAQP=ON \
+        -Dhpipm_DIR=/usr \
+        -DACADOS_WITH_OPENMP=ON \
+        -DACADOS_WITH_QPOASES=ON \
+        -DACADOS_WITH_OSQP=ON \
+        -DACADOS_WITH_QPDUNES=ON \
+        -DACADOS_WITH_DAQP=ON \
+        -DACADOS_UNIT_TESTS=ON \
+        -DCMAKE_CXX_STANDARD=14 \
+        -DCMAKE_INSTALL_PREFIX=/usr
+
+    cmake --build build
+
+    cd interfaces/acados_template
+    gpep517 build-wheel \
+        --wheel-dir .dist \
+        --output-fd 3 3>&1 >&2
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+    python3 -m installer --no-compile-bytecode -d "$pkgdir" "$builddir"/interfaces/acados_template/.dist/*.whl
+
+    # we create symlinks to map the headers as acados/*.h will need this path, i.e.,
+    # /usr/include/hpipm/include/hpipm_*.h -> /usr/include/hpipm_*.h
+    mkdir -p "$pkgdir"/usr/include/hpipm/include
+    for f in /usr/include/hpipm_*.h; do
+        ln -sf $f "$pkgdir/usr/include/hpipm/include/"
+    done
+
+    # "$ACADOS_SOURCE_DIR"/lib "$ACADOS_SOURCE_DIR"/include/ are required, by setting, say,
+    # export ACADOS_SOURCE_DIR="/usr"
+    cp -pr lib/link_libs.json "$pkgdir"/usr/lib
+
+    # acados-examples expands to /usr/share/acados, copy them to an editable location, e.g.,
+    # cp -a /usr/share/acados /var/home/qnx/acados
+    # Note: examples/acados_matlab_octave/ will not be packaged
+    mkdir -p "$pkgdir"/usr/share/acados/examples
+    cp -a examples/acados_python "$pkgdir"/usr/share/acados/examples
+    cp -a examples/c "$pkgdir"/usr/share/acados/examples
+    cp -a examples/c_ext_dep_off "$pkgdir"/usr/share/acados/examples
+    cp -p examples/CMakeLists.txt "$pkgdir"/usr/share/acados/examples
+}
+
+dev() {
+    default_dev
+    depends="
+        $depends
+        $pkgname=$pkgver-r$pkgrel
+    "
+    amove usr/lib/link_libs.json
+}
+
+py3() {
+    pkgdesc="Python interface (acados_template) for acados"
+    depends="
+        $pkgname=$pkgver-r$pkgrel
+        $depends_py3_acados_template
+    "
+
+    amove usr/lib/python3*/site-packages
+}
+
+examples() {
+    pkgdesc="$pkgname examples"
+    depends="
+        $pkgname=$pkgver-r$pkgrel
+        $pkgname-dev=$pkgver-r$pkgrel
+        python3-$pkgname-template=$pkgver-r$pkgrel
+        $depends_dev
+        $depends_py3_examples
+        cmake
+    "
+
+    amove usr/share/acados
+}
+
+check() {
+    # This runs the unit tests
+    "$builddir"/build/test/unit_tests
+
+    # These py3 examples can be optional we prefer to show how to
+    # build and run the.
+    check_py3_examples
+}
+
+check_py3_examples() {
+    python3 -m venv --clear --without-pip --system-site-packages .testenv
+    .testenv/bin/python3 -m installer --no-compile-bytecode "$builddir"/interfaces/acados_template/.dist/*.whl
+
+    export ACADOS_SOURCE_DIR="$builddir"
+
+    local py3="$builddir/.testenv/bin/python3"
+    local py_root="$ACADOS_SOURCE_DIR/examples/acados_python"
+
+    # Below examples can run successfully using python3-acados-template
+    export LD_LIBRARY_PATH="$ACADOS_SOURCE_DIR/lib:${LD_LIBRARY_PATH:-}"
+
+    # Some examples need extra modules and need to set PYTHONPATH, e.g.,
+    # Details at https://docs.acados.org/python_interface/index.html
+    export PYTHONPATH="$ACADOS_SOURCE_DIR/examples/acados_python/pendulum_on_cart/common:$PYTHONPATH"
+
+    # Create the env at $ACADOS_SOURCE_DIR/lib
+    ln -sf "$builddir"/build/acados/libacados.so "$ACADOS_SOURCE_DIR"/lib/libacados.so
+    ln -sf "$builddir"/build/external/qpoases/lib/libqpOASES_e.so "$ACADOS_SOURCE_DIR"/lib/libqpOASES_e.so
+    ln -sf "$builddir"/build/external/qpdunes/lib/libqpdunes.so "$ACADOS_SOURCE_DIR"/lib/libqpdunes.so
+
+    # Create the env for $ACADOS_SOURCE_DIR/include
+    mkdir -p "$ACADOS_SOURCE_DIR"/include
+    ln -sf "$builddir"/interfaces/acados_c "$ACADOS_SOURCE_DIR"/include/acados_c
+    ln -sf "$builddir"/acados "$ACADOS_SOURCE_DIR"/include/acados
+    ln -sf "$builddir"/external/blasfeo "$ACADOS_SOURCE_DIR"/include/blasfeo
+    ln -sf "$builddir"/external/hpipm "$ACADOS_SOURCE_DIR"/include/hpipm
+
+    # Following examples shall generate codes and pass.
+    passed=""
+    failed=""
+
+    # First two tests require pre-building external model
+    cd "$py_root"/external_model/test_external_lib
+    cmake -B build -S . -DCMAKE_SKIP_RPATH=TRUE
+    cmake --build build
+
+    export LD_LIBRARY_PATH="$py_root/external_model/test_external_lib/build:$LD_LIBRARY_PATH"
+
+    ext_example_list="
+        external_model/minimal_example_external_ode.py
+        generic_impl_dyn/minimal_example_ocp_generic_impl_dyn.py
+        chain_mass/minimal_example_sim.py
+        evaluation/minimal_example_evaluation.py
+        getting_started/minimal_example_closed_loop.py
+        getting_started/minimal_example_ocp.py
+        getting_started/minimal_example_sim.py
+        mocp_transition_example/minimal_transition_example.py
+        pendulum_on_cart/mhe/minimal_example_mhe.py
+        pendulum_on_cart/mhe/minimal_example_mhe_with_noisy_param.py
+        pendulum_on_cart/mhe/minimal_example_mhe_with_param.py
+        pendulum_on_cart/ocp/minimal_example_batch_ocp_solver.py
+        pendulum_on_cart/ocp/minimal_example_ocp_cmake.py
+        pendulum_on_cart/ocp/minimal_example_ocp_reuse_code.py
+        pendulum_on_cart/ros2/example_ros_minimal_ocp.py
+        pendulum_on_cart/ros2/example_ros_minimal_sim.py
+        pendulum_on_cart/sim/minimal_example_batch_sim_solver.py
+        pendulum_on_cart/sim/minimal_example_sim_cmake.py
+        zoRO_example/pendulum_on_cart/minimal_example_zoro.py
+    "
+
+    for ext_example in $ext_example_list; do
+        lib_dir="${ext_example%%/*}"
+        cd "$py_root/$lib_dir"
+        if "$py3" "$py_root/$ext_example"; then
+            passed="${passed:+$passed }$ext_example"
+        else
+            failed="${failed:+$failed }$ext_example"
+        fi
+    done
+
+    for i in $passed; do
+        echo "PASSED: $i"
+    done
+
+    for i in $failed; do
+        echo "FAILED: $i"
+    done
+
+    # Housekeeping to avoid them being packaged
+    find "$ACADOS_SOURCE_DIR/examples" -type d \( -name '*generated*' -o -name '*codegen*' \) -prune -exec rm -rf {} +
+    rm -fr "$ACADOS_SOURCE_DIR/examples/acados_python/external_model/test_external_lib/build"
+
+    if [ -n "$failed" ]; then return 1; fi
+}
+
+sha512sums="
+d9983ec4c663f77b14f51bca5d0c53fa44a4eef835387a50b741b9f07f7c2f0e5d867ceddbde7180d47ec542b9786b6b935e805565c91b0f6e57851edcca4b55  acados-0.6.2_p0.tar.gz
+dbd1065e3f647183f048bd126fd45d6101b2a40e2324122d1794047c4b2291926a15d30243f43d414a262b854442956f49cb6d6434983ce47e3a45553afdfed4  qpoases-e-9a8f4670c2c4f7cac5cf3039ca673ea5b311cb64.tar.gz
+c4bc5aa6c6af89e75a87613fc97e0cb7ddcf655596ff486878ad565d6e4265e1924e250f7eca730d7adf1f107b7600bb9787a66ebb85f9791283f280d2713831  qpdunes-4f5bdb4ff19a4a2896abe5bfd8fbde5710f34950.tar.gz
+18cb5fc508b96e1e5415959be35d57ae9af0cde404fcc1f0948b2d2cbfd4d692f85e40167816a9cac234fd57b919eba2836228d5fbee09c17d229291fcb7fbbc  catch2-f3da715b4a4d075ea2f03b5908b360c64bff8cb0.tar.gz
+f952cc8929026682acaeb92d82ac4c5a448c035905d893da8e9c25cb3e17c61626eade99f9716084c6d4c6308b63b793b3428a137dc4bc20049870197c14b5b0  0001-setup_py.patch
+7640c2efa714bff55db63605b6dad72cc47ddbd8e2c8bc5342aa40de914d7a46df18e8a5472f297357c19d585106eb2d4ec65fc7513d4c8e51fb1609586038a9  0002-acados_cmakelists_txt.patch
+8579b0428677257e0c0a16855395532dec59b1c68331c244e263c8dda2e3f960688933e2b87e1d1fc87c5fce1ccbcd56c6c0e7f58132400732542a90ecf98259  0003-cmake.patch
+77eee7fb7127f9664c40b7c2159a386e1cdd05a64c421b091dfb1aecf803326b66e83301b696b12218004bce982d53f60b055c9b13de8297b10062a8badea4fd  0004-qaoases_cmakelists_txt.patch
+8e59d5f5eb52b763f6785517c0423d555de3d085127c6917cf4453596ea092f2bdf71688ec16f75617b2decb456735c65820e38e5405dd5915e18d40a38c37f4  0005-qndunes_cmakelists_txt.patch
+"
