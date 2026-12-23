@@ -21,6 +21,8 @@ source="https://github.com/qnx-ports/go/releases/download/qnx-go${pkgver}/go${pk
 # We have to disable strip here due to how qnx pie for CGO_ENABLED=0 is implented it causes
 # binutils strip to produce invalide golang binaries. if we used llvm-strip it would be fine
 # but to work around this i just configure golang to product striped binaries itself
+# NOTE:L disable check due to test suite hammering devb under virt this can cause the system
+# to grind to a hault run these manually for now
 options="!check !strip"
 _qnx_known_fails="TestScript/gotoolchain_local TestScript/vet_basic TestScript/env_changed"
 
