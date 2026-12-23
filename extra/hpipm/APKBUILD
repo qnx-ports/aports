@@ -1,0 +1,93 @@
+# Maintainer: Terence Ang <taang@qnx.com>
+pkgname=hpipm
+pkgver=0.1.4_git20261126
+_commit="802bbac257037ca890f42107b24de12ba3b21808"
+pkgrel=0
+pkgdesc="High-performance interior-point-method QP and QCQP solvers"
+url="https://github.com/giaf/hpipm"
+arch="all"
+license="BSD-2-Clause"
+depends="blasfeo"
+depends_dev="blasfeo-dev"
+makedepends="
+    $depends_dev
+    cmake
+"
+subpackages="$pkgname-dev"
+source="$pkgname-$_commit.tar.gz::https://github.com/giaf/hpipm/archive/$_commit.tar.gz"
+builddir="$srcdir/$pkgname-$_commit"
+
+prepare() {
+   default_prepare
+   sed -i 's|hpipmConfig DESTINATION cmake|hpipmConfig DESTINATION lib/cmake/hpipm|g' CMakeLists.txt
+}
+
+build() {
+    cmake -B build -S . \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+        -DBUILD_SHARED_LIBS=ON \
+        -DHPIPM_TESTING=ON \
+        -DTARGET=GENERIC \
+        -DBLASFEO_PATH=/usr \
+        -DBLASFEO_INCLUDE_DIR=/usr/include/blasfeo
+
+    cmake --build build
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}
+
+dev() {
+    default_dev
+    depends="
+        $depends
+        $pkgname=$pkgver-r$pkgrel
+    "
+}
+
+check() {
+    cd build
+    tests="
+        d_cond
+        d_ocp_qp
+        d_part_cond
+        d_tree_ocp_qp
+    "
+
+    # This test passed for x86_64 when blasfeo builds with GENERIC/X64_INTEL_HASWELL
+    # Segfault occurs in rpi5/8G for blasfeo built with ARMV8A_ARM_CORTEX_A53
+    # but not for GENERIC
+    if [ "$CARCH" = "x86_64" ]; then
+        tests="$tests d_dense_qp"
+    fi
+
+    passed=""
+    failed=""
+    for i in $tests; do
+        echo "Testing $i"
+
+        if ./test_problems/"$i"; then
+	    passed="$passed $i"
+        else
+	  failed="$failed $i"
+	fi
+    done
+
+    for i in $passed; do
+        echo "PASSED: $i"
+    done
+
+    for i in $failed; do
+        echo "FAILED: $i"
+    done
+
+    if [ -n "$failed" ]; then
+        return 1
+    fi
+}
+
+sha512sums="
+8c00c8063138aa10e6c462971ec32c7e11cf696ddab49da2dbf36e249bf9a01f475f713620988849018fe38174312d010349b76a102df9e00fd10b6275aa3345  hpipm-802bbac257037ca890f42107b24de12ba3b21808.tar.gz
+"
