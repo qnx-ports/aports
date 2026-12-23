@@ -2,7 +2,7 @@
 # Maintainer: Deep Chordia <dchordia@blackberry.com>
 pkgname=onnxruntime
 pkgrel=0
-pkgver=1.24.4
+pkgver=1.24.4_p0
 pkgdesc="Cross-platform, high performance ML inferencing and training accelerator"
 url="https://onnxruntime.ai"
 arch="all"
@@ -37,23 +37,19 @@ makedepends="
     flatc
     python3-setuptools
     python3-wheel
-    ca-certificates
     "
 subpackages="
     $pkgname-dev
     python3-$pkgname:py3
     "
-source="
-    $pkgname-$pkgver.tar.gz::https://github.com/microsoft/onnxruntime/archive/refs/tags/v$pkgver.tar.gz
-    0001-add-qnx-build.patch
-    "
-builddir="$srcdir/$pkgname-$pkgver"
+source="$pkgname-$pkgver.tar.gz::https://github.com/qnx-ports/onnxruntime/archive/refs/tags/qnx-v$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-qnx-v$pkgver"
 options="net"
 
 prepare() {
   default_prepare
-  python3 onnxruntime/core/flatbuffers/schema/compile_schema.py --flatc /usr/bin/flatc
-  python3 onnxruntime/lora/adapter_format/compile_schema.py --flatc /usr/bin/flatc
+  python3 "$builddir"/onnxruntime/core/flatbuffers/schema/compile_schema.py --flatc /usr/bin/flatc
+  python3 "$builddir"/onnxruntime/lora/adapter_format/compile_schema.py --flatc /usr/bin/flatc
 }
 
 build() {
@@ -70,9 +66,8 @@ build() {
     -Donnxruntime_USE_FULL_PROTOBUF=ON \
     -Donnx_SOURCE_DIR="/usr/include" \
     -Donnxruntime_ENABLE_CPUINFO=OFF \
-    -Donnxruntime_BUILD_BENCHMARKS=ON \
-    -Donnxruntime_QNX=1
-  cmake --build build -j6 --verbose
+    -Donnxruntime_BUILD_BENCHMARKS=ON
+  cmake --build build
 
   cd build
   python3 ../setup.py build
@@ -91,12 +86,16 @@ package() {
 
   cd "$pkgdir"/usr/lib/python3*/site-packages/onnxruntime/capi
   ln -sfv ../../../../libonnxruntime_providers_shared.so ../../../../libonnxruntime.so.* .
+  install -Dm755 "$builddir"/build/onnxruntime_pybind11_state*.so \
+  -t "$pkgdir"/usr/lib/python3*/site-packages/onnxruntime/capi/
 }
 
 py3() {
   pkgdesc="Generate $pkgname python3 bindings"
   depends="
+      $pkgname=$pkgver-r$pkgrel
       python3
+      python3-onnx
       python3-flatbuffers
       python3-numpy
       python3-packaging
@@ -105,6 +104,5 @@ py3() {
 }
 
 sha512sums="
-53b3aed02e085c83aa3c7e1faffeae7f70675d6770bc44d148085ded47940f29471eef76e0c4565bbb471f0f814610e0d1892ce9305c63d011fe851a22b1f7ab  onnxruntime-1.24.4.tar.gz
-c133caadf8d099e7f179c322fb2c2824f6f232a6766d665eebbfd060314f76e6223723c4571f1340ef162e1e68dbb5ede79343ea8d662be8442e8754c5d76fe9  0001-add-qnx-build.patch
+77697e5d35781d5d61ad6669eb5c1bccfabd5437ee232ef18f106a99e42935817d5a0386a4bd812d4a3b134567a9a31cc4a7533f3a8db8249682f3d880f2d52b  onnxruntime-1.24.4_p0.tar.gz
 "
