@@ -87,7 +87,7 @@ prepare() {
 
     # We will use existing APKs for blasfeo, osqp, hpipm and daqp and map to external/
     mkdir -p external/osqp/include
-    ln -sfn /usr/include external/blasfeo/include
+    ln -sfn /usr/include/blasfeo external/blasfeo/include
     ln -sfn /usr/include/daqp external/daqp/include
     ln -sfn /usr/include/osqp external/osqp/include/public
 
@@ -114,6 +114,8 @@ prepare() {
 }
 
 build() {
+    CFLAGS="$CFLAGS -I/usr/include/blasfeo" \
+    CXXFLAGS="$CXXFLAGS -I/usr/include/blasfeo" \
     cmake -B build -S . \
         -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,stack-size=8388608" \
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
